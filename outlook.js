@@ -1,0 +1,107 @@
+(() => {
+// Each part is saved as one text table: a header line, then rows, with | between cells.
+for (const [id, title, description] of [
+  ['quotes', 'Market figures', 'Closes, yields and rates. The source column names where each came from.'],
+  ['history', 'Chart history', 'Daily closes behind the two charts.'],
+  ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
+  ['news', 'Drafted news', 'Text drafted by Claude from the linked reports.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
+    const [head, ...body] = (saved[0]?.table ?? '').split('\n').map(line => line.split('|'));
+    return body.map(cells => Object.fromEntries(head.map((k, i) => [k, cells[i] || null])));
+  }});
+const day = d3.utcParse('%Y-%m-%d'), dm = d3.utcFormat('%-d %b'), my = d3.utcFormat('%b %y');
+const show = s => { const d = day(s || ''); return d ? dm(d) : '—'; };
+const num = (v, p) => v === null || v === '' || v === undefined ? null : (+v).toLocaleString('en-IN', {minimumFractionDigits: p, maximumFractionDigits: 4});
+const signed = v => (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v);
+const quote = n => { const q = dash.data('quotes'); return q.status === 'ok' ? q.data.find(r => r.name === n) : null; };
+const say = (name, n, f) => dash.draw(name, el => { const r = quote(n); el.textContent = r && r.value ? f(r) : '—'; });
+say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
+say('in10', 'India 10 yr, market quote', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
+dash.draw('refreshed', el => {
+  const q = dash.data('quotes'), s = q.status === 'ok' && q.data[0] && q.data[0].run_at;
+  if (!s) { el.textContent = '—'; return; }
+  const old = (Date.now() - new Date(s)) / 864e5 > 4;
+  el.textContent = (old ? 'Not refreshed since ' : 'Refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST';
+});
+const cell = (tr, t, c) => { const td = tr.insertCell(); td.textContent = t; if (c) td.className = c; return td; };
+const failRow = (tb, n, status) => { tb.replaceChildren(); if (status === 'loading') return; const td = tb.insertRow().insertCell(); td.colSpan = n; td.textContent = 'This data could not be loaded.'; };
+for (const block of ['gsec', 'yields', 'india', 'global']) dash.draw('t-' + block, tb => {
+  const q = dash.data('quotes');
+  if (q.status !== 'ok') return failRow(tb, 4, q.status);
+  tb.replaceChildren();
+  for (const r of q.data.filter(r => r.block === block)) {
+    const tr = tb.insertRow(); tr.dataset.key = r.name;
+    const a = cell(tr, r.name), sub = r.value ? r.detail : r.note;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; a.append(s); }
+    cell(tr, r.value ? num(r.value, 2) : '—');
+    const c = r.change === null || r.change === '' ? null : +r.change;
+    cell(tr, c === null ? '—' : signed(c), c && r.change_unit === '%' ? (c > 0 ? 'do-up' : 'do-down') : '');
+    const d = day(r.asof || ''), stale = d && (Date.now() - d) / 864e5 > +r.max_age_days + 1;
+    const td = cell(tr, show(r.asof));
+    if (stale) { const s = document.createElement('small'); s.className = 'do-stale'; s.textContent = 'Stale'; td.append(s); }
+  }
+});
+dash.draw('t-macro', tb => {
+  const q = dash.data('macro');
+  if (q.status !== 'ok') return failRow(tb, 3, q.status);
+  tb.replaceChildren();
+  for (const r of q.data) {
+    const tr = tb.insertRow(); tr.dataset.key = r.indicator; cell(tr, r.indicator);
+    for (const k of ['prior', 'latest']) {
+      const td = cell(tr, r[k] ? (+r[k]).toFixed(2) + '%' : '—'), d = day(r[k + '_month'] || '');
+      if (d) { const s = document.createElement('small'); s.textContent = my(d); td.append(s); }
+    }
+  }
+});
+for (const kind of ['debt', 'domestic', 'international']) dash.draw('n-' + kind, el => {
+  const q = dash.data('news'); el.replaceChildren();
+  if (q.status === 'loading') return;
+  const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];
+  if (!rows.length) { const p = document.createElement('p'); p.textContent = q.status === 'ok' ? 'No drafted text for this refresh.' : 'This text could not be loaded.'; el.append(p); return; }
+  for (const r of rows) {
+    const a = document.createElement('article');
+    if (r.headline) { const h = document.createElement('h3'); h.textContent = r.headline; a.append(h); }
+    const p = document.createElement('p'); p.textContent = r.body; a.append(p);
+    const ok = /^https?:\/\//.test(r.link || ''), l = document.createElement(ok ? 'a' : 'span');
+    if (ok) { l.href = r.link; l.target = '_blank'; l.rel = 'noopener'; }
+    l.textContent = r.source; a.append(l); el.append(a);
+  }
+});
+const series = n => { const h = dash.data('history'); return h.status === 'ok' ? h.data.filter(r => r.series === n && r.value).map(r => ({d: day(r.date), v: +r.value, l: r.label})) : []; };
+for (const [name, s] of [['gsecdate', 'India 10 yr'], ['niftydate', 'Nifty 50']]) dash.draw(name, el => { const p = series(s); el.textContent = p.length ? dm(p[p.length - 1].d) : '—'; });
+const chart = (name, s, dp, label) => dash.draw(name, el => {
+  const h = dash.data('history');
+  if (h.status === 'loading') return;
+  el.classList.remove('dash-skeleton'); el.replaceChildren();
+  const pts = series(s);
+  if (pts.length < 2) { const p = document.createElement('p'); p.textContent = 'This chart has no data in the latest refresh.'; el.append(p); return; }
+  const W = Math.max(240, el.clientWidth - 28), H = 218, fmt = v => v.toLocaleString('en-IN', {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  const last = pts[pts.length - 1];
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+    .attr('aria-label', `${label}, ${dm(pts[0].d)} to ${dm(last.d)}, from ${fmt(pts[0].v)} to ${fmt(last.v)}`);
+  const y = d3.scaleLinear().domain(d3.extent(pts, p => p.v)).nice(4).range([H - 28, 26]);
+  const ticks = y.ticks(4), probe = svg.append('text'); let left = 0;
+  for (const t of ticks) { probe.text(fmt(t)); left = Math.max(left, probe.node().getComputedTextLength()); }
+  probe.remove(); left += 10;
+  const x = d3.scaleUtc().domain(d3.extent(pts, p => p.d)).range([left, W - 26]);
+  for (const t of ticks) {
+    svg.append('line').attr('x1', left).attr('x2', W).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('text').attr('x', left - 8).attr('y', y(t) + 4).attr('text-anchor', 'end').text(fmt(t));
+  }
+  const n = W < 420 ? 3 : 5;
+  for (let i = 0; i < n; i++) { const p = pts[Math.round(i * (pts.length - 1) / (n - 1))]; svg.append('text').attr('x', x(p.d)).attr('y', H - 6).attr('text-anchor', i ? 'middle' : 'start').text(dm(p.d)); }
+  svg.append('path').attr('d', d3.line().x(p => x(p.d)).y(p => y(p.v))(pts)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round');
+  svg.append('circle').attr('cx', x(last.d)).attr('cy', y(last.v)).attr('r', 4).style('fill', dash.colors[0]);
+  svg.append('text').attr('x', W - 2).attr('y', Math.max(14, y(last.v) - 11)).attr('text-anchor', 'end').style('fill', 'var(--color-fg)').style('font-weight', 600).text(fmt(last.v));
+  const rule = svg.append('line').attr('y1', 20).attr('y2', H - 28).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  const dot = svg.append('circle').attr('r', 4).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('display', 'none');
+  const tip = document.createElement('div'); tip.className = 'do-tip'; tip.hidden = true; el.append(tip);
+  svg.on('pointermove pointerdown', e => {
+    const mx = d3.pointer(e)[0], p = d3.least(pts, q => Math.abs(x(q.d) - mx));
+    rule.style('display', null).attr('x1', x(p.d)).attr('x2', x(p.d)); dot.style('display', null).attr('cx', x(p.d)).attr('cy', y(p.v));
+    tip.hidden = false; tip.textContent = `${dm(p.d)}: ${fmt(p.v)}${p.l ? ' (' + p.l + ')' : ''}`;
+    tip.style.left = Math.max(4, Math.min(x(p.d) + 24, el.clientWidth - tip.offsetWidth - 4)) + 'px';
+  }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); dot.style('display', 'none'); });
+});
+chart('chartgsec', 'India 10 yr', 2, 'India 10-year benchmark yield in percent');
+chart('chartnifty', 'Nifty 50', 0, 'Nifty 50 daily close');
+})();

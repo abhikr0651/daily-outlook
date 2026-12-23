@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Outlook</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="quotes.css">
+</head><body>
+<style>
+#dash-root{--dash-gutter:0}
+.do{--navy:#002060;--bar:light-dark(#b4c6e7,#24375f);--bar-ink:light-dark(#0b1c3f,#e6edfb);font-family:var(--font-anthropic-sans);color:var(--color-fg);padding-bottom:40px;font-variant-numeric:tabular-nums}
+.do *{box-sizing:border-box;min-width:0}
+.do-top{background:var(--navy);color:#fff;padding:22px max(20px,3vw) 24px}
+.do-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;font-size:14px;color:#d5def2}
+.do-top h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:10px 0 8px;font-weight:600;color:#fff}
+.do-lead{font-size:18px;line-height:1.5;max-width:70ch;margin:0;color:#fff}
+.do-main{padding:20px max(16px,3vw) 0;display:grid;gap:20px;max-width:1440px;margin:auto}
+.do-two{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.do-three{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start}
+.do-stack{display:grid;gap:20px}
+.do-card{border:1px solid var(--color-border-line);background:var(--color-panel)}
+.do-card h2{background:var(--bar);color:var(--bar-ink);font-size:16px;font-weight:600;margin:0;padding:9px 14px}
+.do-sub{font-size:13px;color:var(--color-fg-muted);margin:0;padding:8px 14px 0}
+.do-scroll{overflow-x:auto}
+.do table{width:100%;border-collapse:collapse;font-size:14px}
+.do th{font-weight:500;font-size:13px;color:var(--color-fg-muted);text-align:right;padding:8px 6px}
+.do td{padding:8px 6px;border-top:1px solid var(--color-border-line);text-align:right;vertical-align:top}
+.do th:first-child,.do td:first-child{text-align:left;padding-left:14px}
+.do th:last-child,.do td:last-child{padding-right:14px;white-space:nowrap}
+.do td small{display:block;font-size:13px;color:var(--color-fg-muted)}
+.do-up{color:var(--color-ok)}.do-down{color:var(--color-bad)}
+.do-stale{color:var(--color-warn);font-weight:600}
+.do-chart{position:relative;min-height:236px;padding:6px 14px 12px}
+.do-chart svg{display:block;width:100%}
+.do-chart text{font-size:13px;fill:var(--cds-text-secondary);font-family:var(--font-anthropic-sans)}
+.do-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);padding:6px 9px;font-size:13px;white-space:nowrap;top:8px}
+.do-text{padding:4px 14px 14px;line-height:1.55;font-size:15px}
+.do-text article{padding-top:12px}
+.do-text article+article{border-top:1px solid var(--color-border-line);margin-top:12px}
+.do-text h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.do-text p{margin:0}
+.do-text a{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:2px}
+.do-text span{font-size:13px;color:var(--color-fg-muted)}
+.do-foot{font-size:13px;color:var(--color-fg-muted);margin:0;max-width:90ch}
+</style>
+
+<div class="do">
+<header class="do-top">
+  <div class="do-row"><span>IIFL Capital</span><span data-draw="refreshed" data-source="quotes" data-field="run_at" data-row="0">—</span></div>
+  <h1 id="title">Daily Outlook</h1>
+  <p class="do-lead">Nifty 50 closed at <b data-draw="nifty" data-source="quotes" data-field="value" data-where="name=Nifty 50">—</b> (<b data-draw="niftychg" data-source="quotes" data-field="change" data-where="name=Nifty 50">—</b>%). The India 10-year is quoted at <b data-draw="in10" data-source="quotes" data-field="value" data-where="name=India 10 yr, market quote">—</b>% and the US 10-year at <b data-draw="us10" data-source="quotes" data-field="value" data-where="name=United States">—</b>%.</p>
+  <div class="do-tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" data-tab="outlook" aria-controls="outlook" aria-selected="true">Market outlook</button><button type="button" role="tab" data-tab="bondquotes" aria-controls="bondquotes" aria-selected="false">Bond quotes</button><button type="button" role="tab" data-tab="treasury" aria-controls="treasury" aria-selected="false">Treasury quotes</button></div>
+</header>
+<main class="do-main" id="outlook">
+  <div class="do-two">
+    <section class="do-card" id="chart-gsec" data-embeddable><h2>India 10-year benchmark yield (%)</h2><p class="do-sub">Closing yield as reported in the Aditya Birla tracker, latest <span data-draw="gsecdate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartgsec" data-source="history"></div></section>
+    <section class="do-card" id="chart-nifty" data-embeddable><h2>Nifty 50 close</h2><p class="do-sub">Last 65 sessions, latest <span data-draw="niftydate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartnifty" data-source="history"></div></section>
+  </div>
+  <div class="do-three">
+    <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change">Bps</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
+    <div class="do-stack">
+      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
+      <section class="do-card" id="macro" data-embeddable><h2>Economic indicators</h2><p class="do-sub">Year on year. Each line shows its own two latest months.</p><div class="do-scroll"><table data-source="macro" data-row-key="indicator"><thead><tr><th data-field="indicator">Indicator</th><th data-field="prior">Previous</th><th data-field="latest">Latest</th></tr></thead><tbody data-draw="t-macro"></tbody></table></div></section>
+    </div>
+    <div class="do-stack">
+      <section class="do-card" id="india" data-embeddable><h2>Indian indices</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Index</th><th data-field="value">Close</th><th data-field="change">Change %</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-india"></tbody></table></div></section>
+      <section class="do-card" id="global" data-embeddable><h2>Global markets</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Market</th><th data-field="value">Close</th><th data-field="change">Change %</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-global"></tbody></table></div></section>
+    </div>
+  </div>
+  <section class="do-card" id="debt"><h2>Debt markets</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-debt" data-source="news"></div></section>
+  <div class="do-two">
+    <section class="do-card" id="domestic"><h2>Domestic news</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-domestic" data-source="news"></div></section>
+    <section class="do-card" id="international"><h2>International news</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-international" data-source="news"></div></section>
+  </div>
+  <p class="do-foot">Figures come from public sources and are not a terminal feed. “Stale” marks a figure older than its normal update cycle. T-bill dates are the date of the RBI page; the yields are the last weekly auction cut-offs. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. Global yields are the latest quote when the page was refreshed.</p>
+</main>
+<section class="do-main" id="bondquotes" hidden>
+  <div class="q-bar"><label>Issuer or ISIN<input class="q-in" data-find type="search" autocomplete="off"></label><label>Credit rating<select class="q-in" data-draw="q-rating"></select></label><label>Quote date<select class="q-in" data-draw="q-when"></select></label><button type="button" class="q-btn" data-best aria-pressed="true">Best ranked first</button></div>
+  <p class="do-foot">Bonds for all clients. Quotes for <b data-draw="q-date">—</b>, showing <span data-draw="q-count">—</span>. Exchange trades up to <span data-draw="q-traded">—</span>. Choose a bond’s name for its trend and score.</p>
+  <div data-detail data-draw="q-detail"></div>
+  <section class="do-card" id="quotes-isin" data-list-card="isin" data-embeddable><h2>Normal bonds</h2><div class="do-scroll q-tall"><table class="q-table" data-source="ranked_isin" data-row-key="key"><thead><tr><th data-field="rank"><button type="button">Rank</button></th><th data-field="score"><button type="button">Score</button></th><th data-field="sr"><button type="button">Sr. No.</button></th><th data-field="isin"><button type="button">ISIN</button></th><th data-field="issuer" class="q-iss"><button type="button">Security issuer name</button></th><th data-field="qty"><button type="button">Quantum available (Cr)</button></th><th data-field="coupon"><button type="button">Coupon rate</button></th><th data-field="yield"><button type="button">Gross yield on offer (YTM/YTC)</button></th><th data-field="quote_bps"><button type="button">Quote change (bps)</button></th><th data-field="last_yield"><button type="button">Last traded yield</button></th><th data-field="change_bps"><button type="button">Traded change (bps)</button></th><th data-field="gap_bps"><button type="button">Quote over trade (bps)</button></th><th data-field="maturity"><button type="button">Maturity date</button></th><th data-field="call"><button type="button">Call / put</button></th><th data-field="ip"><button type="button">IP dates</button></th><th data-field="rating"><button type="button">Credit rating</button></th><th data-field="type"><button type="button">Instrument type</button></th><th data-field="remark"><button type="button">Remark</button></th></tr></thead><tbody data-draw="q-isin"></tbody></table></div></section>
+  <section class="do-card" id="method-bondquotes"><h2>How the ranking works</h2><p class="q-pad">Bonds are ranked inside their tenor group, by a score out of 100: credit rating 60%, yield against bonds with the same rating in that group 15%, how often the bond trades 15%, and yield against the last exchange trade 10%. A yield more than 100 bps above similar bonds earns nothing extra, because it can be a sign of risk. The lowest rating counts when agencies differ, and perpetual, subordinated and unsecured bonds lose points.</p><p class="q-pad q-last">The credit rating stands in for company health. Company accounts are not part of the score. Tax-free and zero-coupon bonds, and bonds without a confirmed rating, are not ranked. This is a rule-based screen, not investment advice.</p></section>
+</section>
+<section class="do-main" id="treasury" hidden>
+  <div class="q-bar" role="group" aria-label="Treasury list"><button type="button" class="q-btn" data-list="inst" aria-pressed="true">Bonds, 25 Cr lots</button><button type="button" class="q-btn" data-list="cp" aria-pressed="false">Commercial paper</button></div>
+  <div class="q-bar"><label>Issuer or ISIN<input class="q-in" data-find type="search" autocomplete="off"></label><label>Credit rating<select class="q-in" data-draw="q-rating"></select></label><label>Quote date<select class="q-in" data-draw="q-when"></select></label><button type="button" class="q-btn" data-best aria-pressed="true">Best ranked first</button></div>
+  <p class="do-foot">Large-lot quotes for treasury clients. Quotes for <b data-draw="q-date">—</b>, showing <span data-draw="q-count">—</span>. Exchange trades up to <span data-draw="q-traded">—</span>. Choose a bond’s name for its trend and score.</p>
+  <div data-detail data-draw="q-detail"></div>
+  <section class="do-card" id="quotes-inst" data-list-card="inst" data-embeddable><h2>Treasury bonds, 25 Cr lots</h2><div class="do-scroll q-tall"><table class="q-table" data-source="ranked_inst" data-row-key="key"><thead><tr><th data-field="rank"><button type="button">Rank</button></th><th data-field="score"><button type="button">Score</button></th><th data-field="sr"><button type="button">Sr. No.</button></th><th data-field="issuer" class="q-iss"><button type="button">Security issuer name</button></th><th data-field="qty"><button type="button">Qtm (Cr)</button></th><th data-field="coupon"><button type="button">Coupon rate</button></th><th data-field="yield"><button type="button">Yield on offer</button></th><th data-field="quote_bps"><button type="button">Quote change (bps)</button></th><th data-field="last_yield"><button type="button">Last traded yield</button></th><th data-field="change_bps"><button type="button">Traded change (bps)</button></th><th data-field="gap_bps"><button type="button">Quote over trade (bps)</button></th><th data-field="maturity"><button type="button">Maturity date</button></th><th data-field="call"><button type="button">Call / put</button></th><th data-field="rating"><button type="button">Credit rating</button></th><th data-field="tenor"><button type="button">Residual tenor (yrs)</button></th></tr></thead><tbody data-draw="q-inst"></tbody></table></div></section>
+  <section class="do-card" id="quotes-cp" data-list-card="cp" data-embeddable hidden><h2>Treasury commercial paper</h2><div class="do-scroll q-tall"><table class="q-table" data-source="ranked_cp" data-row-key="key"><thead><tr><th data-field="rank"><button type="button">Rank</button></th><th data-field="score"><button type="button">Score</button></th><th data-field="issuer" class="q-iss"><button type="button">Issuer name</button></th><th data-field="rating"><button type="button">Rating (LT/ST)</button></th><th data-field="maturity"><button type="button">Maturity</button></th><th data-field="yield"><button type="button">Yield to investor</button></th><th data-field="quote_bps"><button type="button">Quote change (bps)</button></th><th data-field="allin"><button type="button">All in yield</button></th><th data-field="qty"><button type="button">Qtm</button></th></tr></thead><tbody data-draw="q-cp"></tbody></table></div></section>
+  <section class="do-card" id="method-treasury"><h2>How the ranking works</h2><p class="q-pad">Bonds are ranked inside their tenor group (commercial paper is one group), by a score out of 100: credit rating 60%, yield against bonds with the same rating in that group 15%, how often the bond trades 15%, and yield against the last exchange trade 10%. A yield more than 100 bps above similar bonds earns nothing extra, because it can be a sign of risk. The lowest rating counts when agencies differ, and perpetual, subordinated and unsecured bonds lose points.</p><p class="q-pad q-last">The credit rating stands in for company health. Company accounts are not part of the score. Tax-free and zero-coupon bonds, and bonds without a confirmed rating, are not ranked. This is a rule-based screen, not investment advice.</p></section>
+</section>
+</div>
+<noscript><p>This page needs JavaScript.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+<script src="runtime.js"></script>
+</body></html>
