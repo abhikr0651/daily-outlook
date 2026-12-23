@@ -49,6 +49,7 @@
   <div class="do-tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" data-tab="outlook" aria-controls="outlook" aria-selected="true">Market outlook</button><button type="button" role="tab" data-tab="bondquotes" aria-controls="bondquotes" aria-selected="false">Bond quotes</button><button type="button" role="tab" data-tab="treasury" aria-controls="treasury" aria-selected="false">Treasury quotes</button></div>
 </header>
 <main class="do-main" id="outlook">
+  <div class="q-bar"><button type="button" class="q-btn q-main" id="r-download" hidden>Download PDF report</button><span class="do-foot" data-draw="r-status" role="status"></span></div>
   <div class="do-two">
     <section class="do-card" id="chart-gsec" data-embeddable><h2>India 10-year benchmark yield (%)</h2><p class="do-sub">Closing yield as reported in the Aditya Birla tracker, latest <span data-draw="gsecdate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartgsec" data-source="history"></div></section>
     <section class="do-card" id="chart-nifty" data-embeddable><h2>Nifty 50 close</h2><p class="do-sub">Last 65 sessions, latest <span data-draw="niftydate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartnifty" data-source="history"></div></section>
