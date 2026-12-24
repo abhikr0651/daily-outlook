@@ -38,6 +38,11 @@
 .do-text p{margin:0}
 .do-text a{color:inherit;font-size:13px;text-decoration:underline;text-underline-offset:2px}
 .do-text span{font-size:13px;color:var(--color-fg-muted)}
+.do .p-head{font-size:20px;font-weight:600;line-height:1.3;margin:12px 0 -8px}
+.do .p-table td{white-space:nowrap}.do .p-table td:first-child{white-space:normal;min-width:130px}.do .p-table td small{white-space:normal}
+.p-tall{max-height:470px;overflow:auto}
+.p-legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:13px;color:var(--color-fg-muted);padding-bottom:4px}.p-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.do-text+.do-text{border-top:1px solid var(--color-border-line)}
 .do-foot{font-size:13px;color:var(--color-fg-muted);margin:0;max-width:90ch}
 </style>
 
@@ -46,7 +51,7 @@
   <div class="do-row"><span>IIFL Capital</span><span data-draw="refreshed" data-source="quotes" data-field="run_at" data-row="0">—</span></div>
   <h1 id="title">Daily Outlook</h1>
   <p class="do-lead">Nifty 50 closed at <b data-draw="nifty" data-source="quotes" data-field="value" data-where="name=Nifty 50">—</b> (<b data-draw="niftychg" data-source="quotes" data-field="change" data-where="name=Nifty 50">—</b>%). The India 10-year is quoted at <b data-draw="in10" data-source="quotes" data-field="value" data-where="name=India 10 yr, market quote">—</b>% and the US 10-year at <b data-draw="us10" data-source="quotes" data-field="value" data-where="name=United States">—</b>%.</p>
-  <div class="do-tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" data-tab="outlook" aria-controls="outlook" aria-selected="true">Market outlook</button><button type="button" role="tab" data-tab="bondquotes" aria-controls="bondquotes" aria-selected="false">Bond quotes</button><button type="button" role="tab" data-tab="treasury" aria-controls="treasury" aria-selected="false">Treasury quotes</button></div>
+  <div class="do-tabs" role="tablist" aria-label="Pages"><button type="button" role="tab" data-tab="outlook" aria-controls="outlook" aria-selected="true">Market outlook</button><button type="button" role="tab" data-tab="macrorates" aria-controls="macrorates" aria-selected="false">Macro and rates</button><button type="button" role="tab" data-tab="bondquotes" aria-controls="bondquotes" aria-selected="false">Bond quotes</button><button type="button" role="tab" data-tab="treasury" aria-controls="treasury" aria-selected="false">Treasury quotes</button></div>
 </header>
 <main class="do-main" id="outlook">
   <div class="q-bar"><button type="button" class="q-btn q-main" id="r-download" hidden>Download PDF report</button><span class="do-foot" data-draw="r-status" role="status"></span></div>
@@ -72,6 +77,46 @@
   </div>
   <p class="do-foot">Figures come from public sources and are not a terminal feed. “Stale” marks a figure older than its normal update cycle. T-bill dates are the date of the RBI page; the yields are the last weekly auction cut-offs. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. Global yields are the latest quote when the page was refreshed.</p>
 </main>
+<section class="do-main" id="macrorates" hidden>
+  <h2 class="p-head">Macro pulse: India and US</h2>
+  <section class="do-card" id="p-bonds" data-embeddable><h2>10-year government bond yields</h2><p class="do-sub">Changes in basis points. India is the benchmark’s close from the Aditya Birla tracker; the US is the Treasury’s par yield.</p><div class="do-scroll"><table class="p-table" data-draw="p-bonds" data-source="radar" data-row-key="name"></table></div></section>
+  <div class="do-two">
+    <section class="do-card" id="p-yields" data-embeddable><h2>10-year yields over a year (%)</h2><p class="do-sub">Weekly closes</p><div class="do-chart dash-skeleton" data-draw="chart-p-yields" data-source="trend"></div></section>
+    <section class="do-card" id="p-gdp" data-embeddable><h2>GDP growth by quarter</h2><p class="do-sub">Real growth. “On quarter” is seasonally adjusted, from the OECD, and is not annualised. “On year” is from MoSPI and the BEA.</p><div class="do-scroll"><table class="p-table" data-draw="p-gdp" data-source="radar" data-row-key="name"></table></div></section>
+  </div>
+  <section class="do-card" id="p-indicators" data-embeddable><h2>Inflation, growth and jobs</h2><p class="do-sub">Each line shows its own two latest readings.</p><div class="do-scroll"><table class="p-table" data-draw="p-indicators" data-source="radar" data-row-key="name"></table></div></section>
+  <h2 class="p-head">Policy watch</h2>
+  <div class="do-two">
+    <div class="do-stack"><section class="do-card" id="p-policy" data-embeddable><h2>RBI and Fed policy rates</h2><div class="do-scroll"><table class="p-table" data-draw="p-policy" data-source="radar" data-row-key="name"></table></div></section><section class="do-card" id="p-policychart" data-embeddable><h2>Policy rates since 2018 (%)</h2><div class="do-chart dash-skeleton" data-draw="chart-p-policy" data-source="moves"></div></section></div>
+    <section class="do-card" id="p-reading"><h2>What the RBI and the Fed said</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-rbi" data-source="news"></div><div class="do-text" data-draw="n-fed" data-source="news"></div></section>
+  </div>
+  <div class="do-two">
+    <section class="do-card" id="p-cycles" data-embeddable><h2>Rate cycles</h2><p class="do-sub">Runs of moves in one direction, latest five for each bank.</p><div class="do-scroll"><table class="p-table" data-draw="p-cycles" data-source="moves" data-row-key="period"></table></div></section>
+    <section class="do-card" id="p-moves" data-embeddable><h2>Every rate move</h2><p class="do-sub">RBI since August 2017, Fed since December 2015</p><div class="p-tall"><table class="p-table" data-draw="p-moves" data-source="moves" data-row-key="date"></table></div></section>
+  </div>
+  <h2 class="p-head">Credit market radar</h2>
+  <div class="do-two">
+    <section class="do-card" id="p-credit" data-embeddable><h2>Commercial paper and corporate bonds</h2><p class="do-sub">Changes in basis points. Market yields by rating, from the Aditya Birla tracker; commercial paper has no daily change.</p><div class="do-scroll"><table class="p-table" data-draw="p-credit" data-source="radar" data-row-key="name"></table></div></section>
+    <div class="do-stack"><section class="do-card" id="p-creditchart" data-embeddable><h2>Credit yields over a year (%)</h2><p class="do-sub">Weekly closes</p><div class="do-chart dash-skeleton" data-draw="chart-p-credit" data-source="trend"></div></section><section class="do-card" id="p-fd" data-embeddable><h2>Corporate fixed deposit rates</h2><p class="do-sub">Cumulative deposits, not the senior citizen rate. “Before” is the last card found from before the RBI’s October 2026 increase, for 12 / 24 / 36 months.</p><div class="do-scroll"><table class="p-table" data-draw="p-fd" data-source="radar" data-row-key="name"></table></div></section></div>
+  </div>
+  <h2 class="p-head">Liquidity and flows</h2>
+  <section class="do-card" id="p-liquidity" data-embeddable><h2>Banking liquidity, money supply and foreign debt flows</h2><p class="do-sub">The RBI’s weekly release gives M1 and M3 but not M2, so India’s M2 is not shown.</p><div class="do-scroll"><table class="p-table" data-draw="p-liquidity" data-source="radar" data-row-key="name"></table></div></section>
+  <section class="do-card" id="p-liqchart" data-embeddable><h2>Net RBI cash injection over a year (₹ lakh crore)</h2><p class="do-sub">Above zero, banks are borrowing from the RBI. Below zero, they have spare cash.</p><div class="do-chart dash-skeleton" data-draw="chart-p-liquidity" data-source="trend"></div></section>
+  <h2 class="p-head">Money market funds</h2>
+  <section class="do-card" id="p-funds" data-embeddable><h2>Overnight, liquid and money market funds</h2><p class="do-sub">Returns are the median of six large direct plans, annualised from net asset values. Fund houses do not publish portfolio yields (YTM) weekly: LIC MF’s is fortnightly and Axis MF’s is monthly.</p><div class="do-scroll"><table class="p-table" data-draw="p-funds" data-source="radar" data-row-key="name"></table></div></section>
+  <h2 class="p-head">Precious metals</h2>
+  <section class="do-card" id="p-metals" data-embeddable><h2>Gold and silver</h2><p class="do-sub">Changes in percent.</p><div class="do-scroll"><table class="p-table" data-draw="p-metals" data-source="radar" data-row-key="name"></table></div></section>
+  <div class="do-two">
+    <section class="do-card" id="p-goldchart" data-embeddable><h2>Gold futures over a year ($ an ounce)</h2><p class="do-sub">New York, weekly closes</p><div class="do-chart dash-skeleton" data-draw="chart-p-gold" data-source="trend"></div></section>
+    <section class="do-card" id="p-silverchart" data-embeddable><h2>Silver futures over a year ($ an ounce)</h2><p class="do-sub">New York, weekly closes</p><div class="do-chart dash-skeleton" data-draw="chart-p-silver" data-source="trend"></div></section>
+  </div>
+  <h2 class="p-head">What lies ahead</h2>
+  <div class="do-two">
+    <section class="do-card" id="p-views"><h2>Fixed income, gold and silver</h2><p class="do-sub">Written by AI from the linked reports and the figures on this page. Not investment advice.</p><div class="do-text" data-draw="n-view_fi" data-source="news"></div><div class="do-text" data-draw="n-view_gold" data-source="news"></div><div class="do-text" data-draw="n-view_silver" data-source="news"></div></section>
+    <section class="do-card" id="p-dates" data-embeddable><h2>RBI and Fed decisions</h2><div class="do-scroll"><table class="p-table" data-draw="p-dates" data-source="radar" data-row-key="name"></table></div></section>
+  </div>
+  <p class="do-foot">Figures come from public sources. “Stale” marks a figure older than its normal update cycle, and a dash means the source gave no figure. This page is for information only and is not investment advice.</p>
+</section>
 <section class="do-main" id="bondquotes" hidden>
   <div class="q-bar"><label>Issuer or ISIN<input class="q-in" data-find type="search" autocomplete="off"></label><label>Credit rating<select class="q-in" data-draw="q-rating"></select></label><label>Quote date<select class="q-in" data-draw="q-when"></select></label><button type="button" class="q-btn" data-best aria-pressed="true">Best ranked first</button></div>
   <p class="do-foot">Bonds for all clients. Quotes for <b data-draw="q-date">—</b>, showing <span data-draw="q-count">—</span>. Exchange trades up to <span data-draw="q-traded">—</span>. Choose a bond’s name for its trend and score.</p>

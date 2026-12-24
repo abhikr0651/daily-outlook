@@ -4,7 +4,10 @@ for (const [id, title, description] of [
   ['quotes', 'Market figures', 'Closes, yields and rates. The source column names where each came from.'],
   ['history', 'Chart history', 'Daily closes behind the two charts.'],
   ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
-  ['news', 'Drafted news', 'Text drafted by Claude from the linked reports.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
+  ['news', 'Drafted news', 'Text drafted by Claude from the linked reports.'],
+  ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
+  ['trend', 'Weekly trends', 'One value a week for a year, behind the Macro and rates charts.'],
+  ['moves', 'Policy rate moves', 'Every RBI repo and Fed target change on the page.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
     const [head, ...body] = (saved[0]?.table ?? '').split('\n').map(line => line.split('|'));
     return body.map(cells => Object.fromEntries(head.map((k, i) => [k, cells[i] || null])));
   }});
@@ -52,7 +55,7 @@ dash.draw('t-macro', tb => {
     }
   }
 });
-for (const kind of ['debt', 'domestic', 'international']) dash.draw('n-' + kind, el => {
+for (const kind of ['debt', 'domestic', 'international', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
   const q = dash.data('news'); el.replaceChildren();
   if (q.status === 'loading') return;
   const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];

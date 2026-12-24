@@ -1,4 +1,4 @@
-// The "Download PDF report" button: writes the Market outlook as an A4 PDF from the data on the page.
+// The "Download PDF report" button: writes the Market outlook and Macro and rates tabs as an A4 PDF from the data on the page.
 (() => {
   const PW = 595.28, PH = 841.89, M = 36, CW = PW - 2 * M, GAP = 14, HALF = (CW - GAP) / 2, FOOT = 40;
   const NAVY = '#081f5c', HEAD = '#b7c6e4', INK = '#1a1a1a', SOFT = '#5f6368', LINE = '#dddddd', BLUE = '#2a78d6', UP = '#1a7a3c', DOWN = '#b3261e', WARN = '#8a5300';
@@ -109,16 +109,14 @@
       }
     });
 
-    // News
+    // Text pages and the macro and rates pages
     let y = 0; const newPage = () => { p.add(); p.rect(0, 0, PW, 40, NAVY); p.text('Daily Outlook', M, 25, {size: 12, font: 'F2', color: '#ffffff'}); p.text(dated, PW - M, 25, {size: 9, color: '#c9d4ee', align: 'right'}); y = 56; };
     const room = h => { if (y + h > PH - FOOT - 8) newPage(); };
-    newPage();
-    const caution = document.querySelector('#debt .do-sub')?.textContent || '';
-    if (caution) { p.text(caution, M, y + 4, {size: 8, color: SOFT}); y += 16; }
-    for (const [kind, title] of [['debt', 'Debt markets'], ['domestic', 'Domestic news'], ['international', 'International news']]) {
-      const items = news.filter(r => r.kind === kind).map(r => ({r, head: wrap(r.headline, CW - 16, 10, 'F2'), body: wrap(r.body, CW - 16, 9)}));
+    const articles = (title, kinds, caution = '') => {
+      const items = news.filter(r => kinds.includes(r.kind)).sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind)).map(r => ({r, head: wrap(r.headline, CW - 16, 10, 'F2'), body: wrap(r.body, CW - 16, 9)}));
       const tall = a => a.head.length * 13 + a.body.length * 12.5 + 20;
-      room(24 + (items[0] ? tall(items[0]) : 16)); p.rect(M, y, CW, 19, HEAD); p.text(title, M + 8, y + 13, {size: 9.5, font: 'F2', color: NAVY}); y += 24;
+      room(24 + (caution ? 12 : 0) + (items[0] ? tall(items[0]) : 16)); p.rect(M, y, CW, 19, HEAD); p.text(title, M + 8, y + 13, {size: 9.5, font: 'F2', color: NAVY}); y += 24;
+      if (caution) { p.text(caution, M + 8, y + 7, {size: 7.5, color: SOFT}); y += 12; }
       if (!items.length) { p.text('No drafted text for this refresh.', M + 8, y + 9, {size: 9, color: SOFT}); y += 22; }
       items.forEach((a, i) => {
         room(tall(a)); if (i && y > 60) p.line([[M + 8, y - 1], [M + CW - 8, y - 1]], LINE);
@@ -129,7 +127,69 @@
         y += 20;
       });
       y += 6;
+    };
+    const cautionOf = id => document.querySelector(`#${id} .do-sub`)?.textContent || '';
+
+    const P = window.PULSE;
+    if (P && rowsOf('radar').length) {
+      const brief = s => s.replace('Commercial paper', 'CP').replace(/(\d) years?$/, '$1 yr'), T = c => c.t ?? c, S = c => c.s || '';
+      // A table block: columns as wide as their text, the first one takes the rest. Notes wrap under the title.
+      const grid = (title, t, note = '') => ({
+        height: w => 33 + (note ? wrap(note, w - 16, 7).length * 9 + 2 : 0) + t.rows.reduce((h, r) => h + (r.some(S) ? 18 : 12.5), 0),
+        draw(x, top, w) {
+          card(title, x, top, w, this.height(w)); let at = top + 19;
+          if (note) { for (const l of wrap(note, w - 16, 7)) { at += 9; p.text(l, x + 8, at, {size: 7, color: SOFT}); } at += 2; }
+          const n = t.heads.length, wide = t.heads.map((h, k) => Math.max(width(h, 7), ...t.rows.map(r => Math.max(width(T(r[k]), 8), width(S(r[k]), 6.5))))), used = d3.sum(wide.slice(1)), pad = Math.max(6, Math.min(34, (w - 16 - Math.min(wide[0], w * .55) - used) / (n - 1)));
+          const stops = []; let edge = x + w - 8; for (let k = n - 1; k > 0; k--) { stops[k] = edge; edge -= wide[k] + pad; }
+          p.text(t.heads[0], x + 8, at + 10, {size: 7, color: SOFT}); t.heads.forEach((h, k) => { if (k) p.text(h, stops[k], at + 10, {size: 7, color: SOFT, align: 'right'}); }); at += 14;
+          for (const r of t.rows) {
+            const high = r.some(S) ? 18 : 12.5; p.line([[x, at], [x + w, at]], LINE);
+            r.forEach((c, k) => {
+              const s = S(c), base = at + (s ? 8.2 : high / 2 + 2.8), tone = t.tone && t.heads[k] !== 'Price' && /^[+−]/.test(T(c)) ? (T(c)[0] === '+' ? UP : DOWN) : INK;
+              p.text(k ? T(c) : fit(T(c), edge - x - 6, 8), k ? stops[k] : x + 8, base, {align: k ? 'right' : 'left', color: tone});
+              if (s) p.text(k ? s : fit(s, edge - x - 6, 6.5), k ? stops[k] : x + 8, at + 15.4, {size: 6.5, align: k ? 'right' : 'left', color: c.w ? WARN : SOFT});
+            });
+            at += high;
+          }
+        }});
+      const plot = (c, h = 132) => ({height: () => h, draw(x, top, w) {
+        card(c.title, x, top, w, h);
+        const list = c.series().map(([label, pts], i) => ({label, pts, color: [BLUE, '#1baf7a', '#c98500'][i]})).filter(s => s.pts.length > 1), fmt = (v, d = c.dp) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
+        if (!list.length) return p.text('No data in the latest refresh.', x + 8, top + 34, {color: SOFT});
+        let lx = x + 8; if (list.length > 1) for (const s of list) { p.line([[lx, top + 28.5], [lx + 10, top + 28.5]], s.color, 1.6); lx += 14 + p.text(brief(s.label), lx + 13, top + 31, {size: 7, color: SOFT}) + 10; }
+        const all = list.flatMap(s => s.pts), ext = d3.extent(all, q => q.v); if (c.zero) { ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]); }
+        const sy = d3.scaleLinear().domain(ext).nice(4).range([top + h - 19, top + 40]), ticks = sy.ticks(4), show = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-IN', {maximumFractionDigits: 2});
+        const left = x + 13 + Math.max(...ticks.map(t => width(show(t), 7))), ends = list.map(s => s.pts[s.pts.length - 1]), right = x + w - 14 - Math.max(...ends.map(e => width(fmt(e.v), 7.5, 'F2'))), sx = d3.scaleUtc().domain(d3.extent(all, q => q.d)).range([left, right]);
+        for (const t of ticks) { p.line([[left, sy(t)], [right, sy(t)]], c.zero && !t ? '#999999' : '#e5e5e5'); p.text(show(t), left - 5, sy(t) + 2.5, {size: 7, color: SOFT, align: 'right'}); }
+        for (const t of sx.ticks(4)) if (sx(t) > left + 8 && sx(t) < right + 4) p.text(d3.utcFormat(c.long ? '%Y' : '%b %y')(t), sx(t), top + h - 7, {size: 7, color: SOFT, align: 'center'});
+        for (const s of list) p.line(s.pts.flatMap((q, i) => c.step && i ? [[sx(q.d), sy(s.pts[i - 1].v)], [sx(q.d), sy(q.v)]] : [[sx(q.d), sy(q.v)]]), s.color, 1.3);
+        const tags = list.map((s, i) => ({s, e: ends[i], at: sy(ends[i].v)})).sort((a, b) => a.at - b.at); tags.forEach((g, i) => { if (i) g.at = Math.max(g.at, tags[i - 1].at + 8.5); });
+        for (const g of tags) { p.dot(sx(g.e.d), sy(g.e.v), 2.2, g.s.color); p.text(fmt(g.e.v), sx(g.e.d) + 5, g.at + 2.7, {size: 7.5, font: 'F2'}); }
+      }});
+      const stack = (...b) => ({height: w => d3.sum(b, q => q.height(w)) + 10 * (b.length - 1), draw(x, top, w) { for (const q of b) { q.draw(x, top, w); top += q.height(w) + 10; } }});
+      const row = (...b) => { const w = b.length > 1 ? HALF : CW, h = Math.max(...b.map(q => q.height(w))); room(h); b.forEach((q, i) => q.draw(M + i * (HALF + GAP), y, w)); y += h + 11; };
+      const head = (s, next) => { room(next + 22); p.text(s, M, y + 9, {size: 12, font: 'F2', color: NAVY}); y += 17; };
+      const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));
+      newPage(); head('Macro pulse: India and US', 90);
+      row(grid('10-year government bond yields', t.bonds, 'Changes in basis points. India: benchmark close from the Aditya Birla tracker. US: Treasury par yield.'));
+      row(plot(P.C.yields), grid('GDP growth by quarter', {...t.gdp, heads: ['Quarter', 'India q/q', 'India y/y', 'US q/q', 'US y/y']}, 'Real growth. q/q is seasonally adjusted, from the OECD, and not annualised.'));
+      row(grid('Inflation, growth and jobs', t.indicators), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy, 115)));
+      articles('Policy watch: what the RBI and the Fed said', ['rbi', 'fed'], cautionOf('p-reading'));
+      newPage(); head('Credit, liquidity, funds and metals', 200);
+      row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [brief(a), ...b])}, 'Changes in basis points, from the Aditya Birla tracker. CP: commercial paper.'), plot(P.C.credit, 181));
+      row(grid('Corporate fixed deposit rates', t.fd, '“Before” is the last card found from before the RBI’s October 2026 increase, for 12 / 24 / 36 months.'));
+      row(grid('Banking liquidity, money supply and foreign debt flows', t.liquidity));
+      row(grid('Overnight, liquid and money market funds', t.funds, 'Returns: median of six large direct plans, annualised. Portfolio yields (YTM) are published fortnightly or monthly, not weekly.'));
+      row(grid('Gold and silver', t.metals));
+      newPage(); head('What lies ahead', 150);
+      articles('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views'));
+      row(stack(grid('RBI and Fed decisions', t.dates), plot(P.C.liquidity, 109)), grid('Rate cycles', t.cycles, 'Runs of moves in one direction, latest five for each bank.'));
+      row(plot(P.C.gold), plot(P.C.silver));
     }
+
+    // News
+    newPage();
+    articles('Debt markets', ['debt'], cautionOf('debt')); articles('Domestic news', ['domestic']); articles('International news', ['international']);
     p.each((i, all) => { p.line([[M, PH - FOOT + 6], [PW - M, PH - FOOT + 6]], LINE); p.text('IIFL Capital Daily Outlook', M, PH - FOOT + 20, {size: 7.5, color: SOFT}); p.text(`Page ${i} of ${all}`, PW - M, PH - FOOT + 20, {size: 7.5, color: SOFT, align: 'right'}); });
     return {filename: `Daily-Outlook-${new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata'}).format(run)}.pdf`, data: p.bytes(`Daily Outlook, ${dated}`)};
   }

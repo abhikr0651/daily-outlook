@@ -74,7 +74,7 @@ for (const kind of KINDS) dash.calc('ranked_' + kind, {inputs: ['bq_' + kind, 'b
   }});
 
 // ---- Tabs
-const TABS = ['outlook', 'bondquotes', 'treasury'], HOME = {bondquotes: 'isin', treasury: 'inst'};
+const TABS = ['outlook', 'macrorates', 'bondquotes', 'treasury'], HOME = {bondquotes: 'isin', treasury: 'inst'};
 let list = 'isin', sort = {key: null, dir: 1}, find = '', want = '', past = '', best = true, open = null;
 const tabOf = kind => kind === 'isin' ? 'bondquotes' : 'treasury';
 const syncTabs = () => {
