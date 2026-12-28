@@ -28,7 +28,7 @@
     catch (e) { console.error('data.json could not be loaded', e); return false; }
   };
   await load();
-  for (const src of ['outlook.js', 'market.js', 'pulse.js', 'report.js']) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.body.append(s); });
+  for (const src of ['outlook.js', 'tabs.js', 'pulse.js', 'report.js']) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.body.append(s); });
   go = true; ready.forEach(f => f());
   const all = () => document.querySelectorAll('[data-draw]').forEach(paint);
   new MutationObserver(ms => { for (const m of ms) if (!m.target.hidden) m.target.querySelectorAll('[data-draw]').forEach(paint); })
