@@ -11,7 +11,7 @@ window.PULSE = (() => {
   const value = r => !has(r.value) ? '—' : r.unit === '%' ? (/-/.test(r.value.slice(1)) ? r.value.replace('-', '–') + '%' : pc(r.value))
     : (+r.value < 0 ? '−' : '') + (r.unit === '₹ cr' ? cr(r.value) : r.unit === '$ bn' ? `$${n(r.value / 1000, 2)} tn` : r.unit === '$/oz' ? '$' + n(r.value, 2) : '₹' + n(r.value, 0));
   const move = (r, k) => !has(r[k]) ? '—' : sign(r[k]) + (r.chg === '₹ cr' ? cr(r[k]) : r.chg === '%' ? n(r[k], r.section === 'metals' ? 2 : 1) + '%' : n(r[k], 0, 1));
-  const stale = r => { const d = day(r.asof || ''); return !!d && (Date.now() - d) / 864e5 > +r.max_age + 1; };
+  const stale = r => window.DAYS.stale(r);
   const quarter = s => { const d = day(s || ''); return d ? `${d3.utcFormat('%b')(d)}–${d3.utcFormat('%b %Y')(d3.utcMonth.offset(d, 2))}` : ''; };
   const of = section => rows('radar').filter(r => r.section === section);
   const top = v => +String(v).split('-').pop();
@@ -50,7 +50,7 @@ window.PULSE = (() => {
     liquidity: () => ({heads: ['Measure', 'Latest', '1 week', '1 month', '1 year', 'As of'], rows: of('liquidity').map(r => [{t: r.name, s: !has(r.value) ? 'Source unavailable' : r.detail === 'Fortnight' ? 'Shorter change is over a fortnight' + (has(r.prior) ? `; yearly growth was ${n(r.prior, 1)}% a year earlier` : '') : r.detail}, value(r), move(r, 'w1'), move(r, 'm1'), move(r, 'y1'), dated(r)])}),
     funds: () => {
       const y = of('ytm');
-      return {heads: ['Fund type', '7-day return', 'Change on week', '1-month return', 'LIC MF yield', 'Axis MF yield'], rows: of('funds').map(r => [{t: r.name, s: has(r.value) ? `returns to ${dm(day(r.asof))}` : 'Source unavailable'}, pc(r.value), has(r.w1) ? `${sign(r.w1)}${n(r.w1, 0)} bps` : '—', pc(r.prior), ...['LIC MF', 'Axis MF'].map(h => { const v = y.find(q => q.name === r.name && q.detail === h) || {}; return {t: pc(v.value), s: has(v.value) ? dm(day(v.asof)) + (stale(v) ? ', stale' : '') : ''}; })])};
+      return {heads: ['Fund type', '1-month return', '7-day return', 'LIC MF yield', 'Axis MF yield'], rows: of('funds').map(r => [{t: r.name, s: has(r.value) ? `returns to ${dm(day(r.asof))}` : 'Source unavailable'}, pc(r.prior), pc(r.value), ...['LIC MF', 'Axis MF'].map(h => { const v = y.find(q => q.name === r.name && q.detail === h) || {}; return {t: pc(v.value), s: has(v.value) ? dm(day(v.asof)) + (stale(v) ? ', stale' : '') : ''}; })])};
     },
     metals: () => ({heads: ['Metal', 'Price', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('metals').map(r => [{t: `${r.name} (${r.unit})`, s: has(r.value) ? r.detail : 'Source unavailable'}, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)]), tone: true}),
     dates: () => ({heads: ['Coming up', 'Decision'], rows: of('dates').sort((a, b) => (a.value || '9') < (b.value || '9') ? -1 : 1).map(r => [{t: r.name, s: r.detail}, has(r.value) ? dmy(day(r.value)) : '—'])}),
@@ -65,8 +65,8 @@ window.PULSE = (() => {
     policy: {title: 'Policy rates since 2018 (%)', dp: 2, step: true, long: true, series: () => [['RBI repo rate', steps('RBI')], ['Fed funds, top of range', steps('Fed')]]},
     credit: {title: 'Credit yields, one year (%)', dp: 2, series: () => [['AAA bonds, 3 years', trend('aaa3')], ['AA bonds, 3 years', trend('aa3')], ['Commercial paper, 3 months', trend('cp3')]]},
     liquidity: {title: 'Net RBI cash injection, one year (₹ lakh crore)', dp: 2, zero: true, series: () => [['Net injection', trend('liq')]]},
-    gold: {title: 'Gold futures, one year ($ an ounce)', dp: 0, series: () => [['Gold', trend('gold')]]},
-    silver: {title: 'Silver futures, one year ($ an ounce)', dp: 2, series: () => [['Silver', trend('silver')]]},
+    gold: {title: 'Gold futures, front month, one year ($ an ounce)', dp: 0, series: () => [['Gold', trend('gold')]]},
+    silver: {title: 'Silver futures, front month, one year ($ an ounce)', dp: 2, series: () => [['Silver', trend('silver')]]},
   };
   return {T, C, stale};
 })();

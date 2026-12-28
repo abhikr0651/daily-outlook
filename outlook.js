@@ -15,15 +15,30 @@ const day = d3.utcParse('%Y-%m-%d'), dm = d3.utcFormat('%-d %b'), my = d3.utcFor
 const show = s => { const d = day(s || ''); return d ? dm(d) : '—'; };
 const num = (v, p) => v === null || v === '' || v === undefined ? null : (+v).toLocaleString('en-IN', {minimumFractionDigits: p, maximumFractionDigits: 4});
 const signed = v => (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v);
+// Working days: weekends and the exchange holidays saved with the chart history are left out. Shared with the other scripts.
+window.DAYS = (() => {
+  const iso = d => d.toISOString().slice(0, 10), next = d => new Date(+d + 864e5), read = d3.utcParse('%Y-%m-%d'), ist = o => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', ...o}).format(new Date());
+  const today = () => ist({year: 'numeric', month: '2-digit', day: '2-digit'});
+  const closed = () => { const h = dash.data('history'); return new Set(h.status === 'ok' ? h.data.filter(r => r.series === 'Market holiday').map(r => r.date) : []); };
+  const work = (d, off) => d.getUTCDay() % 6 > 0 && !off.has(iso(d));
+  // Working days that have ended since a date.
+  const missed = s => { const off = closed(), end = today(); let n = 0; for (let d = next(read(s)); iso(d) < end; d = next(d)) n += work(d, off); return n; };
+  // The refresh runs each working day at about 8:45; from 10:00 a missing one is reported.
+  const late = run => { const off = closed(), now = today(), day = iso(new Date(+new Date(run) + 198e5)); return day < now && work(read(now), off) && +ist({hour: '2-digit', hour12: false}) % 24 > 9 ? 'today' : missed(day) > 0 ? 'before' : ''; };
+  return {missed, late, stale: r => !!r.asof && missed(r.asof) > +r.max_missed};
+})();
 const quote = n => { const q = dash.data('quotes'); return q.status === 'ok' ? q.data.find(r => r.name === n) : null; };
 const say = (name, n, f) => dash.draw(name, el => { const r = quote(n); el.textContent = r && r.value ? f(r) : '—'; });
 say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
 say('in10', 'India 10 yr, market quote', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
+const onDay = d3.utcFormat('%-d %B');
+for (const [id, n] of [['niftyon', 'Nifty 50'], ['in10on', 'India 10 yr, market quote'], ['us10on', 'United States']]) say(id, n, r => r.asof ? onDay(day(r.asof)) : '—');
 dash.draw('refreshed', el => {
   const q = dash.data('quotes'), s = q.status === 'ok' && q.data[0] && q.data[0].run_at;
   if (!s) { el.textContent = '—'; return; }
-  const old = (Date.now() - new Date(s)) / 864e5 > 4;
-  el.textContent = (old ? 'Not refreshed since ' : 'Refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST';
+  const late = window.DAYS.late(s), n = quote('Nifty 50');
+  el.style.color = late ? '#ffd48a' : '';
+  el.textContent = (late === 'today' ? 'Not refreshed yet today. Last refreshed ' : late ? 'A daily refresh was missed. Last refreshed ' : 'Page refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST' + (n && n.asof ? `. Last market close: ${onDay(day(n.asof))}` : '');
 });
 const cell = (tr, t, c) => { const td = tr.insertCell(); td.textContent = t; if (c) td.className = c; return td; };
 const failRow = (tb, n, status) => { tb.replaceChildren(); if (status === 'loading') return; const td = tb.insertRow().insertCell(); td.colSpan = n; td.textContent = 'This data could not be loaded.'; };
@@ -38,7 +53,7 @@ for (const block of ['gsec', 'yields', 'india', 'global']) dash.draw('t-' + bloc
     cell(tr, r.value ? num(r.value, 2) : '—');
     const c = r.change === null || r.change === '' ? null : +r.change;
     cell(tr, c === null ? '—' : signed(c), c && r.change_unit === '%' ? (c > 0 ? 'do-up' : 'do-down') : '');
-    const d = day(r.asof || ''), stale = d && (Date.now() - d) / 864e5 > +r.max_age_days + 1;
+    const stale = window.DAYS.stale(r);
     const td = cell(tr, show(r.asof));
     if (stale) { const s = document.createElement('small'); s.className = 'do-stale'; s.textContent = 'Stale'; td.append(s); }
   }

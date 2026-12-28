@@ -56,13 +56,13 @@
   function build() {
     const quotes = rowsOf('quotes'), history = rowsOf('history'), macro = rowsOf('macro'), news = rowsOf('news'), run = new Date(quotes[0].run_at), p = sheet();
     const ist = o => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', ...o}).format(run), dated = ist({weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
-    const find = n => quotes.find(r => r.name === n) || {};
+    const find = n => quotes.find(r => r.name === n) || {}, onDay = r => r.asof ? d3.utcFormat('%-d %B')(readDay(r.asof)) : 'an unknown date';
     p.add();
     // Title band
     p.rect(0, 0, PW, 104, NAVY);
-    p.text('IIFL Capital', M, 28, {size: 9, color: '#c9d4ee'}); p.text(`Data refreshed ${ist({hour: '2-digit', minute: '2-digit', hour12: false})} IST`, PW - M, 28, {size: 9, color: '#c9d4ee', align: 'right'});
-    p.text('Daily Outlook', M, 54, {size: 24, font: 'F2', color: '#ffffff'}); p.text(dated, PW - M, 54, {size: 11, font: 'F2', color: '#ffffff', align: 'right'});
-    const n = find('Nifty 50'), lead = `Nifty 50 closed at ${num(n.value)} (${signed(n.change)}%). The India 10-year is quoted at ${num(find('India 10 yr, market quote').value)}% and the US 10-year at ${num(find('United States').value)}%.`;
+    p.text('IIFL Capital', M, 28, {size: 9, color: '#c9d4ee'}); p.text(`Page refreshed ${ist({day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false})} IST`, PW - M, 28, {size: 9, color: '#c9d4ee', align: 'right'});
+    p.text('Daily Outlook', M, 54, {size: 24, font: 'F2', color: '#ffffff'}); p.text(find('Nifty 50').asof ? `Market close of ${onDay(find('Nifty 50'))} ${find('Nifty 50').asof.slice(0, 4)}` : dated, PW - M, 54, {size: 11, font: 'F2', color: '#ffffff', align: 'right'});
+    const n = find('Nifty 50'), lead = `Nifty 50 closed at ${num(n.value)} (${signed(n.change)}%) on ${onDay(n)}. The India 10-year was quoted at ${num(find('India 10 yr, market quote').value)}% on ${onDay(find('India 10 yr, market quote'))} and the US 10-year at ${num(find('United States').value)}% on ${onDay(find('United States'))}.`;
     wrap(lead, CW, 10).slice(0, 2).forEach((l, i) => p.text(l, M, 76 + i * 14, {size: 10, color: '#ffffff'}));
 
     const card = (title, x, y, w, h) => { p.rect(x, y, w, h, '#ffffff', LINE); p.rect(x, y, w, 19, HEAD); p.text(title, x + 8, y + 13, {size: 9.5, font: 'F2', color: NAVY}); };
@@ -83,12 +83,12 @@
 
     // Tables, two columns that share the space left on the page
     const market = (title, first, change, block) => ({title, heads: [first, block === 'gsec' || block === 'yields' ? 'Yield %' : 'Close', change, 'As of'], rows: quotes.filter(r => r.block === block).map(r => {
-      const d = readDay(r.asof || ''), stale = d && (Date.now() - d) / 864e5 > +r.max_age_days + 1, c = r.change === null || r.change === '' ? 0 : +r.change;
+      const d = readDay(r.asof || ''), stale = window.DAYS.stale(r), c = r.change === null || r.change === '' ? 0 : +r.change;
       return {name: r.name, sub: r.value ? r.detail : r.note, cells: [num(r.value), signed(r.change), d ? dm(d) : '—'], tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK, stale};
     })});
     const facts = {title: 'Economic indicators (year on year)', heads: ['Indicator', 'Previous', 'Latest'], rows: macro.map(r => ({name: r.indicator, cells: ['prior', 'latest'].map(k => r[k] ? (+r[k]).toFixed(2) + '%' : '—'), subs: ['prior', 'latest'].map(k => { const d = readDay(r[k + '_month'] || ''); return d ? my(d) : ''; }), tone: INK}))};
     const columns = [[market('G-Sec and bond yields', 'Security', 'Bps', 'gsec'), facts], [market('Indian indices', 'Index', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), market('Global 10-year yields', 'Country', 'Bps', 'yields')]];
-    const note = wrap('Figures come from public sources and are not a terminal feed. “Stale” marks a figure older than its normal update cycle. T-bill dates are the date of the RBI page; the yields are the last weekly auction cut-offs. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. Global yields are the latest quote when the data was refreshed. This report is for information only and is not investment advice.', CW, 7);
+    const note = wrap('Figures come from public sources and are not a terminal feed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. T-bill yields are the cut-offs at the last weekly auction, dated on the auction day. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. Global yields are the latest quote when the data was refreshed, or the last close if that market was shut. Brent is one named contract. This report is for information only and is not investment advice.', CW, 7);
     note.forEach((l, i) => p.text(l, M, PH - FOOT - 4 - (note.length - 1 - i) * 9.5, {size: 7, color: SOFT}));
     const top = 290, space = PH - FOOT - 16 - note.length * 9.5 - top, rowH = Math.min(21, ...columns.map(c => (space - c.length * 33 - (c.length - 1) * 12) / Math.max(1, d3.sum(c, t => t.rows.length))));
     columns.forEach((col, i) => {
@@ -110,7 +110,7 @@
     });
 
     // Text pages and the macro and rates pages
-    let y = 0; const newPage = () => { p.add(); p.rect(0, 0, PW, 40, NAVY); p.text('Daily Outlook', M, 25, {size: 12, font: 'F2', color: '#ffffff'}); p.text(dated, PW - M, 25, {size: 9, color: '#c9d4ee', align: 'right'}); y = 56; };
+    let y = 0; const newPage = () => { p.add(); p.rect(0, 0, PW, 40, NAVY); p.text('Daily Outlook', M, 25, {size: 12, font: 'F2', color: '#ffffff'}); p.text(`Refreshed ${dated}`, PW - M, 25, {size: 9, color: '#c9d4ee', align: 'right'}); y = 56; };
     const room = h => { if (y + h > PH - FOOT - 8) newPage(); };
     const articles = (title, kinds, caution = '') => {
       const items = news.filter(r => kinds.includes(r.kind)).sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind)).map(r => ({r, head: wrap(r.headline, CW - 16, 10, 'F2'), body: wrap(r.body, CW - 16, 9)}));
@@ -171,15 +171,15 @@
       const head = (s, next) => { room(next + 22); p.text(s, M, y + 9, {size: 12, font: 'F2', color: NAVY}); y += 17; };
       const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));
       newPage(); head('Macro pulse: India and US', 90);
-      row(grid('10-year government bond yields', t.bonds, 'Changes in basis points. India: benchmark close from the Aditya Birla tracker. US: Treasury par yield.'));
+      row(grid('10-year government bond yields', t.bonds, 'Changes in basis points. India: benchmark close from the Aditya Birla tracker, with the RBI’s close above it when newer. US: Treasury par yield. Each change compares one source.'));
       row(plot(P.C.yields), grid('GDP growth by quarter', {...t.gdp, heads: ['Quarter', 'India q/q', 'India y/y', 'US q/q', 'US y/y']}, 'Real growth. q/q is seasonally adjusted, from the OECD, and not annualised.'));
       row(grid('Inflation, growth and jobs', t.indicators), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy, 115)));
       articles('Policy watch: what the RBI and the Fed said', ['rbi', 'fed'], cautionOf('p-reading'));
       newPage(); head('Credit, liquidity, funds and metals', 200);
-      row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [brief(a), ...b])}, 'Changes in basis points, from the Aditya Birla tracker. CP: commercial paper.'), plot(P.C.credit, 181));
+      row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [brief(a), ...b])}, 'Changes in bps, from the Aditya Birla tracker. CP: commercial paper.'), plot(P.C.credit, 181));
       row(grid('Corporate fixed deposit rates', t.fd, '“Before” is the last card found from before the RBI’s October 2026 increase, for 12 / 24 / 36 months.'));
       row(grid('Banking liquidity, money supply and foreign debt flows', t.liquidity));
-      row(grid('Overnight, liquid and money market funds', t.funds, 'Returns: median of six large direct plans, annualised. Portfolio yields (YTM) are published fortnightly or monthly, not weekly.'));
+      row(grid('Overnight, liquid and money market funds', t.funds, 'Returns: median of six large direct plans, annualised; the 7-day figure swings with bond prices. Portfolio yields (YTM) are fortnightly or monthly.'));
       row(grid('Gold and silver', t.metals));
       newPage(); head('What lies ahead', 150);
       articles('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views'));

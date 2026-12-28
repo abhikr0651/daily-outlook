@@ -29,7 +29,7 @@ dash.calc('bond_trades', {inputs: ['bq_trades'], title: 'Exchange trades by bond
       for (const line of b.table.split('\n')) {
         const [isin, bits, last, prev, wk] = line.split('|'); if (out[isin]) continue;
         const at = s => { if (!s) return null; const [d, price, y] = s.split(','); return {date: full(d), price: +price, y: +y}; };
-        out[isin] = {asof: b.asof, bits: parseInt(bits, 16), trades: [at(prev), at(last)].filter(Boolean), trend: (wk || '').split(',').map((y, i) => y ? [weeks[i], +y] : null).filter(Boolean)};
+        out[isin] = {asof: b.asof, bits: parseInt(bits, 16), trades: [at(prev), at(last)].filter(Boolean), trend: (wk || '').split(',').map((y, i) => y ? [weeks[i], +y, 'w'] : null).filter(Boolean)};
       }
     }
     for (const d of days) for (const line of d.table.split('\n')) {
@@ -39,15 +39,17 @@ dash.calc('bond_trades', {inputs: ['bq_trades'], title: 'Exchange trades by bond
     return Object.entries(out).map(([isin, o]) => {
       const later = days.filter(d => d.date > o.asof).slice(-22), k = later.length, on = new Set(o.trades.map(t => t.date)), [p, l] = o.trades.length > 1 ? o.trades.slice(-2) : [null, o.trades[0]];
       const days22 = (o.bits >>> k).toString(2).replace(/0/g, '').length + later.filter(d => on.has(d.date)).length;
+      // A last trade 300 bps or more from the middle of the trades before it says little about the bond's market yield.
+      const before = l ? [...o.trend.filter(q => q[0] < l.date).map(q => q[1]), ...(p ? [p.y] : [])] : [], usual = before.length > 1 ? d3.median(before) : null, odd = usual !== null && Math.abs(l.y - usual) >= 2.995;
       return {isin, last_date: l?.date ?? null, last_price: l?.price ?? null, last_yield: l?.y ?? null, prev_date: p?.date ?? null, prev_price: p?.price ?? null, prev_yield: p?.y ?? null,
-        change_bps: p ? Math.round((l.y - p.y) * 100) : null, days22, trend: o.trend.map(t => t.join(' ')).join(';')};
+        change_bps: p ? Math.round((l.y - p.y) * 100) : null, days22, usual, odd, trend: o.trend.map(t => t.join(' ')).join(';')};
     });
   }});
 
 // ---- Ranking
 const CREDIT = {AAA: 100, 'AA+': 90, AA: 80, 'AA-': 70, 'A+': 55, A: 42, 'A-': 30, 'BBB+': 15}, WEIGHT = {credit: .6, peers: .15, market: .1, traded: .15};
 const clip = x => Math.max(0, Math.min(100, x)), bpsScore = b => b === null ? 50 : clip(50 + b * 50 / 75);
-for (const kind of KINDS) dash.calc('ranked_' + kind, {inputs: ['bq_' + kind, 'bond_trades', 'bq_trades'], title: LISTS[kind].name + ', ranked', description: 'The saved quotes with the latest exchange trade and a rule-based score: credit rating 60%, yield against similar bonds 15%, how often it trades 15%, yield against the last trade 10%.',
+for (const kind of KINDS) dash.calc('ranked_' + kind, {inputs: ['bq_' + kind, 'bond_trades', 'bq_trades'], title: LISTS[kind].name + ', ranked', description: 'The saved quotes with the latest exchange trade and a rule-based score: credit rating 60%, yield against similar bonds 15%, how often it trades 15%, yield against the last trade 10%. A bond with no exchange data gets no points for trading, and an unusual last trade is not used.',
   fn: (saved, trades, files) => {
     const s = saved[0], byIsin = new Map(trades.map(t => [t.isin, t])), match = new Map((files.find(f => f.id === 'match')?.table ?? '').split('\n').map(l => l.split('\t')).map(([k, i]) => [k, i]));
     const before = new Map((s?.prev_table ?? '').split('\n').map(l => l.split('\t'))), from = readIso(s?.date ?? '');
@@ -58,16 +60,16 @@ for (const kind of KINDS) dash.calc('ranked_' + kind, {inputs: ['bq_' + kind, 'b
       const cut = /perpetual/i.test(words) ? 20 : /sub-?debt|subordinat|tier.?(2|ii\b)/i.test(words) ? 12 : /unsecured/i.test(words) && !/psu/i.test(words) ? 5 : 0;
       return {...r, match_isin: isin, y, grade: g, why: g === 'Other' ? 'no confirmed rating' : other ? 'its yield is tax-free, zero-coupon or indicative, so it can’t be compared with the others' : y === null ? 'no yield' : null,
         quote_bps: old === null || y === null ? null : Math.round((y - old) * 100), last_yield: t?.last_yield ?? null, last_price: t?.last_price ?? null, last_date: t?.last_date ?? null, prev_price: t?.prev_price ?? null, prev_yield: t?.prev_yield ?? null, prev_date: t?.prev_date ?? null, change_bps: t?.change_bps ?? null,
-        gap_bps: other || !t || t.last_yield === null || y === null ? null : Math.round((y - t.last_yield) * 100), stale, days22: t ? t.days22 : null, trend: t?.trend ?? '', credit: g === 'Other' ? null : clip((CREDIT[g] ?? 5) - cut), cut};
+        gap_bps: other || !t || t.last_yield === null || y === null ? null : Math.round((y - t.last_yield) * 100), stale, odd: !!t?.odd, usual: t?.usual ?? null, days22: t ? t.days22 : null, trend: t?.trend ?? '', credit: g === 'Other' ? null : clip((CREDIT[g] ?? 5) - cut), cut};
     });
     const fit = rows.filter(r => !r.why);
     for (const r of fit) {
       const near = fit.filter(x => x.grade === r.grade && (kind === 'cp' ? x.maturity === r.maturity : x.bucket === r.bucket)), peers = near.length >= 3 ? near : null;
       r.peers = peers ? peers.length : 0; r.peer_bps = peers ? Math.round((r.y - d3.median(peers, x => x.y)) * 100) : null;
-      r.s_peers = bpsScore(r.peer_bps > 100 ? null : r.peer_bps); r.s_market = bpsScore(r.stale ? null : r.gap_bps); r.s_traded = r.days22 === null ? 50 : clip(r.days22 / 15 * 100);
+      r.s_peers = bpsScore(r.peer_bps > 100 ? null : r.peer_bps); r.s_market = bpsScore(r.stale || r.odd ? null : r.gap_bps); r.s_traded = r.days22 === null ? (kind === 'cp' ? 50 : 0) : clip(r.days22 / 15 * 100);
       r.score = Math.round(r.credit * WEIGHT.credit + r.s_peers * WEIGHT.peers + r.s_market * WEIGHT.market + r.s_traded * WEIGHT.traded);
       const usual = d3.median(r.trend.split(';').filter(Boolean), p => +p.split(' ')[1]);
-      r.flags = [r.gap_bps !== null && !r.stale && r.gap_bps <= -50 ? 'Quoted below market yield' : null, r.last_yield !== null && !r.stale && r.last_yield - usual >= .5 ? 'Traded yield rising' : null, r.peer_bps > 100 ? 'Yield far above similar bonds' : null, r.days22 !== null && r.days22 < 3 ? 'Rarely traded' : null].filter(Boolean).join(', ');
+      r.flags = [r.odd ? 'Unusual last trade' : null, r.gap_bps !== null && !r.stale && !r.odd && r.gap_bps <= -50 ? 'Quoted below market yield' : null, r.last_yield !== null && !r.stale && !r.odd && r.last_yield - usual >= .5 ? 'Traded yield rising' : null, r.peer_bps > 100 ? 'Yield far above similar bonds' : null, r.days22 === null ? (kind === 'cp' ? null : 'No exchange data') : r.days22 < 3 ? 'Rarely traded' : null].filter(Boolean).join(', ');
     }
     for (const group of d3.group(fit, r => r.bucket ?? '').values()) group.sort((a, b) => b.score - a.score || b.y - a.y).forEach((r, i) => { r.rank = i + 1; r.of = group.length; });
     return rows.map(r => ({rank: null, score: null, flags: '', ...r}));
@@ -133,7 +135,7 @@ dash.draw('q-when', sel => {
 });
 dash.draw('q-date', el => {
   const d = past || metaOf(list)?.date; el.replaceChildren(); el.textContent = d ? shown(d) : '—';
-  if (!past && d && (Date.now() - readIso(d)) / 864e5 > 4) { const s = document.createElement('b'); s.className = 'do-stale'; s.textContent = ' (older quotes)'; el.append(s); }
+  if (!past && d && window.DAYS.missed(d) > 1) { const s = document.createElement('b'); s.className = 'do-stale'; s.textContent = ' (older quotes)'; el.append(s); }
 });
 dash.draw('q-traded', el => { const q = dash.data('bond_trades'); const d = q.status === 'ok' && q.data ? d3.max(q.data, r => r.last_date) : null; el.textContent = d ? shown(d) : '—'; });
 dash.draw('q-count', el => { const n = picked(list).length, t = rowsOf(list).length; el.textContent = n === t ? `${t} quotes` : `${n} of ${t} quotes`; });
@@ -145,8 +147,8 @@ const CELL = {
   issuer: (td, r) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'q-link'; b.textContent = r.issuer; b.onclick = () => { open = r.key; dash.draw('q-detail'); all('#' + tabOf(list) + ' [data-detail]', e => e.scrollIntoView({block: 'start'})); }; td.append(b); small(td, r.flags, 'do-stale'); td.className = 'q-iss q-wrap'; },
   yield: (td, r) => { td.textContent = r.yield || '—'; td.className = 'q-num'; },
   last_yield: (td, r) => { td.textContent = pct(r.last_yield); if (r.last_date) small(td, `${short(readIso(r.last_date))}, ₹${r.last_price.toFixed(2)}`); },
-  change_bps: (td, r) => { td.textContent = signed(r.change_bps); if (r.change_bps !== null && r.change_bps !== undefined) small(td, `price ${signed(+(r.last_price - r.prev_price).toFixed(2))}`); },
-  gap_bps: (td, r) => { td.textContent = signed(r.gap_bps); if (r.gap_bps !== null && r.stale) small(td, 'old trade'); },
+  change_bps: (td, r) => { td.textContent = signed(r.change_bps); if (r.change_bps !== null && r.change_bps !== undefined) small(td, `since ${short(readIso(r.prev_date))}, price ${signed(+(r.last_price - r.prev_price).toFixed(2))}`); },
+  gap_bps: (td, r) => { td.textContent = signed(r.gap_bps); if (r.gap_bps !== null && (r.stale || r.odd)) small(td, r.stale ? 'old trade' : 'unusual trade'); },
   quote_bps: (td, r) => { td.textContent = signed(r.quote_bps); }};
 for (const kind of KINDS) dash.draw('q-' + kind, tb => {
   const cols = [...tb.closest('table').querySelectorAll('thead th')].map(th => th.dataset.field), q = dash.data(past ? 'bq_old_' + kind : 'ranked_' + kind);
@@ -181,15 +183,15 @@ dash.draw('q-detail', el => {
       const ul = add('ul', '', 'q-list', body), li = t => add('li', t, '', ul);
       li(`Credit rating (60%): ${r.credit} points for ${r.grade}${r.cut ? `, after ${r.cut} off for ranking below or without security` : ''}.`);
       li(r.peer_bps === null ? 'Yield against similar bonds (15%): 50 points, because too few bonds in this group have the same rating.' : `Yield against similar bonds (15%): ${Math.round(r.s_peers)} points, ${signed(r.peer_bps)} bps against the middle of the ${r.peers} bonds rated ${r.grade} in this group.${r.peer_bps > 100 ? ' A gap this wide earns nothing extra, because it can be a sign of risk.' : ''}`);
-      li(r.gap_bps === null || r.stale ? 'Yield against the last trade (10%): 50 points, because there is no trade in the past 30 days to compare with.' : `Yield against the last trade (10%): ${Math.round(r.s_market)} points, ${signed(r.gap_bps)} bps.`);
-      li(r.days22 === null ? 'How often it trades (15%): 50 points, because it has no exchange data.' : `How often it trades (15%): ${Math.round(r.s_traded)} points, traded on ${r.days22} of the last 22 trading days.`);
+      li(r.odd && !r.stale ? `Yield against the last trade (10%): 50 points, because the last trade, at ${pct(r.last_yield)}, is far from this bond’s usual ${pct(r.usual)}.` : r.gap_bps === null || r.stale ? 'Yield against the last trade (10%): 50 points, because there is no trade in the past 30 days to compare with.' : `Yield against the last trade (10%): ${Math.round(r.s_market)} points, ${signed(r.gap_bps)} bps.`);
+      li(r.days22 === null ? (list === 'cp' ? 'How often it trades (15%): 50 points, because commercial paper has no exchange trades here.' : 'How often it trades (15%): 0 points, because it has no exchange data.') : `How often it trades (15%): ${Math.round(r.s_traded)} points, traded on ${r.days22} of the last 22 trading days.`);
     }
     if (r.flags) add('p', `Check first: ${r.flags.toLowerCase()}.`, 'q-line do-stale', body);
     if (r.last_date) line(`Last trade ${shown(r.last_date)}: ${pct(r.last_yield)} at ₹${r.last_price.toFixed(2)}${r.prev_date ? `. Before that, ${shown(r.prev_date)}: ${pct(r.prev_yield)} at ₹${r.prev_price.toFixed(2)}` : ''}.`);
   }
   const m = metaOf(list), quotes = [...oldOf(list), ...(m ? [m] : [])].map(d => { const x = keyed(list, parse(d)).find(q => q.key === r.key); return x && first(x.yield) !== null ? {d: readIso(d.date), v: first(x.yield)} : null; }).filter(Boolean).sort((a, b) => a.d - b.d);
-  const cur = past ? null : r, trades = (cur?.trend || '').split(';').filter(Boolean).map(p => p.split(' ')).map(([d, v]) => ({d: readIso(d), v: +v})).sort((a, b) => a.d - b.d);
-  const sets = [{name: 'Exchange trades, weekly then daily', pts: trades, c: dash.colors[0]}, {name: 'Our quote', pts: quotes, c: dash.colors[1]}].filter(s => s.pts.length), every = sets.flatMap(s => s.pts);
+  const cur = past ? null : r, trades = (cur?.trend || '').split(';').filter(Boolean).map(p => p.split(' ')).map(([d, v, w]) => ({d: readIso(d), v: +v, w})).sort((a, b) => a.d - b.d);
+  const sets = [{name: 'Exchange trades: middle yield of each week, then daily', pts: trades, c: dash.colors[0]}, {name: 'Our quote', pts: quotes, c: dash.colors[1]}].filter(s => s.pts.length), every = sets.flatMap(s => s.pts);
   add('h3', 'Yield trend (%)', 'q-h3', body);
   if (new Set(every.map(p => +p.d)).size < 2) line('A trend appears once this bond has quotes or trades on at least two dates.');
   else {
@@ -206,12 +208,13 @@ dash.draw('q-detail', el => {
     const tip = add('div', '', 'do-tip', box); tip.hidden = true;
     svg.on('pointermove pointerdown', e => {
       const mx = d3.pointer(e)[0], near = d3.least(every, p => Math.abs(x(p.d) - mx)).d;
-      tip.hidden = false; tip.textContent = `${long(near)}: ` + sets.map(s => { const p = s.pts.find(q => +q.d === +near); return p && `${s.name.startsWith('Our') ? 'our quote' : 'traded'} ${p.v.toFixed(2)}%`; }).filter(Boolean).join(', ');
+      const week = trades.some(q => +q.d === +near && q.w);
+      tip.hidden = false; tip.textContent = `${week ? 'Week ending ' : ''}${long(near)}: ` + sets.map(s => { const p = s.pts.find(q => +q.d === +near); return p && `${s.name.startsWith('Our') ? 'our quote' + (week ? ' that day' : '') : 'traded'} ${p.v.toFixed(2)}%`; }).filter(Boolean).join(', ');
       tip.style.left = Math.max(4, Math.min(x(near) + 20, box.clientWidth - tip.offsetWidth - 4)) + 'px';
     }).on('pointerleave', () => { tip.hidden = true; });
     const more = add('details', '', 'q-more', body); add('summary', 'Show the figures', '', more);
     const t = add('table', '', 'q-table', more), h = t.createTHead().insertRow(); for (const c of ['Date', 'Traded yield', 'Our quote']) add('th', c, '', h);
-    const tb = t.createTBody(); for (const d of [...new Set(every.map(p => +p.d))].sort((a, b) => b - a)) { const tr = tb.insertRow(); tr.insertCell().textContent = long(new Date(d)); for (const p of [trades, quotes]) tr.insertCell().textContent = pct(p.find(q => +q.d === d)?.v); }
+    const tb = t.createTBody(); for (const d of [...new Set(every.map(p => +p.d))].sort((a, b) => b - a)) { const tr = tb.insertRow(); tr.insertCell().textContent = (trades.some(q => +q.d === d && q.w) ? 'Week ending ' : '') + long(new Date(d)); for (const p of [trades, quotes]) tr.insertCell().textContent = pct(p.find(q => +q.d === d)?.v); }
   }
   const shut = add('button', 'Close', 'q-btn', body); shut.type = 'button'; shut.onclick = () => { open = null; dash.draw('q-detail'); };
 });
