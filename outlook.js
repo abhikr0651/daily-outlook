@@ -4,7 +4,7 @@ for (const [id, title, description] of [
   ['quotes', 'Market figures', 'Closes, yields and rates. The source column names where each came from.'],
   ['history', 'Chart history', 'Daily closes behind the two charts.'],
   ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
-  ['news', 'Drafted news', 'Text drafted by Claude from the linked reports.'],
+  ['news', 'Headlines and outlook', 'Publishers’ headlines, and sentences built from the figures.'],
   ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
   ['trend', 'Weekly trends', 'One value a week for a year, behind the Macro and rates charts.'],
   ['moves', 'Policy rate moves', 'RBI repo and Fed target changes, behind the policy rate chart.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {

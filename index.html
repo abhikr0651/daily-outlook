@@ -56,13 +56,13 @@
 <main class="do-main" id="outlook">
   <div class="q-bar"><button type="button" class="q-btn q-main" id="r-download" hidden>Download PDF report</button><span class="do-foot" data-draw="r-status" role="status"></span></div>
   <div class="do-two">
-    <section class="do-card" id="chart-gsec" data-embeddable><h2>India 10-year benchmark yield (%)</h2><p class="do-sub">Daily closes of the benchmark bond, from Investing.com, latest <span data-draw="gsecdate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartgsec" data-source="history"></div></section>
+    <section class="do-card" id="chart-gsec" data-embeddable><h2>India 10-year benchmark yield (%)</h2><p class="do-sub">Daily closes of the benchmark bond, 6.94% GS 2036, latest <span data-draw="gsecdate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartgsec" data-source="history"></div></section>
     <section class="do-card" id="chart-nifty" data-embeddable><h2>Nifty 50 close</h2><p class="do-sub">Last 65 sessions, latest <span data-draw="niftydate">—</span></p><div class="do-chart dash-skeleton" data-draw="chartnifty" data-source="history"></div></section>
   </div>
   <div class="do-three">
     <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change">Bps</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
     <div class="do-stack">
-      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><p class="do-sub">From Investing.com. Change since the previous close.</p><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
+      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><p class="do-sub">From CNBC. Change since the previous close.</p><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
       <section class="do-card" id="macro" data-embeddable><h2>Economic indicators</h2><p class="do-sub">Year on year. Each line shows its own two latest months.</p><div class="do-scroll"><table data-source="macro" data-row-key="indicator"><thead><tr><th data-field="indicator">Indicator</th><th data-field="prior">Previous</th><th data-field="latest">Latest</th></tr></thead><tbody data-draw="t-macro"></tbody></table></div></section>
     </div>
     <div class="do-stack">
@@ -70,10 +70,10 @@
       <section class="do-card" id="global" data-embeddable><h2>Global markets</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Market</th><th data-field="value">Close</th><th data-field="change">Change %</th><th data-field="asof">As of</th></tr></thead><tbody data-draw="t-global"></tbody></table></div></section>
     </div>
   </div>
-  <section class="do-card" id="debt"><h2>Debt markets</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-debt" data-source="news"></div></section>
+  <section class="do-card" id="debt"><h2>Debt markets</h2><p class="do-sub">Publishers’ own headlines, picked automatically by subject. Open the link for the full report.</p><div class="do-text" data-draw="n-debt" data-source="news"></div></section>
   <div class="do-two">
-    <section class="do-card" id="domestic"><h2>Domestic news</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-domestic" data-source="news"></div></section>
-    <section class="do-card" id="international"><h2>International news</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-international" data-source="news"></div></section>
+    <section class="do-card" id="domestic"><h2>Domestic news</h2><p class="do-sub">Publishers’ own headlines, picked automatically by subject. Open the link for the full report.</p><div class="do-text" data-draw="n-domestic" data-source="news"></div></section>
+    <section class="do-card" id="international"><h2>International news</h2><p class="do-sub">Publishers’ own headlines, picked automatically by subject. Open the link for the full report.</p><div class="do-text" data-draw="n-international" data-source="news"></div></section>
   </div>
   <p class="do-foot">Figures come from public sources and are not a terminal feed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. T-bill yields are the cut-offs at the last weekly auction, dated on the auction day. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. The 7.21% GS 2036 is shown at its last auction cut-off until the RBI lists its daily close. AAA yields are averages of the last three days’ trades (five if there are few) on the NSE and BSE in bonds of government-backed AAA companies, weighted by value; the gap to G-secs compares annual yields. Global yields are the latest quote when the page was refreshed, or the last close if that market was shut, with that session’s change. Indian index levels are live while the market is open. Brent is one named contract, for both the price and the change. The main figures are compared with a second source at every refresh; the results are at the end of the Macro and rates tab.</p>
 </main>
@@ -81,7 +81,7 @@
   <h2 class="p-head">Policy watch</h2>
   <div class="do-two">
     <div class="do-stack"><section class="do-card" id="p-policy" data-embeddable><h2>RBI and Fed policy rates</h2><div class="do-scroll"><table class="p-table" data-draw="p-policy" data-source="radar" data-row-key="name"></table></div></section><section class="do-card" id="p-policychart" data-embeddable><h2>Policy rates since 2018 (%)</h2><div class="do-chart dash-skeleton" data-draw="chart-p-policy" data-source="moves"></div></section></div>
-    <section class="do-card" id="p-reading"><h2>What the RBI and the Fed said</h2><p class="do-sub">Summarised by AI from the linked reports. Check the source before relying on it.</p><div class="do-text" data-draw="n-rbi" data-source="news"></div><div class="do-text" data-draw="n-fed" data-source="news"></div></section>
+    <section class="do-card" id="p-reading"><h2>What the RBI and the Fed said</h2><p class="do-sub">From each bank’s latest statement. Longer summaries were written by AI, so check the source before relying on them.</p><div class="do-text" data-draw="n-rbi" data-source="news"></div><div class="do-text" data-draw="n-fed" data-source="news"></div></section>
   </div>
     <section class="do-card" id="p-banks" data-embeddable><h2>Major central banks and 10-year yields</h2><p class="do-sub">Policy rates with the last change and the next decision. Yield changes are in basis points since the previous close. The euro area’s yield is Germany’s.</p><div class="do-scroll"><table class="p-table" data-draw="p-banks" data-source="radar" data-row-key="name"></table></div></section>
     <section class="do-card" id="p-inflation" data-embeddable><h2>Latest inflation</h2><p class="do-sub">Consumer prices, change on a year earlier, in the same economies.</p><div class="do-scroll"><table class="p-table" data-draw="p-inflation" data-source="radar" data-row-key="name"></table></div></section>
@@ -103,7 +103,7 @@
   </div>
   <h2 class="p-head">What lies ahead</h2>
   <div class="do-two">
-    <section class="do-card" id="p-views"><h2>Fixed income, gold and silver</h2><p class="do-sub">Written by AI from the linked reports and the figures on this page. Not investment advice.</p><div class="do-text" data-draw="n-view_fi" data-source="news"></div><div class="do-text" data-draw="n-view_gold" data-source="news"></div><div class="do-text" data-draw="n-view_silver" data-source="news"></div></section>
+    <section class="do-card" id="p-views"><h2>Fixed income, gold and silver</h2><p class="do-sub">Written automatically from the figures on this page. Not investment advice.</p><div class="do-text" data-draw="n-view_fi" data-source="news"></div><div class="do-text" data-draw="n-view_gold" data-source="news"></div><div class="do-text" data-draw="n-view_silver" data-source="news"></div></section>
     <section class="do-card" id="p-dates" data-embeddable><h2>RBI and Fed decisions</h2><div class="do-scroll"><table class="p-table" data-draw="p-dates" data-source="radar" data-row-key="name"></table></div></section>
   </div>
   <h2 class="p-head">Data checks</h2>

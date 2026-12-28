@@ -1,0 +1,45 @@
+# Collects the day's figures and headlines on GitHub's servers and publishes them to the site. Times are in UTC; India is 5 h 30 min ahead.
+name: Refresh the site
+on:
+  schedule:
+    - cron: '47 2 * * *'       # 8:17 am in India, every day
+    - cron: '47 7 * * 1-5'     # 1:17 pm, weekdays
+    - cron: '17 13 * * 1-5'    # 6:47 pm, weekdays: Indian close
+    - cron: '17 16 * * 1-5'    # 9:47 pm, weekdays: bond trades and commercial paper
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['refresh/*.py', '.github/workflows/refresh.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: refresh-${{ github.ref }}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the PDF reader
+        run: sudo apt-get install -y -q poppler-utils > /dev/null
+      - name: Collect the figures
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 -I refresh/collect.py "$RUNNER_TEMP/out"
+          python3 -I refresh/radar.py "$RUNNER_TEMP/out" || echo "::warning::The macro and rates figures failed, so the site keeps its last ones"
+          python3 -I refresh/news.py "$RUNNER_TEMP/out"
+      - name: Build the site's data
+        run: python3 -I refresh/build.py "$RUNNER_TEMP/out" data.json
+      - name: Save to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json refresh/cache
+          git commit -q -m "Update data ($(TZ=Asia/Kolkata date '+%-d %b %Y, %H:%M IST'))"
+          git pull -q --rebase
+          git push -q
+      - name: Publish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
