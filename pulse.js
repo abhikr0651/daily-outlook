@@ -29,16 +29,14 @@ window.PULSE = (() => {
       const f = of('fd');
       return {heads: ['Company', '12 months', '24 months', '36 months', 'Before the increases'], rows: [...new Set(f.map(r => r.name))].map(name => {
         const three = f.filter(r => r.name === name), a = three[0];
-        return [{t: name, s: has(a.value) ? `from ${dmy(day(a.asof))}` : 'Source unavailable'}, ...three.map(r => ({t: pc(r.value), s: has(r.prior) && has(r.value) ? `${sign(r.value - r.prior)}${n((r.value - r.prior) * 100, 0)} bps` : ''})), has(a.prior) ? {t: three.map(r => n(r.prior, 2)).join(' / ') + '%', s: `card of ${dmy(day(a.prior_asof))}`} : {t: '—', s: 'No earlier card found'}];
+        return [{t: name, s: has(a.value) ? `from ${dmy(day(a.asof))}` : 'Source unavailable'}, ...three.map(r => ({t: pc(r.value), s: has(r.prior) && has(r.value) ? `${sign(r.value - r.prior)}${n((r.value - r.prior) * 100, 0)} bps` : ''})), has(a.prior) ? {t: three.map(r => n(r.prior, 2)).join(' / ') + '%', s: `card of ${dmy(day(a.prior_asof))}`} : {t: '—', s: 'Not available'}];
       })};
     },
     liquidity: () => ({heads: ['Measure', 'Latest', '1 week', '1 month', '1 year', 'As of'], rows: of('liquidity').map(r => [{t: r.name, s: has(r.value) ? r.detail : 'Source unavailable'}, value(r), move(r, 'w1'), move(r, 'm1'), move(r, 'y1'), dated(r)])}),
     funds: () => ({heads: ['Fund type', '1 month, annualised', '3 months, annualised', '3-month return', 'To'], rows: of('funds').map(r => [r.name, pc(r.prior), pc(r.value), pc(r.d1), dated(r)])}),
     metals: () => ({heads: ['Metal', 'Price', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('metals').map(r => [{t: `${r.name} (${r.unit})`, s: has(r.value) ? r.detail : 'Source unavailable'}, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)]), tone: true}),
     dates: () => ({heads: ['Coming up', 'Decision'], rows: of('dates').sort((a, b) => (a.value || '9') < (b.value || '9') ? -1 : 1).map(r => [{t: r.name, s: r.detail}, has(r.value) ? dmy(day(r.value)) : '—'])}),
-    checks: () => ({heads: ['Figure', 'Shown', 'Second source', 'Apart', 'Result'], rows: of('check').map(r => [{t: r.name, s: r.source + (r.asof ? ', ' + dm(day(r.asof)) : '')}, r.value ?? '—', {t: r.prior ?? '—', s: r.detail}, !has(r.d1) ? '—' : r.unit === 'bps' ? n(r.d1, 1) + ' bps' : n(r.d1, 2) + '%', r.chg === 'ok' ? 'Agrees' : r.chg === 'differs' ? {t: 'Differs', s: 'check before use', w: true} : 'Not compared'])}),
   };
-  const checked = () => { const c = of('check'), k = s => c.filter(r => r.chg === s).length; return !c.length ? 'No checks in the latest refresh.' : `${k('ok')} of ${c.length} figures agree with a second source, ${k('differs')} differ and ${k('not compared')} have no free second source.`; };
   const trend = k => rows('trend').filter(r => has(r[k])).map(r => ({d: day(r.date), v: +r[k]}));
   const steps = bank => {
     const all = rows('moves').filter(m => m.bank === bank).map(m => ({d: day(m.date), v: top(m.level)})), from = new Date(Date.UTC(2018, 0, 1)), before = all.filter(p => p.d <= from).pop(), pts = all.filter(p => p.d > from);
@@ -48,14 +46,14 @@ window.PULSE = (() => {
     policy: {title: 'Policy rates since 2018 (%)', dp: 2, step: true, long: true, series: () => [['RBI repo rate', steps('RBI')], ['Fed funds, top of range', steps('Fed')]]},
     credit: {title: 'Credit yields, one year (%)', dp: 2, series: () => [['AAA bonds, 3 years', trend('aaa3')], ['Commercial paper, 3 months, finance companies', trend('cpf3')], ['Commercial paper, 3 months, large companies', trend('cp3')]]},
     liquidity: {title: 'Net RBI cash injection, one year (₹ lakh crore)', dp: 2, zero: true, series: () => [['Net injection', trend('liq')]]},
-    gold: {title: 'Gold futures, front month, one year ($ an ounce)', dp: 0, series: () => [['Gold', trend('gold')]]},
-    silver: {title: 'Silver futures, front month, one year ($ an ounce)', dp: 2, series: () => [['Silver', trend('silver')]]},
+    gold: {title: 'Gold futures, leading contract, one year ($ an ounce)', dp: 0, series: () => [['Gold', trend('gold')]]},
+    silver: {title: 'Silver futures, leading contract, one year ($ an ounce)', dp: 2, series: () => [['Silver', trend('silver')]]},
   };
-  return {T, C, stale, checked};
+  return {T, C, stale};
 })();
 
 (() => {
-  const {T, C} = window.PULSE, color = i => dash.colors?.[i] || ['#2a78d6', '#1baf7a', '#c98500'][i];
+  const dmShort = d3.utcFormat('%-d %b'), {T, C} = window.PULSE, color = i => dash.colors?.[i] || ['#2a78d6', '#1baf7a', '#c98500'][i];
   const status = () => ['radar', 'moves', 'trend', 'quotes'].map(i => dash.data(i).status).includes('loading') ? 'loading' : dash.data('radar').status;
   for (const [id, make] of Object.entries(T)) dash.draw('p-' + id, table => {
     if (status() === 'loading') return;
@@ -69,7 +67,6 @@ window.PULSE = (() => {
     if (!rows.length) { const td = tb.insertRow().insertCell(); td.colSpan = heads.length; td.textContent = 'This data could not be loaded.'; }
     table.replaceChildren(thead, tb);
   });
-  dash.draw('p-checksum', el => { el.textContent = status() === 'loading' ? '—' : window.PULSE.checked(); });
   for (const [id, c] of Object.entries(C)) dash.draw('chart-p-' + id, el => {
     if (status() === 'loading') return;
     el.classList.remove('dash-skeleton'); el.replaceChildren();
@@ -97,7 +94,7 @@ window.PULSE = (() => {
     svg.on('pointermove pointerdown', e => {
       const at = x.invert(Math.max(left, Math.min(d3.pointer(e)[0], W - right))), t = c.step ? +d3.utcDay.floor(at) : d3.least(days, d => Math.abs(d - at));
       rule.style('display', null).attr('x1', x(t)).attr('x2', x(t)); tip.hidden = false; tip.replaceChildren(when(new Date(t)));
-      for (const s of list) { const p = on(s, t); if (p) { const r = document.createElement('div'); r.textContent = `${s.label}: ${fmt(p.v)}`; tip.append(r); } }
+      for (const s of list) { const p = on(s, t); if (p) { const r = document.createElement('div'); r.textContent = `${s.label}: ${fmt(p.v)}` + (!c.step && +p.d !== t ? ` (${dmShort(p.d)})` : ''); tip.append(r); } }
       tip.style.left = Math.max(4, Math.min(x(t) + 24, el.clientWidth - tip.offsetWidth - 4)) + 'px';
     }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); });
   });

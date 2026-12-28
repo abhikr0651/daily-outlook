@@ -4,7 +4,7 @@ for (const [id, title, description] of [
   ['quotes', 'Market figures', 'Closes, yields and rates. The source column names where each came from.'],
   ['history', 'Chart history', 'Daily closes behind the two charts.'],
   ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
-  ['news', 'Headlines and outlook', 'Publishers’ headlines, and sentences built from the figures.'],
+  ['news', 'Headlines and outlook', 'Headlines from the linked publishers, policy summaries and the outlook.'],
   ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
   ['trend', 'Weekly trends', 'One value a week for a year, behind the Macro and rates charts.'],
   ['moves', 'Policy rate moves', 'RBI repo and Fed target changes, behind the policy rate chart.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
@@ -23,7 +23,7 @@ window.DAYS = (() => {
   const work = (d, off) => d.getUTCDay() % 6 > 0 && !off.has(iso(d));
   // Working days that have ended since a date.
   const missed = s => { const off = closed(), end = today(); let n = 0; for (let d = next(read(s)); iso(d) < end; d = next(d)) n += work(d, off); return n; };
-  // The refresh runs each working day at about 8:45; from 10:00 a missing one is reported.
+  // The first refresh of the day is due before 10:00.
   const late = run => { const off = closed(), now = today(), day = iso(new Date(+new Date(run) + 198e5)); return day < now && work(read(now), off) && +ist({hour: '2-digit', hour12: false}) % 24 > 9 ? 'today' : missed(day) > 0 ? 'before' : ''; };
   return {missed, late, stale: r => !!r.asof && missed(r.asof) > +r.max_missed};
 })();
@@ -74,7 +74,7 @@ for (const kind of ['debt', 'domestic', 'international', 'rbi', 'fed', 'view_fi'
   const q = dash.data('news'); el.replaceChildren();
   if (q.status === 'loading') return;
   const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];
-  if (!rows.length) { const p = document.createElement('p'); p.textContent = q.status === 'ok' ? 'No drafted text for this refresh.' : 'This text could not be loaded.'; el.append(p); return; }
+  if (!rows.length) { const p = document.createElement('p'); p.textContent = q.status === 'ok' ? 'No items to show at the moment.' : 'This text could not be loaded.'; el.append(p); return; }
   for (const r of rows) {
     const a = document.createElement('article');
     if (r.headline) { const h = document.createElement('h3'); h.textContent = r.headline; a.append(h); }

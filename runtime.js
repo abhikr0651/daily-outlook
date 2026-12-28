@@ -1,11 +1,11 @@
-// A small stand-in for the dashboard runtime: loads data.json, computes tables on demand, and redraws visible parts.
+// Loads data.json, computes tables on demand, and redraws visible parts.
 (async () => {
   const calcs = {}, draws = {}, ready = [];
   let store = null, memo = {}, go = false, text = '', checked = 0;
   const seen = e => !e.closest('[hidden]');
   const paint = e => { if (seen(e)) draws[e.dataset.draw]?.(e); };
-  // Saving a file, with the same call as on the original dashboard.
-  window.claude = {use: async name => name !== 'downloads' ? null : {save: async ({filename, data}) => {
+  // Saves a file to the visitor’s downloads.
+  window.site = {use: async name => name !== 'downloads' ? null : {save: async ({filename, data}) => {
     const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], {type: 'application/pdf'}));
     a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }}};

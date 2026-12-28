@@ -4,7 +4,7 @@ Usage: python3 -I collect.py OUTDIR
 Writes quotes.csv, history.csv, macro.csv, checks.csv, shared.json and candidates.json, and runs credit.py first. A source that fails leaves an
 empty value and a note; old numbers are never carried forward. cache/ keeps the NSE holiday
 list, the RBI's closing G-sec yields, the India 10-year closes and the last auction of the new 10-year bond.
-checks.csv compares each main figure with a second source; radar.py adds its own comparisons and puts them on the page."""
+checks.csv compares each main figure with a second source; radar.py adds its own comparisons."""
 import sys, os, re, csv, json, html, io, time, subprocess, tempfile, statistics
 import urllib.request, urllib.parse, email.utils
 import datetime as dt
@@ -41,7 +41,7 @@ def store(name, d):
 def longdate(s): return dt.datetime.strptime(s.replace(',', ''), '%B %d %Y').date()
 
 # ---- Market holidays. India: the NSE's own list, kept by date because it names only the current year.
-# The others: official 2027 calendars and the rest of December 2026 (Federal Reserve banks and NYSE, JPX, SSE, gov.uk, ASX), read on 28 Dec 2026.
+# The others: official 2027 calendars and the rest of December 2026 (Federal Reserve banks and NYSE, JPX, SSE, gov.uk, ASX).
 # Germany follows the euro area's TARGET days, which are fixed by rule.
 def nse_days():
     j = json.loads(get('https://www.nseindia.in/api/holiday-master?type=trading'))['CBM']
@@ -55,7 +55,7 @@ def easter(y):
     m = (a + 11 * h + 22 * l) // 451; return dt.date(y, (h + l - 7 * m + 114) // 31, (h + l - 7 * m + 114) % 31 + 1)
 SHUT = {'US': '2026-12-25 2027-01-01 01-18 02-15 03-26 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24', 'UK': '2026-12-25 12-28 2027-01-01 03-26 03-29 05-03 05-31 08-30 12-27 12-28',
         'Japan': '2026-12-31 2027-01-01 01-11 02-11 02-23 03-22 04-29 05-03 05-04 05-05 07-19 08-11 09-20 09-23 10-11 11-03 11-23 12-31', 'Australia': '2026-12-25 12-28 2027-01-01 01-26 03-26 03-29 06-14 12-27 12-28',
-        'Canada': '2026-12-25 12-28 2027-01-01 02-15 03-26 05-24 07-01 08-02 09-06 09-30 10-11 11-11 12-27 12-28', 'Brazil': '2026-12-25 2027-01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15',
+        'Canada': '2026-12-25 12-28 2027-01-01 02-15 03-26 05-24 07-01 08-02 09-06 09-30 10-11 11-11 12-27 12-28', 'Brazil': '2026-12-24 12-25 12-31 2027-01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15 12-24 12-31',
         'China': '2027-01-01 02-05 02-08 02-09 02-10 02-11 02-12 04-05 05-03 05-04 05-05 06-09 09-15 10-01 10-04 10-05 10-06 10-07'}
 def spell(s):   # a year is written once and holds for the dates after it
     year, out = '', set()
@@ -84,7 +84,7 @@ def add(block, name, value, asof, source, max_missed, change=None, unit='', deta
         asof=asof.isoformat() if asof else None, max_missed=max_missed, detail=detail, source=source,
         note=note or ('' if value is not None else 'Source unavailable')))
 
-# ---- Second source for each main figure. ok: within the tolerance. differs: the page and the run report say so. A figure is compared only
+# ---- Second source for each main figure. ok: within the tolerance. differs: the figure is withheld from the site. A figure is compared only
 # with one for the same day; otherwise the result says why there was no comparison.
 CHECKS = []
 def check(name, shown, source, other, second, tol, unit='%', asof=None, why=''):
@@ -158,14 +158,14 @@ OPEN = not shut(TODAY) and dt.time(9, 20) <= NOW.time()
 for k, label, sym in (('Nifty 50', 'Nifty 50', '.NSEI'), ('Nifty Bank', 'Bank Nifty', '.NSEBANK')):
     v = N.get(k, (None, None, None)); q = Z.get(sym); w = q and q['when'].astimezone(IST)
     if OPEN and v[2] != TODAY and q and w.date() == TODAY and q['prev']:
-        add('india', label, q['last'], TODAY, 'CNBC quotes', 1, round((q['last'] / q['prev'] - 1) * 100, 2), '%', f'Live at {w:%H:%M}, market open' if max(w.time(), NOW.time()) < dt.time(15, 30) else 'Provisional, until the NSE’s close file')
+        add('india', label, q['last'], TODAY, 'CNBC', 1, round((q['last'] / q['prev'] - 1) * 100, 2), '%', f'Live at {w:%H:%M}, market open' if max(w.time(), NOW.time()) < dt.time(15, 30) else 'Provisional close')
         check(f'{label}, close before today', v[0], 'NSE', q['prev'], 'CNBC', .05, asof=v[2])
     else:
-        add('india', label, v[0], v[2], 'NSE daily close file', 1, v[1], '%')
+        add('india', label, v[0], v[2], 'NSE', 1, v[1], '%')
         o = second(sym, v[2], 'India'); check(label, v[0], 'NSE', o, 'CNBC', .05, asof=v[2])
 for k, (sym, w) in YS.items():
     p = Y[k]
-    if len(p) > 1: add('global', k, round(p[-1][1], 2), p[-1][0], 'CNBC', 1, round((p[-1][1] / p[-2][1] - 1) * 100, 2), '%', where=w); check(k, round(p[-1][1], 2), 'CNBC', None, '', .1, asof=p[-1][0], why='no second free source found')
+    if len(p) > 1: add('global', k, round(p[-1][1], 2), p[-1][0], 'CNBC', 1, round((p[-1][1] / p[-2][1] - 1) * 100, 2), '%', where=w); check(k, round(p[-1][1], 2), 'CNBC', None, '', .1, asof=p[-1][0], why='no second source')
     else: add('global', k, None, None, 'CNBC', 1)
 
 # ---- RBI homepage: rupee reference rate, G-secs. The day before's reference rate comes from the RBI's own archive.
@@ -185,8 +185,8 @@ def usd():
     if R[3]: ser[R[3][1]] = R[3][0]
     ds = sorted(ser); d = ds[-1]; p = last_open(d - dt.timedelta(1))      # a change only against the day before
     return ser[d], d, round((ser[d] / ser[p] - 1) * 100, 2) if p in ser else None
-v = attempt('RBI reference rate', usd, (None, None, None)); add('global', 'USD/INR', v[0], v[1], 'RBI/FBIL', 1, v[2], '%', 'RBI reference rate'); check('USD/INR', v[0], 'RBI', second('INR=', v[1], 'India'), 'CNBC', .75, asof=v[1])
-v = attempt('Brent', brent, (None, None, None, '')); add('global', 'Brent crude ($)', v[0] and round(v[0], 2), v[1], 'CNBC', 1, v[2], '%', v[3], where='US'); check('Brent crude', v[0] and round(v[0], 2), 'CNBC', None, '', 1.5, asof=v[1], why='no second free source found')
+v = attempt('RBI reference rate', usd, (None, None, None)); add('global', 'USD/INR', v[0], v[1], 'RBI/FBIL', 1, v[2], '%', 'RBI rate; a rise is a weaker rupee'); check('USD/INR', v[0], 'RBI', second('INR=', v[1], 'India'), 'CNBC', .75, asof=v[1])
+v = attempt('Brent', brent, (None, None, None, '')); add('global', 'Brent crude ($)', v[0] and round(v[0], 2), v[1], 'CNBC', 1, v[2], '%', v[3], where='US'); check('Brent crude', v[0] and round(v[0], 2), 'CNBC', None, '', 1.5, asof=v[1], why='no second source')
 
 # ---- IBJA gold: afternoon table, 999 purity, Rs per 10 g
 def ibja():
@@ -212,14 +212,35 @@ OFFICIAL = {'United States': (us10, 'US Treasury', 6), 'United Kingdom': (uk10, 
 with ThreadPoolExecutor(5) as x:
     OFF = dict(zip(OFFICIAL, x.map(lambda n: attempt(OFFICIAL[n][1] + ' 10-year', OFFICIAL[n][0], {}), OFFICIAL)))
     PAST = dict(zip(OFFICIAL, x.map(lambda n: dict(attempt(f'CNBC {n} 10-year history', lambda: bars(CNB[n], {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n)), [])), OFFICIAL)))
+def brazil():      # {day: {maturity: yield}} from ANBIMA, whose indicative rates are the market's official reference
+    out = {}
+    for back in range(1, 12):
+        d = TODAY - dt.timedelta(back)
+        if shut(d, 'Brazil'): continue
+        try: t = get(f'https://www.anbima.com.br/informacoes/merc-sec/arqs/ms{d:%y%m%d}.txt').decode('latin-1')
+        except urllib.error.HTTPError as e:
+            if e.code == 404: continue
+            raise
+        x = {c[4]: float(c[7].replace(',', '.')) for l in t.splitlines() if l.startswith('NTN-F@') and len(c := l.split('@')) > 7}
+        if x: out[d] = x
+        if len(out) == 2: return out
+    raise RuntimeError('fewer than two daily files')
+def global10(n, w):
+    """(yield, change in bps, day). A quote stamped on a holiday or weekend is not that market's close: the last session's own close is used then."""
+    if n == 'Brazil':
+        a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 1), d
+    q = Z[CNB[n]]; day = q['when'].astimezone(ZoneInfo(ZONE[w])).date(); d = last_open(day, w)
+    if d == day and q['change'] is not None: return q['last'], round(q['change'] * 100, 1), d
+    h = PAST.get(n) or dict(bars(CNB[n], w)); e = last_open(d - dt.timedelta(1), w)
+    if d not in h: raise RuntimeError(f'no close for {d}')
+    return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
 for n in ('India', *(k for k in CNB if k != 'India')):
-    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); q = Z.get(CNB[n]); d = q and last_open(q['when'].astimezone(ZoneInfo(ZONE[w])).date(), w)
-    if q and q['change'] is None:      # CNBC leaves the change out for some closed markets
-        h = [v for x, v in attempt(f'CNBC {n} 10-year history', lambda: bars(CNB[n], w), []) if x < d][-1:]; q['change'] = q['last'] - h[0] if h else None
-    add('gsec' if n == 'India' else 'yields', 'India 10 yr, market quote' if n == 'India' else n, q and q['last'], d, 'CNBC', 1, round(q['change'] * 100, 1) if q and q['change'] is not None else None, 'bps', 'Benchmark bond' if n == 'India' and q else '', where=w)
+    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'
+    add('gsec' if n == 'India' else 'yields', 'India 10 yr, market quote' if n == 'India' else n, v, d, src, 1, ch, 'bps', 'Benchmark bond' if n == 'India' and v else '', where=w)
     if n in OFFICIAL:
         both = max((x for x in OFF[n] if x in PAST[n]), default=None); check(f'{n} 10-year yield', both and round(PAST[n][both], 4), 'CNBC', both and OFF[n][both], OFFICIAL[n][1], OFFICIAL[n][2], 'bps', both)
-    elif n != 'India': check(f'{n} 10-year yield', q and q['last'], 'CNBC', None, '', 6, 'bps', d, 'no second free source found')
+    elif n == 'Brazil': q = Z.get(CNB[n]); check(f'{n} 10-year yield', v, src, q['last'] if q and v and last_open(q['when'].astimezone(ZoneInfo(ZONE[w])).date(), w) == d else None, 'CNBC', 15, 'bps', d)
+    elif n != 'India': check(f'{n} 10-year yield', v, src, None, '', 6, 'bps', d, 'no second source')
 
 # ---- Credit yields worked out from trades
 def credit():
@@ -269,8 +290,8 @@ if R[0] and R[1]:   # kept by date, so that radar.py can compare RBI closes with
     store('rbi_gsec.json', own)
 long = {k: v for k, v in R[1].items() if int(k[-4:]) >= TODAY.year + 9}
 for k, v in sorted(long.items(), key=lambda z: z[0][-4:]):
-    add('gsec', k, float(v), R[0], 'RBI homepage', 1, detail=f'{int(k[-4:]) - TODAY.year} yr')
-if not long: add('gsec', 'Dated G-secs', None, None, 'RBI homepage', 1)
+    add('gsec', k, float(v), R[0], 'RBI', 1, detail=f'{int(k[-4:]) - TODAY.year} yr')
+if not long: add('gsec', 'Dated G-secs', None, None, 'RBI', 1)
 # The new 10-year bond is not yet among the RBI's daily closes, so its yield is the cut-off at its latest auction.
 def new10():
     own = load('new10.json') or {'date': '2026-12-11', 'cut': 7.21, 'way': 7.2059}
@@ -313,11 +334,11 @@ def sdl():
         if hits: return round(sum(a * y for _, a, y in hits) / sum(a for _, a, _ in hits), 4), d, ', '.join(h[0] for h in hits)
     raise RuntimeError('no 10-year state cut-off found')
 v = attempt('RBI state auction', sdl, (None, None, ''))
-add('gsec', 'SDL 10 yr', v[0], v[1], 'RBI state auction cut-off', 9, detail=v[2])
+add('gsec', 'SDL 10 yr', v[0], v[1], 'RBI state auction cut-off', 9, detail='Average: ' + v[2] if v[0] else '')
 SPREAD = {}; BILL = BILLS[max(BILLS)] if BILLS and (TODAY - max(BILLS)).days < 45 else None      # T-bill yields count interest once a year, like corporate bonds
 for y in (1, 3, 5, 10):
     ser = {dt.date.fromisoformat(d): v for d, v in K['levels'].get(f'aaa{y}', {}).items()}; d = max(ser) if ser else None
-    g, base = gsec(y, d) if d and y > 1 else (BILL if y == 1 else None, '364-day T-bill'); SPREAD[y] = round((ser[d][0] - (annual(g) if y > 1 else g)) * 100) if g and d else None
+    g, base = gsec(y, d) if d and y > 1 else (BILL if y == 1 else None, f'{max(BILLS):%-d %b} 364-day T-bill' if BILLS else ''); SPREAD[y] = round((ser[d][0] - (annual(g) if y > 1 else g)) * 100) if g and d else None
     p = d and last_open(d - dt.timedelta(1)); ch = round((ser[d][0] - ser[p][0]) * 100) if p in ser else None
     if y != 5: add('gsec', f'AAA corporate {y} yr', ser[d][0] if d else None, d, 'NSE and BSE trades', 2, ch, 'bps', f'{abs(SPREAD[y])} bps {"over" if SPREAD[y] >= 0 else "below"} the {base}' if SPREAD[y] is not None else '')
     n, b = (K['split'].get(f'aaa{y}') or {}).get('N'), (K['split'].get(f'aaa{y}') or {}).get('B'); check(f'AAA {y}-year yield, by exchange', n and n[0], 'NSE trades', b and b[0], 'BSE trades', 20, 'bps', d)
@@ -352,12 +373,12 @@ def wpi(y, m):
     a = idx(y); b = idx(y - 1) if a else None
     return round((a / b - 1) * 100, 2) if a and b else None
 def iip(y, m): return next((float(r['growth_rate']) for r in api(f'iip/getIIPMonthly?base_year=2022-23&year={y}&month_code={m}') if r['type'] == 'General'), None)
-macro('WPI inflation', wpi, 'MoSPI API, worked out from the index')
-macro('CPI inflation', cpi(None), 'MoSPI API')
-macro('Food inflation (CPI)', cpi('01.1'), 'MoSPI API')
-macro('IIP growth', iip, 'MoSPI API')
+macro('WPI inflation', wpi, 'Office of the Economic Adviser, via MoSPI')
+macro('CPI inflation', cpi(None), 'MoSPI')
+macro('Food inflation (CPI)', cpi('01.1'), 'MoSPI')
+macro('IIP growth', iip, 'MoSPI')
 
-# ---- headline candidates for the drafted text
+# ---- headline candidates
 FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/default.rss',
  'ET Bonds': 'https://economictimes.indiatimes.com/markets/bonds/rssfeeds/2146846.cms',
  'ET Markets': 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms',
@@ -384,7 +405,7 @@ def reserves():
         if 'Weekly Statistical Supplement' not in s: continue
         t = text(s.encode()); m = re.search(r'Foreign Exchange Reserves\* Item As on (\w+ \d+, \d{4}) .*?1 Total Reserves -?\d+ (\d+) -?\d+ (-?\d+)', t); link = 'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=' + str(next(k for k, v in seen.items() if v == s))
         if not m: continue
-        items.append(dict(source='RBI', published=released(s).isoformat(), title=f'Foreign exchange reserves in the week to {m[1]}', summary=f'Total reserves were US$ {int(m[2]) / 1000:.3f} billion on {m[1]}, a change of US$ {int(m[3]) / 1000:+.3f} billion over the week.', link=link)); return
+        items.append(dict(source='RBI', published=released(s).isoformat(), title=f'Foreign exchange reserves in the week to {m[1]}', summary=f'Total reserves were US$ {int(m[2]) / 1000:.3f} billion on {m[1]}, {"up" if int(m[3]) >= 0 else "down"} US$ {abs(int(m[3])) / 1000:.3f} billion over the week.', link=link)); return
     raise RuntimeError('no weekly supplement found')
 attempt('RBI reserves', reserves)
 json.dump(dict(run_at=NOW.isoformat(timespec='minutes'), items=items), open(f'{OUT}/candidates.json', 'w'), ensure_ascii=False, indent=1)
@@ -394,7 +415,7 @@ for i, r in enumerate(ROWS): r['run_at'] = '' if i else NOW.isoformat(timespec='
 def dump(name, rows, cols):
     with open(f'{OUT}/{name}', 'w', newline='') as f:
         w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
-nifty = load('nifty.json')      # official closes, kept by day; CNBC's history fills any day on which no run saw the close file
+nifty = load('nifty.json')      # official closes, kept by day; CNBC's history fills days without a saved close
 last = (N.get('Nifty 50') or (0, 0, TODAY))[2]; nifty = {**{d.isoformat(): c for d, c in attempt('CNBC Nifty history', lambda: bars('.NSEI', 'India', 30), []) if d <= last}, **nifty}
 if N.get('Nifty 50'): nifty[last.isoformat()] = N['Nifty 50'][0]
 store('nifty.json', nifty)

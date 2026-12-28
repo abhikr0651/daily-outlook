@@ -69,7 +69,7 @@ def bps(ser): last, b = back(ser); return last, {k: round((ser[last] - ser[d]) *
 def pct(ser): last, b = back(ser); return last, {k: round((ser[last] / ser[d] - 1) * 100, 2) if d else None for k, d in b.items()}, b
 
 JXA = "ObjC.import('PDFKit');function run(a){const d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0]));return d.isNil()?'':ObjC.unwrap(d.string)}"
-def pdf(p):      # text of a PDF: PDFKit on a Mac, pdftotext elsewhere
+def pdf(p):      # text of a PDF
     c = ['/usr/bin/osascript', '-l', 'JavaScript', '-e', JXA, p] if sys.platform == 'darwin' else ['pdftotext', '-raw', p, '-']
     return subprocess.run(c, capture_output=True, text=True, timeout=60).stdout
 S = {k: {} for k in ('cp3', 'cpf3', 'aaa3', 'liq')}
@@ -82,7 +82,7 @@ def credit():
         if not full or (TODAY - max(full)).days > 21: add('credit', lab, source=src, detail='Too few trades'); continue
         ser = {d: v[0] for d, v in full.items()}; last, b = back(ser, 7); ch = {q: round((ser[last] - ser[d]) * 100) if d else None for q, d in b.items()}; y, n, cr, _ = full[last]
         if k in S: S[k] = ser
-        add('credit', lab, y, last, src, 3, prior=sp.get(k[3:]) if k[:3] == 'aaa' else None, chg='bps', detail=f"{n} {'bonds' if k[:3] == 'aaa' else 'papers'}, ₹{cr:,} cr traded", **ch)
+        add('credit', lab, y, last, src, 3, prior=sp.get(k[3:]) if k[:3] == 'aaa' else None, chg='bps', detail=f'{n} bonds' if k[:3] == 'aaa' else f'{n} papers, ₹{cr:,} cr traded', **ch)
 attempt('Credit yields', credit)
 if not any(q['section'] == 'credit' for q in ROWS): add('credit', 'Commercial paper and bonds', source='NSE, BSE and F-TRAC trades')
 
@@ -169,15 +169,15 @@ def bcb(): return steps({dt.datetime.strptime(o['data'], '%d/%m/%Y').date(): flo
 def boj():
     m = re.search(r'Complementary Deposit Facility ([\d.]+) % since (\w+ \d+, \d{4})', text(get('https://www.boj.or.jp/en/'))); return float(m[1]), date(m[2]), None
 def ours(bank): d = max(moves[bank]); return moves[bank][d][1], dt.date.fromisoformat(d), moves[bank][d][0]
-def rba():      # the RBA's own site does not allow automatic reading, so its rate comes from the Bank for International Settlements
+def rba():      # the RBA's cash rate, from the Bank for International Settlements
     t = csv.DictReader(io.StringIO(get('https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/D.AU?lastNObservations=400&format=csv').decode('utf-8-sig')))
     return steps({dt.date.fromisoformat(x['TIME_PERIOD']): float(x['OBS_VALUE']) for x in t if x['OBS_VALUE'] not in ('', 'NaN')})
 BANKS = (('United States', 'Federal Reserve', lambda: ours('Fed')), ('Euro area', 'ECB, deposit rate', ecb_rate), ('United Kingdom', 'Bank of England', boe), ('Japan', 'Bank of Japan', boj),
          ('Australia', 'Reserve Bank of Australia', rba), ('Canada', 'Bank of Canada', lambda: steps(valet('V39079', 500))), ('Brazil', 'Central Bank of Brazil', bcb), ('India', 'Reserve Bank of India', lambda: ours('RBI')))
-# banks.json: each bank's last known rate, the day and size of its last change, and its announced decision days (official calendars; read on 28 Dec 2026)
+# banks.json: each bank's last known rate, the day and size of its last change, and its announced decision days (from the official calendars)
 KNOWN = load('banks.json')
 with ThreadPoolExecutor(4) as x: own = dict(zip([b[0] for b in BANKS], x.map(lambda b: attempt(b[1], b[2]), BANKS)))
-def stirt():      # monthly average overnight rates, for a second look at Japan and Australia
+def stirt():      # monthly average overnight rates, compared with the policy rates of Japan and Australia
     out = {}
     for x in csv.DictReader(io.StringIO(get('https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/AUS+JPN.M.IRSTCI.PA.....?lastNObservations=3&format=csvfile', timeout=60).decode('utf-8-sig'))): out.setdefault(x['REF_AREA'], {})[x['TIME_PERIOD']] = float(x['OBS_VALUE'])
     return out
@@ -193,9 +193,9 @@ for c, bank, fn in BANKS:
     if o: k.update(read=iso, src='BIS' if c == 'Australia' else bank.split(',')[0])
     nxt = next((d for d in days if d >= iso), None)
     if not nxt: problems.append(f'{bank}: no decision days saved after today; add the new calendar to cache/banks.json')
-    add('cb', c, None if late else k['rate'], k['when'], k.get('src', 'Investing.com'), 400, prior_asof=nxt, d1=k['size'], chg='bps', detail=bank + (', not yet confirmed after its latest meeting' if late else '' if o else f", last read {dt.date.fromisoformat(k['read']):%-d %b %Y}"))
+    add('cb', c, None if late else k['rate'], k['when'], 'Reserve Bank of Australia' if c == 'Australia' else k.get('src', bank.split(',')[0]), 400, prior_asof=nxt, d1=k['size'], chg='bps', detail=bank + (', not yet confirmed after its latest meeting' if late else ''))
     if c in ('Japan', 'Australia'):
-        n = NIGHT.get({'Japan': 'JPN', 'Australia': 'AUS'}[c], {}); m = max(n, default=''); ok = m > k['when'][:7]; check(f'{bank} policy rate', upper(k['rate']), k.get('src', 'Investing.com'), n[m] if ok else None, 'OECD, average overnight rate', 10, 'bps', k['when'], '' if ok else 'no full month since the last change yet')
+        n = NIGHT.get({'Japan': 'JPN', 'Australia': 'AUS'}[c], {}); m = max(n, default=''); ok = m > k['when'][:7]; check(f'{bank} policy rate', upper(k['rate']), k.get('src', bank), n[m] if ok else None, 'OECD, average overnight rate', 10, 'bps', k['when'], '' if ok else 'no full month since the last change yet')
 store('banks.json', KNOWN)
 m = attempt('Federal Reserve target, New York Fed', lambda: json.loads(get('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json'))['refRates'][0]); check('Federal Reserve policy rate', upper(KNOWN['United States']['rate']), 'Federal Reserve', m and float(m['targetRateTo']), 'New York Fed', .5, 'bps', KNOWN['United States']['when'])
 
@@ -205,7 +205,7 @@ def us_cpi():
     d = bls('CUUR0000SA0'); num = lambda k: float(d[k]) if d.get(k, '-') not in ('-', '') else None; out = []
     for y, p in sorted(d, reverse=True):
         a, b = num((y, p)), num((str(int(y) - 1), p))
-        if p != 'M13' and a and b: out.append((dt.date(int(y), int(p[1:]), 1), round((a / b - 1) * 100, 2)))
+        if p != 'M13' and a and b: out.append((dt.date(int(y), int(p[1:]), 1), round((a / b - 1) * 100, 1)))
     return out[:2]
 def in_cpi():
     m = {r['indicator']: r for r in csv.DictReader(open(f'{OUT}/macro.csv'))}['CPI inflation']
@@ -215,27 +215,36 @@ def uk_cpi(): return two({dt.datetime.strptime(a.title(), '%Y %b').date(): float
 def eu_cpi(): return two({dt.date.fromisoformat(d + '-01'): v for d, v in ecb('M.U2.N.000000.4D0.ANR', 'HICP', 3).items()})
 def ca_cpi(): v = valet('V41690973', 16); return two({d: round((v[d] / v[d.replace(year=d.year - 1)] - 1) * 100, 1) for d in v if d.replace(year=d.year - 1) in v})
 def br_cpi(): return two({dt.datetime.strptime(o['data'], '%d/%m/%Y').date(): float(o['valor']) for o in json.loads(get('https://api.bcb.gov.br/dados/serie/bcdata.sgs.13522/dados/ultimos/3?formato=json'))})
-def jp_cpi(code='0703010501010030000'):      # all items, change from a year before, from the statistics bureau's open data service
-    j = json.loads(get(f'https://dashboard.e-stat.go.jp/api/1.0/Json/getData?Lang=EN&IndicatorCode={code}&RegionalRank=2&Cycle=1&TimeFrom={TODAY - D(200):%Y%m}00'))['GET_STATS']['STATISTICAL_DATA']['DATA_INF']['DATA_OBJ']
-    return two({dt.datetime.strptime(x['VALUE']['@time'][:6], '%Y%m').date(): float(x['VALUE']['$']) for x in j if x['VALUE']['@isSeasonal'] == '1'})
+def jp_cpi():      # the headline rate as the Statistics Bureau publishes it; its page names one month, so earlier ones are kept
+    t = re.sub(r'\s+', '', html.unescape(re.sub(r'<[^>]+>', '', get('https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-z.html').decode('cp932', 'ignore'))))
+    m = re.search(r'全国(\d{4})年(?:（[^）]*）|\([^)]*\))?(\d{1,2})月', t); v = re.search(r'総合指数は.{0,40}?前年同月比は([\d.]+)[%％]の(上昇|下落)', t)
+    if not m or not v: raise RuntimeError('release not understood')
+    own = load('japan_cpi.json'); own[dt.date(int(m[1]), int(m[2]), 1).isoformat()] = float(v[1]) * (1 if v[2] == '上昇' else -1); store('japan_cpi.json', own)
+    return two({dt.date.fromisoformat(d): x for d, x in own.items()})
 O = {}
 def oecd_cpi():
-    for r in csv.DictReader(io.StringIO(get('https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/USA+GBR+AUS+BRA+CAN+IND+JPN.M.N.CPI.PA._T.N.GY?lastNObservations=4&format=csvfile', timeout=60).decode('utf-8-sig'))):
+    for r in csv.DictReader(io.StringIO(get('https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/USA+AUS+BRA+CAN+IND.M.N.CPI.PA._T.N.GY?lastNObservations=4&format=csvfile', timeout=60).decode('utf-8-sig'))):
         if r['OBS_VALUE']: O.setdefault(r['REF_AREA'], {})[dt.date.fromisoformat(r['TIME_PERIOD'] + '-01')] = round(float(r['OBS_VALUE']), 2)
 attempt('OECD inflation', oecd_cpi)
 def eurostat():
     j = json.loads(get('https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&geo=EA&coicop18=TOTAL&unit=RCH_A&lastTimePeriod=3')); ix = j['dimension']['time']['category']['index']; return {dt.date.fromisoformat(t + '-01'): j['value'][str(i)] for t, i in ix.items() if str(i) in j['value']}
-PRICES = (('United States', us_cpi, 'US Bureau of Labor Statistics', 'USA'), ('Euro area', eu_cpi, 'ECB, from Eurostat', 'EA'), ('United Kingdom', uk_cpi, 'Office for National Statistics', 'GBR'), ('Japan', jp_cpi, 'Statistics Bureau of Japan', 'JPN'), ('Australia', lambda: two(O['AUS']), 'OECD, from the ABS', ''),
-          ('Canada', ca_cpi, 'Bank of Canada', 'CAN'), ('Brazil', br_cpi, 'Central Bank of Brazil', 'BRA'), ('India', in_cpi, 'MoSPI API', 'IND'))
+PRICES = (('United States', us_cpi, 'US Bureau of Labor Statistics', 'USA'), ('Euro area', eu_cpi, 'Eurostat, via ECB', 'EA'), ('United Kingdom', uk_cpi, 'Office for National Statistics', ''), ('Japan', jp_cpi, 'Statistics Bureau of Japan', ''), ('Australia', lambda: [(d, round(v, 1)) for d, v in two(O['AUS'])], 'Australian Bureau of Statistics, via OECD', ''),
+          ('Canada', ca_cpi, 'Bank of Canada', 'CAN'), ('Brazil', br_cpi, 'Central Bank of Brazil', 'BRA'), ('India', in_cpi, 'MoSPI', 'IND'))
 with ThreadPoolExecutor(4) as x: got = dict(zip([p[0] for p in PRICES], x.map(lambda p: attempt(f'{p[0]} inflation', p[1], []), PRICES)))
+# A month's rate does not change after its release (in most countries), so when a source does not answer, its last two saved months stand; the page marks them stale if they get old.
+KEPT = load('inflation.json')
+for c in got:
+    if len(got[c]) == 2: KEPT[c] = [[d.isoformat(), v] for d, v in got[c]]
+    elif c in KEPT: got[c] = [(dt.date.fromisoformat(d), v) for d, v in KEPT[c]]
+store('inflation.json', KEPT)
 EA = attempt('Eurostat inflation', eurostat, {})
 for c, _, src, o in PRICES:
     v = got[c]
-    if len(v) == 2: add('cpi', c, v[0][1], v[0][0], src, 73, prior=v[1][1], prior_asof=v[1][0], detail='HICP' if c == 'Euro area' else 'CPI')
+    if len(v) == 2: add('cpi', c, v[0][1], v[0][0], src, 73, prior=v[1][1], prior_asof=v[1][0], detail={'Euro area': 'HICP', 'Brazil': 'IPCA'}.get(c, 'CPI'))
     else: add('cpi', c, source=src)
     if o and len(v) == 2:
         other = EA if o == 'EA' else O.get(o, {}); d = next((d for d, _ in v if d in other), None); check(f'{c} inflation', dict(v).get(d), src, other.get(d), 'Eurostat' if o == 'EA' else 'OECD', 11, 'bps', d or v[0][0])
-    else: check(f'{c} inflation', v[0][1] if v else None, src, None, '', 11, 'bps', v[0][0] if v else None, 'no second free source found')
+    else: check(f'{c} inflation', v[0][1] if v else None, src, None, '', 11, 'bps', v[0][0] if v else None, 'no second source')
 
 # ---- Liquidity and flows
 top = attempt('RBI press list', lambda: max(map(int, re.findall(r'prid=(\d+)', get(RBI).decode('utf8', 'ignore')))), 0)
@@ -278,7 +287,7 @@ def liquidity():
     store('liquidity.json', own)
     for k, x in own.items(): S['liq'][dt.date.fromisoformat(k)] = x / 1e5
     ch = {k: round(v - own[q]) if q else None for k, q in b.items()}; off = [f"1 {n} is against {dt.date.fromisoformat(b[k]):%-d %b %Y}" for k, n, days in (('w1', 'week', 7), ('m1', 'month', 30), ('y1', 'year', 365)) if b[k] and b[k] != (d - D(days)).isoformat()]
-    add('liquidity', 'Net RBI liquidity injection', round(v), d, 'RBI', 1, '₹ cr', chg='₹ cr', detail='; '.join(['A positive figure means banks are short of cash', *off]), **ch)
+    add('liquidity', 'Net RBI liquidity injection', round(v), d, 'RBI', 1, '₹ cr', chg='₹ cr', detail='; '.join(['A positive figure means the RBI is lending banks more than it absorbs', *off]), **ch)
 if attempt('Banking liquidity', lambda: (liquidity(), 1)) is None: add('liquidity', 'Net RBI liquidity injection', source='RBI', unit='₹ cr')
 def reserves():
     s = rel['wss']; m = re.search(r'Foreign Exchange Reserves\* Item As on (\w+\.? \d+, \d{4}) .*?1 Total Reserves (.*?) 1\.1 ', s); v = [float(x) for x in re.findall(r'-?\d+(?:\.\d+)?', m[2].replace(',', ''))]; d = date(m[1].replace('.', ''))      # rupees and dollars: level, then the change over a week, since March and over a year
@@ -289,8 +298,8 @@ def fpi():
     s = text(get('https://www.fpi.nsdl.co.in/web/Reports/Monthly.aspx')); p = re.split(r'(\d\d-[A-Z][a-z]{2}-20\d\d) Equity Stock', s); mtd = 0; last = None
     for d, b in zip(p[1::2], p[2::2]):
         v = sum(paren(re.search(re.escape(k) + r' Stock Exchange.*?Sub-total \S+ \S+ (\S+)', b)[1]) for k in ('Debt-General Limit', 'Debt-VRR', 'Debt-FAR')); mtd += v; last = (dt.datetime.strptime(d, '%d-%b-%Y').date(), v)
-    add('liquidity', 'Foreign investors in debt, latest day', round(last[1]), last[0], 'NSDL', 1, '₹ cr', detail='Net: general, VRR and FAR routes')
-    add('liquidity', 'Foreign investors in debt, month to date', round(mtd), last[0], 'NSDL', 1, '₹ cr', detail='Net: general, VRR and FAR routes')
+    add('liquidity', 'Foreign investors in debt, latest day', round(last[1]), last[0], 'NSDL', 1, '₹ cr', detail='Net, by reporting date: general, VRR and FAR routes')
+    add('liquidity', 'Foreign investors in debt, month to date', round(mtd), last[0], 'NSDL', 1, '₹ cr', detail='Net, by reporting date: general, VRR and FAR routes')
 if attempt('NSDL', lambda: (fpi(), 1)) is None: add('liquidity', 'Foreign investors in debt', source='NSDL', unit='₹ cr')
 
 # ---- Funds: median return of large direct plans, from daily net asset values
@@ -353,7 +362,7 @@ for i, (n, u) in enumerate((('Gold 999, India', '₹/10 g'), ('Silver 999, India
     if ser: last, ch, b = pct(ser); add('metals', n, ser[last], last, 'IBJA afternoon rate', 1, u, chg='%', detail='Excludes GST' + (f"; 1 year is against {b['y1']:%-d %b %Y}" if b['y1'] and (last - b['y1']).days != 365 else ''), **ch)
     else: add('metals', n, source='IBJA afternoon rate', unit=u)
 # New York futures: the price and the changes up to a month come from one named contract, the one with the most trading (collect.py keeps each
-# contract's settlements). CNBC's front-month series, which moves from contract to contract, gives only the year's chart and the 1-year change.
+# contract's settlements). CNBC's leading-contract series, which moves from contract to contract, gives only the year's chart and the 1-year change.
 FUT = load('futures.json')
 def front(root):
     j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
@@ -362,26 +371,28 @@ for k, root, n in (('gold', 'GC', 'Gold, New York futures'), ('silver', 'SI', 'S
     S[k] = attempt('CNBC ' + k, lambda: front(root), {}); lead = (SHARED.get('lead') or {}).get(root)
     if lead:
         ser = {dt.date.fromisoformat(d): v for d, v in FUT[root][lead[0]].items()}; last, ch, _ = pct(ser); S[k] = {d: v for d, v in S[k].items() if d <= last}; ch['y1'] = pct({**S[k], last: ser[last]})[1]['y1'] if S[k] else None
-        add('metals', n, round(ser[last], 2), last, 'CNBC', 2, '$/oz', chg='%', detail=f'{dt.date.fromisoformat(lead[0] + "-01"):%B %Y} contract' + ('; 1 year compares front-month prices' if ch['y1'] is not None else ''), **ch)
-        check(n.split(',')[0] + ' futures', round(ser[last], 2), 'CNBC', None, '', 2, asof=last, why='no second free source found')
+        add('metals', n, round(ser[last], 2), last, 'CNBC', 2, '$/oz', chg='%', detail=f'{dt.date.fromisoformat(lead[0] + "-01"):%B %Y} contract' + ('; 1 year compares the leading contracts' if ch['y1'] is not None else ''), **ch)
+        check(n.split(',')[0] + ' futures', round(ser[last], 2), 'CNBC', None, '', 2, asof=last, why='no second source')
     else: add('metals', n, source='CNBC', unit='$/oz')
 
-# ---- One point a week for the charts: the last weekday value of each week, dated on its last trading day
+# ---- One point a week for the charts: each series' last weekday value of the week, on that value's own date (a row holds only the series dated that day)
 weeks = {}
 for k in ('cp3', 'cpf3', 'aaa3', 'liq', 'gold', 'silver'):
     for d in sorted(S.get(k, {})):
-        if d >= TODAY - D(371) and d.weekday() < 5: weeks.setdefault(d.isocalendar()[:2], {})[k] = S[k][d]; weeks[d.isocalendar()[:2]]['date'] = max(d.isoformat(), weeks[d.isocalendar()[:2]].get('date', ''))
+        if d >= TODAY - D(371) and d.weekday() < 5: weeks[k, d.isocalendar()[:2]] = d
+points = {}
+for (k, _), d in weeks.items(): points.setdefault(d.isoformat(), {'date': d.isoformat()})[k] = S[k][d]
 def dump(name, rows, cols):
     with open(f'{OUT}/{name}', 'w', newline='') as f: w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
 def tidy(v, u): return v if not isinstance(v, float) and not re.fullmatch(r'-?\d+\.\d+', str(v or '')) else f'{float(v):,.2f}' if u == '%' else f'{float(v):.2f}' if abs(float(v) * 100 - round(float(v) * 100)) < 1e-6 else f'{float(v):.4f}'
 for c in CHECKS: add('check', c['name'], tidy(c['shown'], c['unit']), c['asof'] or None, c['source'], 400, c['unit'], prior=tidy(c['other'], c['unit']), d1=c['gap'] if c['gap'] != '' else None, chg=c['result'], detail=c['second'] or c['why'])
 dump('radar.csv', ROWS, COLS)
-dump('trend.csv', [{**v, **{k: round(v[k], 2) for k in v if k != 'date'}} for _, v in sorted(weeks.items())], ['date', 'cp3', 'cpf3', 'aaa3', 'liq', 'gold', 'silver'])
+dump('trend.csv', [{**v, **{k: round(v[k], 2) for k in v if k != 'date'}} for _, v in sorted(points.items())], ['date', 'cp3', 'cpf3', 'aaa3', 'liq', 'gold', 'silver'])
 dump('moves.csv', [dict(bank=b, date=d, bps=v[0], level=v[1]) for b in ('RBI', 'Fed') for d, v in sorted(moves[b].items())], ['bank', 'date', 'bps', 'level'])
 notes = load('policy_notes.json')
 for b, p in policy.items(): p['note_saved'] = notes.get(b, {}).get('link') == p['link']
 json.dump(policy, open(f'{OUT}/policy.json', 'w'), ensure_ascii=False, indent=1)
-print('radar rows', len(ROWS), 'missing', [f"{r['section']}: {r['name']} {r['detail']}" for r in ROWS if r['value'] in (None, '')], '| weeks', len(weeks), '| moves', {b: len(m) for b, m in moves.items()})
+print('radar rows', len(ROWS), 'missing', [f"{r['section']}: {r['name']} {r['detail']}" for r in ROWS if r['value'] in (None, '')], '| weeks', len(points), '| moves', {b: len(m) for b, m in moves.items()})
 print('policy statements', {b: (p['date'], 'note saved' if p['note_saved'] else 'NEEDS A NOTE') for b, p in policy.items()})
 print('checks:', {k: sum(c['result'] == k for c in CHECKS) for k in ('ok', 'differs', 'not compared')}, 'not compared:', [c['name'] for c in CHECKS if c['result'] == 'not compared'])
 print('problems:', problems or 'none')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Puts one run's figures into the site's data.json. Usage: python3 -I build.py OUTDIR data.json   (after collect.py, radar.py and news.py)
-Stops without touching data.json when the run is badly incomplete, or when the data holds anything that must not be public."""
+Stops without touching data.json when the run is badly incomplete."""
 import csv, json, os, re, sys
 OUT, DATA = sys.argv[1:3]
 clean = lambda s: ' '.join(s.replace('|', '/').split())
@@ -23,6 +23,20 @@ gone = [r for r in rows if r['section'] != 'check' and not r['value']]
 if rows and len(gone) > len(rows) / 5:
     for n in ('radar', 'trend', 'moves'): new[n] = old['saved_' + n][0]['table']
     print(f'KEPT the last macro figures: {len(gone)} were missing in this run')
+# A figure that disagrees with its second source is withheld until the two agree again. The comparisons stay in the run's log.
+C = [r for r in rows if r['section'] == 'check']; bad = [r['name'] for r in C if r['chg'] == 'differs']; print('checks:', {k: sum(r['chg'] == k for r in C) for k in ('ok', 'differs', 'not compared')})
+for name in bad: print(f'::warning::{name} differs from its second source')
+def edit(part, change):
+    head, *body = [l.split('|') for l in new[part].split('\n')]; out = [head]
+    for l in body:
+        r = change(dict(zip(head, l)))
+        if r: out.append([r[k] for k in head])
+    new[part] = '\n'.join('|'.join(l) for l in out)
+def hold(r, name):
+    if name in bad: r.update(value='', detail='Being updated', **{k: '' for k in ('change', 'd1', 'w1', 'm1', 'y1') if k in r})
+    return r
+edit('quotes', lambda r: hold(r, r['name'] + ' 10-year yield' if r['block'] == 'yields' else r['name']))
+edit('radar', lambda r: None if r['section'] == 'check' else hold(r, {'cpi': r['name'] + ' inflation', 'cb': r['detail'] + ' policy rate'}.get(r['section'], '')))
 text = json.dumps({'saved_' + k: [{'table': v}] for k, v in new.items()}, ensure_ascii=False, separators=(',', ':'))
 if re.search(r'/Users/|/home/|[\w.+-]+@[\w-]+\.\w{2,}', text): stop('the data holds an email address or a file path')
 if re.search(r'\bIN[E0-9][0-9A-Z]{9}\b', text): stop('the data holds a bond ISIN')

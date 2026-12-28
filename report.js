@@ -89,7 +89,7 @@
     })});
     const facts = {title: 'Economic indicators (year on year)', heads: ['Indicator', 'Previous', 'Latest'], rows: macro.map(r => ({name: r.indicator, cells: ['prior', 'latest'].map(k => r[k] ? (+r[k]).toFixed(2) + '%' : '—'), subs: ['prior', 'latest'].map(k => { const d = readDay(r[k + '_month'] || ''); return d ? my(d) : ''; }), tone: INK}))};
     const columns = [[market('G-Sec and bond yields', 'Security', 'Bps', 'gsec'), facts], [market('Indian indices', 'Index', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), market('Global 10-year yields', 'Country', 'Bps', 'yields')]];
-    const note = wrap('Figures come from public sources and are not a terminal feed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. T-bill yields are the cut-offs at the last weekly auction, dated on the auction day. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. The 7.21% GS 2036 is at its last auction cut-off. AAA yields are value-weighted averages of recent NSE and BSE trades in government-backed AAA companies; the gap to G-secs compares annual yields. Global yields are from CNBC: the latest quote, or the last close if that market was shut. Brent is one named contract. This report is for information only and is not investment advice.', CW, 7);
+    const note = wrap('Figures come from public sources and may be delayed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. T-bill yields are the cut-offs at the last weekly auction, dated on the auction day. SDL 10 yr is the amount-weighted cut-off on 10-year state paper at the latest auction that had any. The 7.21% GS 2036 is at its last auction cut-off. AAA yields are value-weighted averages of recent NSE and BSE trades in government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Global yields are from CNBC, and ANBIMA for Brazil: the latest quote, or the last close if that market was shut. Brent is one named contract. This report is for information only and is not investment advice.', CW, 7);
     note.forEach((l, i) => p.text(l, M, PH - FOOT - 4 - (note.length - 1 - i) * 9.5, {size: 7, color: SOFT}));
     const top = 290, space = PH - FOOT - 16 - note.length * 9.5 - top, rowH = Math.min(21, ...columns.map(c => (space - c.length * 33 - (c.length - 1) * 12) / Math.max(1, d3.sum(c, t => t.rows.length))));
     columns.forEach((col, i) => {
@@ -176,9 +176,9 @@
       row(grid('Latest inflation, change on a year earlier', t.inflation), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy, 115)));
       articles('What the RBI and the Fed said', ['rbi', 'fed'], cautionOf('p-reading'));
       newPage(); head('Credit, liquidity, funds and metals', 200);
-      row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies, NSE and BSE. CP: commercial paper of large top-rated companies, F-TRAC. A dash means too few trades to compare.'));
+      row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies, NSE and BSE. The 1-year spread is over the latest 364-day T-bill cut-off. CP: commercial paper, F-TRAC; large companies include state-owned lenders. A dash means too few trades to compare.'));
       row(plot(P.C.credit), plot(P.C.liquidity));
-      row(grid('Corporate fixed deposit rates', t.fd, '“Before” is the last card found from before the RBI’s October 2026 increase, for 12 / 24 / 36 months.'));
+      row(grid('Corporate fixed deposit rates', t.fd, '“Before” is an earlier rate card, on the date shown, from before the RBI’s October 2026 increase. Rates are for 12 / 24 / 36 months.'));
       row(grid('Net liquidity, foreign exchange reserves and foreign debt flows', t.liquidity));
       row(grid('Money market, short duration and gilt funds', t.funds, 'Median of up to six large direct plans. Past returns, not portfolio yields. Short duration and gilt funds move with bond prices.'));
       row(grid('Gold and silver', t.metals));
@@ -186,7 +186,6 @@
       head('What lies ahead', 150);
       articles('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views'));
       row(grid('RBI and Fed decisions', t.dates));
-      room(16); p.text('Data checks: ' + P.checked(), M, y + 8, {size: 7.5, color: SOFT}); y += 16;
     }
 
     // News
@@ -207,5 +206,5 @@
     catch (e) { say(e?.code === 'declined' ? 'Download cancelled.' : e?.code === 'rate_limited' ? 'A download is already waiting for your answer.' : 'The report could not be downloaded.'); if (!e?.code) console.error(e); }
     button.disabled = false;
   });
-  Promise.resolve(window.claude?.use('downloads')).then(d => { saver = d || null; button.hidden = !saver; });
+  Promise.resolve(window.site?.use('downloads')).then(d => { saver = d || null; button.hidden = !saver; });
 })();

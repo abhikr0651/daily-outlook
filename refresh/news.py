@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""News, outlook and policy notes without AI. Usage: python3 -I news.py OUTDIR   (after collect.py and radar.py)   -> OUTDIR/news.csv
+"""Headlines, outlook and policy notes. Usage: python3 -I news.py OUTDIR   (after collect.py and radar.py)   -> OUTDIR/news.csv
 News rows are publishers' own headlines with a link, picked by subject words and time. Outlook rows are sentences built from this run's figures.
 Policy rows are the saved summary of the latest statement, or, for a statement without one, the decision itself."""
 import csv, json, os, re, sys, datetime as dt
@@ -14,17 +14,20 @@ def add(kind, headline, body, source, link): ROWS.append(dict(kind=kind, headlin
 SITES = {'thehindubusinessline.com': 'BusinessLine', 'economictimes.indiatimes.com': 'The Economic Times', 'livemint.com': 'Mint', 'fxstreet.com': 'FXStreet', 'cnbc.com': 'CNBC', 'rbi.org.in': 'RBI'}
 def site(link):
     h = re.sub(r'^https?://(www\.)?', '', link).split('/')[0]; return SITES.get(h)      # only publishers whose own link we have
-SKIP = re.compile(r'\b(IPO|listing|multibagger|stocks? to (buy|watch)|to buy|buy,? sell|buy or sell|target price|price target|do you own|own any|tech picks|breakout|crossing|DMA|VWAP|RSI|shares? (crash|soar|jump|surge|rise|fall|tumble|gain|drop|slip|rall)\w*|share price|smallcap|small-cap|penny|brokerage|dividend|bonus issue|stock split|Q[1-4]|gold rate in india|price analysis|price forecast|according to fxstreet|live updates?|highlights|how the world|year in review|K-pop|big things|explained?|prediction|super rich|AI agents|crypto|bitcoin|astrolog\w*|Motilal|Axis MF)\b|\?|\|', re.I)
+SKIP = re.compile(r'\b(enem(?:y|ies)|slams?|blasts?|rips?|feud|IPO|listing|multibagger|stocks? to (buy|watch)|to buy|buy,? sell|buy or sell|target price|price target|do you own|own any|tech picks|breakout|crossing|DMA|VWAP|RSI|shares? (crash|soar|jump|surge|rise|fall|tumble|gain|drop|slip|rall)\w*|share price|smallcap|small-cap|penny|brokerage|dividend|bonus issue|stock split|Q[1-4]|gold rate in india|price analysis|price forecast|according to fxstreet|live updates?|highlights|how the world|year in review|K-pop|big things|explained?|prediction|super rich|AI agents|crypto|bitcoin|astrolog\w*|Motilal|Axis MF)\b|\?|\|', re.I)
 KINDS = {
  'debt': [(r'\b(india|indian|rbi|reserve bank|rupee|g-?sec|gilt)\b', 2), (r'\b(bonds?|yields?|g-?secs?|gilts?|debt|t-?bills?|SDLs?|state loans?|OMO|open market|liquidity|repo|CRR|commercial paper|certificates? of deposit|borrowing costs?|auction)\b', 3)],
  'domestic': [(r'\b(india|indian|rbi|rupee|nifty|sensex|d-street|dalal|FIIs?|FPIs?|GST|fiscal|monsoon|foreign exchange reserves|forex reserves|SEBI|new delhi)\b', 3), (r'\b(rupee|nifty|sensex|inflation|GDP|IIP|exports?|imports?|trade deficit|fiscal|FIIs?|FPIs?|economy|growth|tax|reserves|equities|markets?|winning (run|streak)|losing (run|streak)|credit|flows|selloff|sell-off|rate hikes?|interest rates?)\b', 2)],
- 'international': [(r'\b(fed|federal reserve|treasur(y|ies)|ECB|bank of japan|boj|bank of england|china|japan|euro|yen|dollar|opec|crude|oil|brent|wti|wall street|S&P|nasdaq|dow|tariffs?|iran|israel|russia|ukraine|cuba|european shares|nikkei|hormuz|u\.?s\.?)\b', 3), (r'\b(yields?|rates?|inflation|shares|stocks|futures|bonds?|oil|crude|strikes?|sanctions|war|ceasefire|minutes|hikes?|cuts?|exports?|tariffs?|dollar)\b', 2)]}
+ 'international': [(r'\b(fed|federal reserve|treasur(y|ies)|ECB|bank of japan|boj|bank of england|china|japan|euro|yen|dollar|opec|crude|oil|brent|wti|wall street|S&P|nasdaq|dow|tariffs?|iran|israel|russia|ukraine|cuba|european shares|nikkei|hormuz|u\.?s\.?)\b', 3), (r'\b(yields?|rates?|inflation|shares|stocks|futures|bonds?|oil|crude|gold|minutes|exports?|tariffs?|dollar|economy|markets?)\b', 2)]}
 INDIA = re.compile(KINDS['domestic'][0][0], re.I); words = lambda s: {w for w in re.findall(r'[a-z0-9]{3,}', s.lower()) if w not in ('the', 'and', 'for', 'after', 'with', 'from', 'says', 'amid', 'india', 'indian', 'into')}
 items = []
 for i in C['items']:
     src = site(i['link'])
     if not src or src == 'RBI' or not i['title'] or SKIP.search(i['title']): continue      # RBI's own releases are figures, already on the page
     when = dt.datetime.fromisoformat(i['published'])
+    m = re.search(r'/(20\d\d)/(\d\d)/(\d\d)/', i['link'])      # some feeds give the time of the last update; the link has the day of publication
+    if m and when.date() != dt.date(*map(int, m.groups())): when = dt.datetime(*map(int, m.groups()), 12, tzinfo=when.tzinfo)
+    if NOW - when > D(hours=40): continue
     if when.tzinfo and when <= NOW + D(minutes=10): items.append((i, src, when))
 # One story per subject in each block, and the latest one: otherwise a busy day gives three headlines on the rupee.
 TOPICS = [('rupee', r'rupee|paise'), ('indices', r'nifty|sensex|d-street|dalal|indian (shares|equities|stocks)'), ('flows', r'FIIs?|FPIs?|foreign (investors|money)'), ('currencies', r'euro|yen|franc|sterling|pound|dollar|forex'), ('oil', r'crude|oil|brent|wti|opec'), ('wall street', r'wall street|dow|nasdaq|s&p|stock futures|u\.?s\.? stocks'), ('fed', r'fed|federal reserve|treasur(?:y|ies)'), ('asia', r'nikkei|kospi|hang seng|asian? shares|japan|china'), ('europe', r'european shares|stoxx|ecb'), ('conflict', r'strikes?|attacks?|war|ceasefire|missiles?|iran|israel|russia|ukraine|cuba')]
@@ -45,7 +48,7 @@ def pick(kind, n):
         w = words(i['title']); k = topic(i['title']) if kind != 'debt' else None
         if k and (k in seen or when < newest[k] - D(hours=3)) or by.get(src, 0) == 2: continue
         if any(len(w & u) >= .5 * min(len(w), len(u)) for u in used): continue      # the same story from another page
-        used.append(w); got += 1; seen.add(k); by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B, %-I:%M} {when:%p}.'.replace('AM.', 'am.').replace('PM.', 'pm.'), src, i['link'])
+        used.append(w); got += 1; seen.add(k); by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B}.', src, i['link'])
         if got == n: break
 RES = next((i for i in C['items'] if i['source'] == 'RBI' and i['title'].startswith('Foreign exchange reserves in the week')), None)
 for kind, n in (('debt', 4), ('domestic', 3), ('international', 4)):
@@ -68,13 +71,13 @@ nxt = ' '.join(f'The next {n} decision is on {day(r["asof"])}.' for n, r in (('F
 b = Q.get('India 10 yr, market quote', {}); us = Q.get('United States', {}); a3 = one('credit', 'AAA bonds, 3 years'); liq = one('liquidity', 'Net RBI liquidity injection'); body = []
 if num(b.get('value')): body.append(f"The India 10-year was quoted at {num(b['value']):.2f}% on {day(b['asof'])}" + (f", against {num(us['value']):.2f}% for the US 10-year." if num(us.get('value')) else '.'))
 if a3: body.append(f"Three-year AAA company bonds yielded {num(a3['value']):.2f}% on {day(a3['asof'])}, {sentence(a3, 'bps')}.")
-if liq: v = num(liq['value']); body.append(f"Banks were {'short of cash, with a net' if v > 0 else 'holding spare cash, with a net'} ₹{abs(v) / 1e5:.2f} lakh crore {'borrowed from' if v > 0 else 'parked with'} the RBI on {day(liq['asof'])}.")
-if body: add('view_fi', 'Fixed income: where yields and liquidity stand', ' '.join(body + [nxt]).strip(), 'RBI', 'https://www.rbi.org.in/')
+if liq: v = num(liq['value']); body.append(f"The RBI was {'lending banks' if v > 0 else 'holding'} a net ₹{abs(v) / 1e5:.2f} lakh crore {'' if v > 0 else 'of their spare cash '}on {day(liq['asof'])}.")
+if body: add('view_fi', 'Fixed income: where yields and liquidity stand', ' '.join(body + [nxt]).strip(), 'CNBC, NSE, BSE and RBI', 'https://www.rbi.org.in/')
 for kind, metal, unit in (('view_gold', 'Gold', '10 g'), ('view_silver', 'Silver', 'kg')):
     i, f = one('metals', f'{metal} 999, India'), one('metals', f'{metal}, New York futures'); body = []
     if i: body.append(f"In India, {metal.lower()} was ₹{inr(num(i['value']))} per {unit} on {day(i['asof'])}, {sentence(i, '%')}.")
     if f: body.append(f"New York futures were ${num(f['value']):,.2f} an ounce on {day(f['asof'])}, {sentence(f, '%')}.")
-    if body: add(kind, f'{metal}: how prices have moved', ' '.join(body + ([f'The next Fed decision is on {day(fed["asof"])}.'] if fed else [])), 'IBJA', 'https://ibjarates.com/')
+    if body: add(kind, f'{metal}: how prices have moved', ' '.join(body + ([f'The next Fed decision is on {day(fed["asof"])}.'] if fed else [])), 'IBJA and CNBC', 'https://ibjarates.com/')
 # ---- policy
 for bank, kind, name in (('RBI', 'rbi', 'Repo rate'), ('Fed', 'fed', 'Fed funds target')):
     p, n = P.get(bank), NOTES.get(bank); r = one('policy', name) or next((x for x in R if x['section'] == 'policy' and x['name'] == name and x['value']), None)
