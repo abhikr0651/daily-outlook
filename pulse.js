@@ -9,37 +9,22 @@ window.PULSE = (() => {
   const pc = v => has(v) ? (+v < 0 ? '−' : '') + n(v, 2) + '%' : '—';
   const cr = v => Math.abs(+v) >= 1e5 ? `₹${n(v / 1e5, 2)} lakh cr` : `₹${n(v, 0)} cr`;
   const value = r => !has(r.value) ? '—' : r.unit === '%' ? (/-/.test(r.value.slice(1)) ? r.value.replace('-', '–') + '%' : pc(r.value))
-    : (+r.value < 0 ? '−' : '') + (r.unit === '₹ cr' ? cr(r.value) : r.unit === '$ bn' ? `$${n(r.value / 1000, 2)} tn` : r.unit === '$/oz' ? '$' + n(r.value, 2) : '₹' + n(r.value, 0));
-  const move = (r, k) => !has(r[k]) ? '—' : sign(r[k]) + (r.chg === '₹ cr' ? cr(r[k]) : r.chg === '%' ? n(r[k], r.section === 'metals' ? 2 : 1) + '%' : n(r[k], 0, 1));
+    : (+r.value < 0 ? '−' : '') + (r.unit === '₹ cr' ? cr(r.value) : r.unit === 'US$ bn' ? `$${n(r.value, 2)} bn` : r.unit === '$/oz' ? '$' + n(r.value, 2) : '₹' + n(r.value, 0));
+  const move = (r, k) => !has(r[k]) ? '—' : sign(r[k]) + (r.chg === '₹ cr' ? cr(r[k]) : r.chg === 'US$ bn' ? `$${n(r[k], 2)} bn` : r.chg === '%' ? n(r[k], r.section === 'metals' ? 2 : 1) + '%' : n(r[k], 0, 1));
   const stale = r => window.DAYS.stale(r);
   const quarter = s => { const d = day(s || ''); return d ? `${d3.utcFormat('%b')(d)}–${d3.utcFormat('%b %Y')(d3.utcMonth.offset(d, 2))}` : ''; };
   const of = section => rows('radar').filter(r => r.section === section);
   const top = v => +String(v).split('-').pop();
-  // Runs of moves in one direction, newest first.
-  const cycles = bank => {
-    const out = []; let last = null;
-    for (const m of rows('moves').filter(m => m.bank === bank)) { const b = +m.bps, c = out[out.length - 1]; if (c && Math.sign(c.bps) === Math.sign(b)) { c.bps += b; c.count++; c.end = m.date; c.to = m.level; } else out.push({bank, bps: b, count: 1, start: m.date, end: m.date, from: last, to: m.level}); last = m.level; }
-    return out.reverse();
-  };
-  const span = c => c.start === c.end ? my(day(c.start)) : `${my(day(c.start))} to ${my(day(c.end))}`;
-  const COUNTRY = ['India', 'US'];
   // Every table as heads and rows of cells, so the page and the PDF always agree. A cell is text, or {t: text, s: small text, w: warn}.
-  const dated = r => ({t: has(r.value) && r.asof ? (r.unit === '$ bn' ? my : dm)(day(r.asof)) : '—', s: has(r.value) && stale(r) ? 'Stale' : '', w: true});
+  const dated = r => ({t: has(r.value) && r.asof ? dm(day(r.asof)) : '—', s: has(r.value) && stale(r) ? 'Stale' : '', w: true});
   const T = {
-    bonds: () => ({heads: ['10-year bond', 'Yield', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('pulse').filter(r => /^10-year/.test(r.name)).map(r => { const [c, d] = (r.detail || '').split('~'); return [{t: c, s: has(r.value) ? d : 'Source unavailable'}, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)]; })}),
-    indicators: () => {
-      const mine = of('pulse').filter(r => !/^10-year/.test(r.name)).map(r => { const [c, q] = (r.detail || '').split('~'), when = s => !s ? '' : q ? quarter(s) : my(day(s)); return {c, name: r.name, row: [has(r.prior) ? {t: pc(r.prior), s: when(r.prior_asof)} : '—', {t: pc(r.value), s: when(r.asof) + (has(r.value) && stale(r) ? ', stale' : '')}]}; });
-      for (const r of rows('macro')) if (r.indicator !== 'CPI inflation') mine.push({c: 'India', name: r.indicator + ', year on year', row: ['prior', 'latest'].map(k => has(r[k]) ? {t: pc(r[k]), s: my(day(r[k + '_month']))} : '—')});
-      return {heads: ['Indicator', 'Previous', 'Latest'], rows: COUNTRY.flatMap(c => mine.filter(m => m.c === c).map(m => [{t: m.name, s: c === 'US' ? 'United States' : c}, ...m.row]))};
-    },
-    gdp: () => {
-      const g = of('gdp'), qs = [...new Set(g.map(r => r.name))].sort().reverse().slice(0, 5), at = (c, q) => g.find(r => r.name === q && (r.detail || '').startsWith(c + '~')) || {};
-      return {heads: ['Quarter', 'India, on quarter', 'India, on year', 'US, on quarter', 'US, on year'], rows: qs.map(q => [quarter(q), ...COUNTRY.flatMap(c => [pc(at(c, q).value), pc(at(c, q).prior)])])};
-    },
+    banks: () => ({heads: ['Central bank', 'Policy rate', 'Last change', 'Next decision', '10-year yield', 'Change, bps'], rows: of('cb').map(r => {
+      const y = rows('quotes').find(q => q.name === ({'Euro area': 'Germany', India: 'India 10 yr, market quote'}[r.name] || r.name)) || {}, d = day(y.asof || '');
+      return [{t: r.name, s: r.detail}, value(r), {t: has(r.d1) ? `${sign(r.d1)}${n(r.d1, 0)} bps` : '—', s: r.asof ? dmy(day(r.asof)) : ''}, has(r.prior_asof) ? dmy(day(r.prior_asof)) : '—', {t: pc(y.value), s: d ? dm(d) + (stale(y) ? ', stale' : '') : ''}, has(y.change) ? sign(y.change) + n(y.change, 1) : '—'];
+    })}),
+    inflation: () => ({heads: ['Economy', 'Previous', 'Latest', 'Source'], rows: of('cpi').map(r => [r.name, {t: pc(r.prior), s: has(r.prior) ? my(day(r.prior_asof)) : ''}, {t: pc(r.value), s: has(r.value) ? my(day(r.asof)) + (stale(r) ? ', stale' : '') : ''}, r.source])}),
     policy: () => ({heads: ['Policy rate', 'Now', 'Last move', 'A year ago', '1-year change'], rows: of('policy').map(r => [{t: r.name, s: r.detail === 'US' ? 'United States' : r.detail}, value(r), {t: has(r.d1) ? `${sign(r.d1)}${n(r.d1, 0)} bps` : '—', s: r.asof ? dmy(day(r.asof)) : ''}, value({...r, value: r.prior}), has(r.y1) ? `${sign(r.y1)}${n(r.y1, 0)} bps` : '—'])}),
-    cycles: () => ({heads: ['Rate cycle', 'Moves', 'Total', 'From and to'], rows: ['RBI', 'Fed'].flatMap(b => cycles(b).slice(0, 5).map(c => [{t: b + (c.bps > 0 ? ' increases' : ' cuts'), s: span(c)}, String(c.count), `${sign(c.bps)}${n(c.bps, 0)} bps`, `${c.from ? c.from.replace('-', '–') : '—'} to ${c.to.replace('-', '–')}%`]))}),
-    moves: () => ({heads: ['Date', 'Bank', 'Change', 'New rate'], rows: [...rows('moves')].sort((a, b) => a.date < b.date ? 1 : -1).map(m => [dmy(day(m.date)), m.bank, `${sign(m.bps)}${n(m.bps, 0)} bps`, m.level.replace('-', '–') + '%'])}),
-    credit: () => ({heads: ['Instrument', 'Yield', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('credit').map(r => [r.name, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)])}),
+    credit: () => ({heads: ['Instrument', 'Yield', 'Over G-sec', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('credit').map(r => [{t: r.name, s: r.detail}, value(r), has(r.prior) ? sign(r.prior) + n(r.prior, 0) : '—', ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)])}),
     fd: () => {
       const f = of('fd');
       return {heads: ['Company', '12 months', '24 months', '36 months', 'Before the increases'], rows: [...new Set(f.map(r => r.name))].map(name => {
@@ -47,33 +32,31 @@ window.PULSE = (() => {
         return [{t: name, s: has(a.value) ? `from ${dmy(day(a.asof))}` : 'Source unavailable'}, ...three.map(r => ({t: pc(r.value), s: has(r.prior) && has(r.value) ? `${sign(r.value - r.prior)}${n((r.value - r.prior) * 100, 0)} bps` : ''})), has(a.prior) ? {t: three.map(r => n(r.prior, 2)).join(' / ') + '%', s: `card of ${dmy(day(a.prior_asof))}`} : {t: '—', s: 'No earlier card found'}];
       })};
     },
-    liquidity: () => ({heads: ['Measure', 'Latest', '1 week', '1 month', '1 year', 'As of'], rows: of('liquidity').map(r => [{t: r.name, s: !has(r.value) ? 'Source unavailable' : r.detail === 'Fortnight' ? 'Shorter change is over a fortnight' + (has(r.prior) ? `; yearly growth was ${n(r.prior, 1)}% a year earlier` : '') : r.detail}, value(r), move(r, 'w1'), move(r, 'm1'), move(r, 'y1'), dated(r)])}),
-    funds: () => {
-      const y = of('ytm');
-      return {heads: ['Fund type', '1-month return', '7-day return', 'LIC MF yield', 'Axis MF yield'], rows: of('funds').map(r => [{t: r.name, s: has(r.value) ? `returns to ${dm(day(r.asof))}` : 'Source unavailable'}, pc(r.prior), pc(r.value), ...['LIC MF', 'Axis MF'].map(h => { const v = y.find(q => q.name === r.name && q.detail === h) || {}; return {t: pc(v.value), s: has(v.value) ? dm(day(v.asof)) + (stale(v) ? ', stale' : '') : ''}; })])};
-    },
+    liquidity: () => ({heads: ['Measure', 'Latest', '1 week', '1 month', '1 year', 'As of'], rows: of('liquidity').map(r => [{t: r.name, s: has(r.value) ? r.detail : 'Source unavailable'}, value(r), move(r, 'w1'), move(r, 'm1'), move(r, 'y1'), dated(r)])}),
+    funds: () => ({heads: ['Fund type', '1 month, annualised', '3 months, annualised', '3-month return', 'To'], rows: of('funds').map(r => [r.name, pc(r.prior), pc(r.value), pc(r.d1), dated(r)])}),
     metals: () => ({heads: ['Metal', 'Price', '1 day', '1 week', '1 month', '1 year', 'As of'], rows: of('metals').map(r => [{t: `${r.name} (${r.unit})`, s: has(r.value) ? r.detail : 'Source unavailable'}, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k)), dated(r)]), tone: true}),
     dates: () => ({heads: ['Coming up', 'Decision'], rows: of('dates').sort((a, b) => (a.value || '9') < (b.value || '9') ? -1 : 1).map(r => [{t: r.name, s: r.detail}, has(r.value) ? dmy(day(r.value)) : '—'])}),
+    checks: () => ({heads: ['Figure', 'Shown', 'Second source', 'Apart', 'Result'], rows: of('check').map(r => [{t: r.name, s: r.source + (r.asof ? ', ' + dm(day(r.asof)) : '')}, r.value ?? '—', {t: r.prior ?? '—', s: r.detail}, !has(r.d1) ? '—' : r.unit === 'bps' ? n(r.d1, 1) + ' bps' : n(r.d1, 2) + '%', r.chg === 'ok' ? 'Agrees' : r.chg === 'differs' ? {t: 'Differs', s: 'check before use', w: true} : 'Not compared'])}),
   };
+  const checked = () => { const c = of('check'), k = s => c.filter(r => r.chg === s).length; return !c.length ? 'No checks in the latest refresh.' : `${k('ok')} of ${c.length} figures agree with a second source, ${k('differs')} differ and ${k('not compared')} have no free second source.`; };
   const trend = k => rows('trend').filter(r => has(r[k])).map(r => ({d: day(r.date), v: +r[k]}));
   const steps = bank => {
     const all = rows('moves').filter(m => m.bank === bank).map(m => ({d: day(m.date), v: top(m.level)})), from = new Date(Date.UTC(2018, 0, 1)), before = all.filter(p => p.d <= from).pop(), pts = all.filter(p => p.d > from);
     if (before) pts.unshift({d: from, v: before.v}); if (pts.length) pts.push({d: d3.utcDay.floor(new Date()), v: pts[pts.length - 1].v}); return pts;
   };
   const C = {
-    yields: {title: '10-year yields, one year (%)', dp: 2, series: () => [['India', trend('in10')], ['United States', trend('us10')]]},
     policy: {title: 'Policy rates since 2018 (%)', dp: 2, step: true, long: true, series: () => [['RBI repo rate', steps('RBI')], ['Fed funds, top of range', steps('Fed')]]},
-    credit: {title: 'Credit yields, one year (%)', dp: 2, series: () => [['AAA bonds, 3 years', trend('aaa3')], ['AA bonds, 3 years', trend('aa3')], ['Commercial paper, 3 months', trend('cp3')]]},
+    credit: {title: 'Credit yields, one year (%)', dp: 2, series: () => [['AAA bonds, 3 years', trend('aaa3')], ['Commercial paper, 3 months, finance companies', trend('cpf3')], ['Commercial paper, 3 months, large companies', trend('cp3')]]},
     liquidity: {title: 'Net RBI cash injection, one year (₹ lakh crore)', dp: 2, zero: true, series: () => [['Net injection', trend('liq')]]},
     gold: {title: 'Gold futures, front month, one year ($ an ounce)', dp: 0, series: () => [['Gold', trend('gold')]]},
     silver: {title: 'Silver futures, front month, one year ($ an ounce)', dp: 2, series: () => [['Silver', trend('silver')]]},
   };
-  return {T, C, stale};
+  return {T, C, stale, checked};
 })();
 
 (() => {
   const {T, C} = window.PULSE, color = i => dash.colors?.[i] || ['#2a78d6', '#1baf7a', '#c98500'][i];
-  const status = () => ['radar', 'moves', 'trend', 'macro'].map(i => dash.data(i).status).includes('loading') ? 'loading' : dash.data('radar').status;
+  const status = () => ['radar', 'moves', 'trend', 'quotes'].map(i => dash.data(i).status).includes('loading') ? 'loading' : dash.data('radar').status;
   for (const [id, make] of Object.entries(T)) dash.draw('p-' + id, table => {
     if (status() === 'loading') return;
     const {heads, rows, tone} = make(), thead = document.createElement('thead'), tb = document.createElement('tbody'), hr = thead.insertRow();
@@ -86,6 +69,7 @@ window.PULSE = (() => {
     if (!rows.length) { const td = tb.insertRow().insertCell(); td.colSpan = heads.length; td.textContent = 'This data could not be loaded.'; }
     table.replaceChildren(thead, tb);
   });
+  dash.draw('p-checksum', el => { el.textContent = status() === 'loading' ? '—' : window.PULSE.checked(); });
   for (const [id, c] of Object.entries(C)) dash.draw('chart-p-' + id, el => {
     if (status() === 'loading') return;
     el.classList.remove('dash-skeleton'); el.replaceChildren();

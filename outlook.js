@@ -7,7 +7,7 @@ for (const [id, title, description] of [
   ['news', 'Drafted news', 'Text drafted by Claude from the linked reports.'],
   ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
   ['trend', 'Weekly trends', 'One value a week for a year, behind the Macro and rates charts.'],
-  ['moves', 'Policy rate moves', 'Every RBI repo and Fed target change on the page.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
+  ['moves', 'Policy rate moves', 'RBI repo and Fed target changes, behind the policy rate chart.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
     const [head, ...body] = (saved[0]?.table ?? '').split('\n').map(line => line.split('|'));
     return body.map(cells => Object.fromEntries(head.map((k, i) => [k, cells[i] || null])));
   }});
@@ -29,7 +29,7 @@ window.DAYS = (() => {
 })();
 const quote = n => { const q = dash.data('quotes'); return q.status === 'ok' ? q.data.find(r => r.name === n) : null; };
 const say = (name, n, f) => dash.draw(name, el => { const r = quote(n); el.textContent = r && r.value ? f(r) : '—'; });
-say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
+say('niftyverb', 'Nifty 50', r => r.detail ? 'was at' : 'closed at'); say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
 say('in10', 'India 10 yr, market quote', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
 const onDay = d3.utcFormat('%-d %B');
 for (const [id, n] of [['niftyon', 'Nifty 50'], ['in10on', 'India 10 yr, market quote'], ['us10on', 'United States']]) say(id, n, r => r.asof ? onDay(day(r.asof)) : '—');
@@ -38,7 +38,7 @@ dash.draw('refreshed', el => {
   if (!s) { el.textContent = '—'; return; }
   const late = window.DAYS.late(s), n = quote('Nifty 50');
   el.style.color = late ? '#ffd48a' : '';
-  el.textContent = (late === 'today' ? 'Not refreshed yet today. Last refreshed ' : late ? 'A daily refresh was missed. Last refreshed ' : 'Page refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST' + (n && n.asof ? `. Last market close: ${onDay(day(n.asof))}` : '');
+  el.textContent = (late === 'today' ? 'Not refreshed yet today. Last refreshed ' : late ? 'A daily refresh was missed. Last refreshed ' : 'Page refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST' + (n && n.asof && !n.detail ? `. Last market close: ${onDay(day(n.asof))}` : '');
 });
 const cell = (tr, t, c) => { const td = tr.insertCell(); td.textContent = t; if (c) td.className = c; return td; };
 const failRow = (tb, n, status) => { tb.replaceChildren(); if (status === 'loading') return; const td = tb.insertRow().insertCell(); td.colSpan = n; td.textContent = 'This data could not be loaded.'; };
