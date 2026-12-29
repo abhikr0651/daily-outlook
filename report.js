@@ -146,7 +146,7 @@
     const newPage = () => { p.add(); p.rect(0, 0, PW, 40, NAVY); p.text('Daily Outlook', M, 25, {size: 12, font: 'F2', color: '#ffffff'}); p.text(`Refreshed ${dated}`, PW - M, 25, {size: 9, color: '#c9d4ee', align: 'right'}); };
 
     // Page 1: charts, market tables and the news
-    const market = (title, first, change, block) => grid(title, {heads: [first, block === 'gsec' || block === 'yields' ? 'Yield %' : block === 'india' ? 'Level' : 'Close', change, 'As of'], rows: quotes.filter(r => r.block === block).map(r => {
+    const market = (title, first, change, block) => grid(title, {heads: [first, block === 'gsec' || block === 'yields' ? 'Yield %' : block === 'india' ? 'Level' : 'Close', change, 'As of'], rows: quotes.filter(r => r.block === block && !/^AAA corporate/.test(r.name)).map(r => {      // AAA yields are on the credit page
       const d = readDay(r.asof || ''), c = +r.change || 0;
       return [{t: r.name, s: r.value ? r.detail : r.note}, num(r.value), {t: signed(r.change), tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK}, {t: d ? dm(d) : '—', s: window.DAYS.stale(r) ? 'Stale' : '', w: true}];
     })});
@@ -154,7 +154,7 @@
     const daily = (title, name, dp, tick) => ({title, dp, tick, days: true, series: () => [[name, history.filter(r => r.series === name && r.value).map(r => ({d: readDay(r.date), v: +r.value}))]]});
     trim(113, () => [
       side(plot(daily('India 10-year benchmark yield (%)', 'India 10 yr', 2, 2), 84), plot(daily('Nifty 50 close', 'Nifty 50', 0, 0), 84)),
-      side(stack(market('G-Sec and bond yields', 'Security', 'Bps', 'gsec'), market('Global 10-year yields', 'Country', 'Bps', 'yields')), stack(market('Indian indices', 'Index', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), facts)),
+      side(stack(market('G-Sec, T-bill and SDL yields', 'Security', 'Bps', 'gsec'), market('Global 10-year yields', 'Country', 'Bps', 'yields')), stack(market('Indian indices', 'Index', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), facts)),
       side(newsBlock('Domestic news', 'domestic'), newsBlock('International news', 'international'), .46)], ['international', 'domestic']);
 
     // The other pages
