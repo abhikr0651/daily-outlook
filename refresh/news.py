@@ -90,7 +90,7 @@ PLACES = [('United Kingdom', r'\b(?:UK|U\.K\.|BoE|(?i:britain|british|bank of en
  ('Canada', r'\b(?:BoC|(?i:canada|canadian|bank of canada|carney|loonie))\b'), ('Brazil', r'\b(?i:brazil|brazilian|copom|lula|petrobras)\b'), ('United States', r'(?<![\w.])(?:US|U\.S\.|USA|Fed|FOMC|(?i:united states|america|american|federal reserve|treasury|treasuries|trump|white house|warsh|washington|dollar))(?!\w)')]
 WORLD_EVENT = re.compile(r'\b(hormuz|opec|brent|crude|oil|iran|israel|russia|ukraine|gaza|red sea|saudi|houthis?|nato|taiwan|cuba|venezuela|middle east|west asia|G7|G20|IMF|world bank)\b', re.I)
 def subjects(t, table): return sorted(((w, k) for w, k, p in table if re.search(rf'\b(?:{p})(?!\w)', t, re.I)), reverse=True)
-def places(t): return [n for _, n in sorted((m.start(), n) for n, p in PLACES if (m := re.search(p, t)))]      # the one named first leads
+def places(t): return [n for _, n in sorted((m.start(), n) for n, m in ((n, re.search(p, t)) for n, p in PLACES) if m)]      # the one named first leads
 def scored(w, found, when): return w + min(2, len(found) - 1) - (NOW - when).total_seconds() / 3600 / 8
 def repeat(t, cut=.4): w = words(t); return any(len(w & u) >= cut * min(len(w), len(u)) for u in used)
 def world(t): return bool(places(t) or WORLD_EVENT.search(t))
