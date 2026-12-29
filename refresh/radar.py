@@ -90,6 +90,7 @@ def credit():
         if not full or (TODAY - max(full)).days > 21: add('credit', lab, source=src, detail='Too few trades'); continue
         ser = {d: v[0] for d, v in full.items()}; last, b = back(ser, 7); ch = {q: round((ser[last] - ser[d]) * 100) if d else None for q, d in b.items()}; y, n, cr, _ = full[last]
         if k in S: S[k] = ser
+        if k == 'cpf6': ch = {}      # too few issuers trade it for a like-for-like change
         add('credit', lab, y, last, src, 3, prior=sp.get(k[3:]) if k[:3] == 'aaa' else None, chg='bps', detail=f'{n} bonds' if k[:3] == 'aaa' else f'{n} papers, ₹{cr:,} cr traded', **ch)
 attempt('Credit yields', credit)
 if not any(q['section'] == 'credit' for q in ROWS): add('credit', 'Commercial paper and bonds', source='NSE, BSE and F-TRAC trades')

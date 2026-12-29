@@ -23,6 +23,7 @@ BUCKETS = {'aaa1': ('AAA', .75, 1.35), 'aaa3': ('AAA', 2.5, 3.6), 'aaa5': ('AAA'
 FIRMS = set('INE733E INE094A INE514E INE020B INE134E INE029A INE242A INE002A INE929O INE556F INE261F INE481G INE047A INE752E INE213A INE280A'.split())      # NTPC HPCL EXIM REC PFC BPCL IOC Reliance, its retail arm, SIDBI NABARD UltraTech Grasim PowerGrid ONGC Titan
 LENDERS = set('INE296A INE306N INE976I INE674K INE498L INE756I INE916D INE660A INE774D'.split())      # Bajaj Finance, Tata Capital, AB Capital, L&T Finance, HDB, Kotak Prime, Sundaram, Mahindra Finance
 CP = {'cp3': (75, 105, FIRMS), 'cpf3': (75, 105, LENDERS), 'cpf6': (150, 210, LENDERS), 'cpf12': (300, 366, LENDERS)}
+GROUPS = {'cpf6': LENDERS | {'INE891K'}}      # six-month paper trades less often, so Axis Finance counts here too
 def master():
     rows = list(csv.reader(open(TF + '/master.csv', encoding='utf8', errors='ignore'))); h = next(i for i, r in enumerate(rows) if r and r[0] == 'Sectype'); H = rows[h]; a, b, c = H.index('ISIN'), H.index('Issuer'), H.index('Maturity Date')
     return {r[a].strip(): (r[b].strip().upper(), day(r[c], '%d-%b-%Y')) for r in rows[h + 1:] if len(r) > a}
@@ -100,7 +101,7 @@ def level(k, d):
     for n in ((10,) if k in ('cpf6', 'cpf12') else (5,) if k in CP else (3, 5)):
         use = days[-n:]
         if (dt.date.fromisoformat(d) - dt.date.fromisoformat(use[0])).days > 9: use = [x for x in use if (dt.date.fromisoformat(d) - dt.date.fromisoformat(x)).days <= (16 if n == 10 else 9)]
-        if k in CP: lo, hi, who = CP[k]; r = average([(i, y, cr) for x in use for i, t, y, cr in pool[x] if lo <= t <= hi and i[:7] in who and 4 < y < 14], 100, 3, .6, 3)
+        if k in CP: lo, hi, who = CP[k]; who = GROUPS.get(k, who); r = average([(i, y, cr) for x in use for i, t, y, cr in pool[x] if lo <= t <= hi and i[:7] in who and 4 < y < 14], 100, 3, .6, 3)
         else: g, lo, hi = BUCKETS[k]; r = average([(i, y, cr) for x in use for gg, i, t, y, cr, _ in pool[x] if gg == g and lo <= t <= hi], 100 if g == 'AAA' else 20, 2, .6 if g == 'AAA' else .9)
         if r: return [*r, len(use)]
 res = L['levels']

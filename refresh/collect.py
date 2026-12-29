@@ -138,14 +138,14 @@ def futures(root):
 LEAD = {k: attempt(f'CNBC {k} futures', lambda: futures(k), None) for k in ('LCO', 'GC', 'SI')}
 store('futures.json', {k: {c: dict(sorted(v.items())[-300:]) for c, v in x.items() if c >= f'{TODAY - dt.timedelta(60):%Y-%m}'} for k, x in FUT.items()})
 def brent():      # the front contract, which is the one the press quotes
-    c = LEAD['LCO'][1]; ser = {dt.date.fromisoformat(d): v for d, v in FUT['LCO'][c].items()}; d = max(ser); p = last_open(d - dt.timedelta(1), 'US')
+    c = LEAD['LCO'][1]; ser = {dt.date.fromisoformat(d): v for d, v in FUT['LCO'][c].items()}; d = max(x for x in ser if x < TODAY); p = last_open(d - dt.timedelta(1), 'US')
     return ser[d], d, round((ser[d] / ser[p] - 1) * 100, 2) if p in ser else None, f'{dt.date.fromisoformat(c + "-01"):%B %Y} contract'
 
 # ---- NSE official close file
 def nse():
-    for back in range(0, 8):
+    for back in range(1, 9):
         d = TODAY - dt.timedelta(days=back)
-        if d.weekday() > 4 or (back == 0 and NOW.hour < 16): continue
+        if d.weekday() > 4: continue
         try: b = get(f'https://nsearchives.nseindia.com/content/indices/ind_close_all_{d:%d%m%Y}.csv')
         except urllib.error.HTTPError as e:
             if e.code == 404: continue
@@ -155,18 +155,12 @@ def nse():
                     dt.datetime.strptime(t[k]['Index Date'], '%d-%m-%Y').date()) for k in ('Nifty 50', 'Nifty Bank')}
     raise RuntimeError('no close file in 8 days')
 N = attempt('NSE', nse, {})
-# While the market is open, and until the official close file is out, the live level leads; the history chart keeps only finished sessions.
-OPEN = not shut(TODAY) and dt.time(9, 20) <= NOW.time()
+# Every market table shows the last session that closed before today, so the page stays the same through the day.
 for k, label, sym in (('Nifty 50', 'Nifty 50', '.NSEI'), ('Nifty Bank', 'Bank Nifty', '.NSEBANK')):
-    v = N.get(k, (None, None, None)); q = Z.get(sym); w = q and q['when'].astimezone(IST)
-    if OPEN and v[2] != TODAY and q and w.date() == TODAY and q['prev']:
-        add('india', label, q['last'], TODAY, 'CNBC', 1, round((q['last'] / q['prev'] - 1) * 100, 2), '%', f'Live at {w:%H:%M}, market open' if max(w.time(), NOW.time()) < dt.time(15, 30) else 'Provisional close')
-        check(f'{label}, close before today', v[0], 'NSE', q['prev'], 'CNBC', .05, asof=v[2])
-    else:
-        add('india', label, v[0], v[2], 'NSE', 1, v[1], '%')
-        o = second(sym, v[2], 'India'); check(label, v[0], 'NSE', o, 'CNBC', .05, asof=v[2])
+    v = N.get(k, (None, None, None)); add('india', label, v[0], v[2], 'NSE', 1, v[1], '%')
+    check(label, v[0], 'NSE', second(sym, v[2], 'India'), 'CNBC', .05, asof=v[2])
 for k, (sym, w) in YS.items():
-    p = Y[k]
+    p = [x for x in Y[k] if x[0] < TODAY]
     if len(p) > 1: add('global', k, round(p[-1][1], 2), p[-1][0], 'CNBC', 1, round((p[-1][1] / p[-2][1] - 1) * 100, 2), '%', where=w); check(k, round(p[-1][1], 2), 'CNBC', None, '', .1, asof=p[-1][0], why='no second source')
     else: add('global', k, None, None, 'CNBC', 1)
 
@@ -185,7 +179,7 @@ def archive():
 def usd():
     ser = attempt('RBI reference rate archive', archive, {})
     if R[3]: ser[R[3][1]] = R[3][0]
-    ds = sorted(ser); d = ds[-1]; p = last_open(d - dt.timedelta(1))      # a change only against the day before
+    ds = [x for x in sorted(ser) if x < TODAY]; d = ds[-1]; p = last_open(d - dt.timedelta(1))      # a change only against the day before
     return ser[d], d, round((ser[d] / ser[p] - 1) * 100, 2) if p in ser else None
 v = attempt('RBI reference rate', usd, (None, None, None)); add('global', 'USD/INR', v[0], v[1], 'RBI/FBIL', 1, v[2], '%', 'RBI rate; a rise is a weaker rupee'); check('USD/INR', v[0], 'RBI', second('INR=', v[1], 'India'), 'CNBC', .75, asof=v[1])
 v = attempt('Brent', brent, (None, None, None, '')); add('global', 'Brent crude ($)', v[0] and round(v[0], 2), v[1], 'CNBC', 1, v[2], '%', v[3], where='US'); check('Brent crude', v[0] and round(v[0], 2), 'CNBC', None, '', 1.5, asof=v[1], why='no second source')
@@ -199,7 +193,7 @@ def ibja():
         seen.add(d); tables[-1].append((dt.datetime.strptime(d, '%d/%m/%Y').date(), int(v)))
     if len(tables) < 2: raise RuntimeError('afternoon table not found')
     return sorted(tables[1])
-g = attempt('IBJA', ibja, [])
+g = [x for x in attempt('IBJA', ibja, []) if x[0] < TODAY]
 if len(g) > 1: add('global', 'Gold 999 (₹/10 g)', g[-1][1], g[-1][0], 'IBJA afternoon rate', 1, round((g[-1][1] / g[-2][1] - 1) * 100, 2), '%', 'Excludes GST')
 else: add('global', 'Gold 999 (₹/10 g)', None, None, 'IBJA afternoon rate', 1)
 
@@ -228,21 +222,18 @@ def brazil():      # {day: {maturity: yield}} from ANBIMA, whose indicative rate
         if len(out) == 2: return out
     raise RuntimeError('fewer than two daily files')
 def global10(n, w):
-    """(yield, change in bps, day). A quote stamped on a holiday or weekend is not that market's close: the last session's own close is used then."""
+    """(yield, change in bps, day) at the last close before today"""
     if n == 'Brazil':
         a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 1), d
-    q = Z[CNB[n]]; day = quoted(q, w); d = last_open(day, w)
-    if d == day and q['change'] is not None: return q['last'], round(q['change'] * 100, 1), d
-    h = PAST.get(n) or dict(bars(CNB[n], w)); e = last_open(d - dt.timedelta(1), w)
-    if d not in h: raise RuntimeError(f'no close for {d}')
-    return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
-for n in ('India', *(k for k in CNB if k != 'India')):
+    h = {d: v for d, v in (PAST.get(n) or dict(attempt(f'CNBC {n} 10-year history', lambda: bars(CNB[n], w), []))).items() if d < TODAY}; q = Z.get(CNB[n])
+    if q and q['prev'] and (p := last_open(quoted(q, w) - dt.timedelta(1), w)) < TODAY and p > max(h, default=dt.date.min): h[p] = q['prev']      # the history can be a day behind
+    d = max(h); e = last_open(d - dt.timedelta(1), w); return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
+for n in (k for k in CNB if k != 'India'):
     w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'
-    add('gsec' if n == 'India' else 'yields', 'India 10 yr, market quote' if n == 'India' else n, v, d, src, 1, ch, 'bps', 'Benchmark bond' if n == 'India' and v else '', where=w)
+    add('yields', n, v, d, src, 1, ch, 'bps', where=w)
     if n in OFFICIAL:
         both = max((x for x in OFF[n] if x in PAST[n]), default=None); check(f'{n} 10-year yield', both and round(PAST[n][both], 4), 'CNBC', both and OFF[n][both], OFFICIAL[n][1], OFFICIAL[n][2], 'bps', both)
-    elif n == 'Brazil': q = Z.get(CNB[n]); check(f'{n} 10-year yield', v, src, q['last'] if q and v and last_open(quoted(q, w), w) == d else None, 'CNBC', 15, 'bps', d)
-    elif n != 'India': check(f'{n} 10-year yield', v, src, None, '', 6, 'bps', d, 'no second source')
+    else: check(f'{n} 10-year yield', v, src, second(CNB[n], d, w) if n == 'Brazil' else None, 'CNBC' if n == 'Brazil' else '', 15, 'bps', d, 'no second source')
 
 # ---- Credit yields worked out from trades
 def credit():
@@ -283,64 +274,54 @@ def tbills(depth=4):
     return first
 B = attempt('RBI T-bill auction', tbills, (None, {}))
 BILLS = {dt.date.fromisoformat(d): v for d, v in load('bill364.json').items()}      # the AAA 1-year spread is measured from the latest 364-day cut-off
-for t in ('91', '364'):
-    v = B[1].get(t); add('gsec', f'{t}-day T-bill', v, B[0] if v else None, 'RBI auction result', 9, detail='Last weekly auction', note='' if v or not B[0] else 'No cut-off at the last auction')
-    if v and R[2].get(t) and abs(float(R[2][t]) - v) > .00005: problems.append(f'{t}-day T-bill: the RBI homepage says {R[2][t]}, the auction result {v}')
 if R[0] and R[1]:   # kept by date, so that radar.py can compare RBI closes with RBI closes
     own = load('rbi_gsec.json')
     for k, v in R[1].items(): own.setdefault(k, {})[R[0].isoformat()] = float(v)
     store('rbi_gsec.json', own)
-long = {k: v for k, v in R[1].items() if int(k[-4:]) >= TODAY.year + 9}
-for k, v in sorted(long.items(), key=lambda z: z[0][-4:]):
-    add('gsec', k, float(v), R[0], 'RBI', 1, detail=f'{int(k[-4:]) - TODAY.year} yr')
-if not long: add('gsec', 'Dated G-secs', None, None, 'RBI', 1)
-# The new 10-year bond is not yet among the RBI's daily closes, so its yield is the cut-off at its latest auction.
-def new10():
-    own = load('new10.json') or {'date': '2026-12-11', 'cut': 7.21, 'way': 7.2059}
-    for s in press():
-        if 'Auction Results' not in s or 'GS 2036' not in s: continue
-        t = text(s.encode()); m = re.search(r'Auction Results ((?:(?:New|[\d.]+%) G(?:S|OI \w+) \d{4} )+)I\. Notified Amount', t)
-        heads = m and re.findall(r'(New|[\d.]+%) G\S+(?: \w+)? (\d{4})', m[1]); cut_ = re.search(r'III\. Cut-off price \(₹\) / Yield (.*?) IV\.', t)
-        ys = cut_ and re.findall(r'YTM: ([\d.]+)%', cut_[1])
-        if heads and ys and len(heads) == len(ys) and ('7.21%', '2036') in heads: own = {'date': released(s).isoformat(), 'cut': float(ys[heads.index(('7.21%', '2036'))])}; break
-    store('new10.json', own); return own
-if '7.21% GS 2036' not in long:
-    v = attempt('RBI auction of the new 10-year bond', new10) or {}
-    add('gsec', '7.21% GS 2036', v.get('cut'), v.get('date') and dt.date.fromisoformat(v['date']), 'RBI auction result', 30, detail='New 10 yr, last auction cut-off')
-# The chart of the benchmark bond, and the G-sec yields that the AAA spreads are measured from, are RBI closes.
+# ---- Closing yields from CCIL, the clearing house: its indicative yields for each tenor, and the last trades on the RBI's order matching system
+def ccil():
+    own = load('ccil.json'); s = get('https://www.ccilindia.com/web/ccil/tenorwise-indicative-yields').decode('utf8', 'ignore')
+    for d, tenor, bond, y in re.findall(r'<td[^>]*>\s*(\d{4}-\d\d-\d\d)[^<]*</td>\s*<td[^>]*>\s*([^<]+?)\s*</td>\s*<td[^>]*>\s*([^<]+?)\s*</td>\s*<td[^>]*>\s*([\d.]+)\s*</td>', s): own.setdefault(d, {})[tenor] = [html.unescape(bond), float(y)]
+    store('ccil.json', dict(sorted(own.items())[-40:])); return own
+def trades():      # after the close at 5 pm the table holds the day's last trades
+    own = load('last_trades.json')
+    if not shut(TODAY) and dt.time(17, 5) <= NOW.time():
+        s = urllib.request.urlopen(urllib.request.Request('https://www.ccilindia.com/rbi-nds-om1?p_p_id=com_ccil_ndsom_entire_CCILNdsOM_EntirePortlet_INSTANCE_uzhk&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=ndsom&p_p_cacheability=cacheLevelPage', b'', {'User-Agent': UA}), timeout=30).read()
+        got = {f'{float(m[1]):.2f}% GS {m[2]}': r['lty'] for r in json.loads(json.loads(s)['result1']) if r.get('lty') and r.get('book_indc') == 'RGLR' and (m := re.fullmatch(r'(\d\d\.\d\d) GS (\d{4})', r['ismt_idnt'].strip()))}
+        if got: own[TODAY.isoformat()] = got; store('last_trades.json', dict(sorted(own.items())[-40:]))
+    return own
+CC = attempt('CCIL yields', ccil, None) or load('ccil.json'); LT = attempt('CCIL trades', trades, None) or load('last_trades.json')
+own = load('rbi_gsec.json')
+for d, x in CC.items():
+    for bond, y in x.values():
+        if re.fullmatch(r'[\d.]+% GS \d{4}', bond): own.setdefault(bond, {})[d] = y
+store('rbi_gsec.json', own)
+prior = lambda: sorted((d for d in CC if d < TODAY.isoformat()), reverse=True); PREV = last_open(TODAY - dt.timedelta(1))
+LAST = dt.date.fromisoformat(prior()[0]) if prior() else None
+if LAST != PREV: problems.append(f'CCIL: no yields for {PREV}, the latest are from {LAST}')
+def close(label, tenor, detail=None):
+    x = CC.get(LAST.isoformat(), {}).get(tenor) if LAST else None
+    if not x: return add('gsec', label or tenor, None, None, 'CCIL', 1)
+    p = last_open(LAST - dt.timedelta(1)).isoformat(); was = own.get(x[0], {}).get(p) or (CC.get(p, {}).get(tenor) if CC.get(p, {}).get(tenor, [''])[0] == x[0] or 'DTB' in x[0] else None); was = was[1] if isinstance(was, list) else was
+    add('gsec', label or x[0], x[1], LAST, 'CCIL', 1, round((x[1] - was) * 100, 1) + 0.0 if was else None, 'bps', x[0] if detail is None else detail); return x
+close('91-day T-bill', '91D', ''); close('364-day T-bill', '364D', ''); b10 = close('India 10 yr benchmark', '9Y-10Y'); close(None, '13Y-15Y', '15 yr'); close(None, '28Y-30Y', '30 yr')
+if b10: check('India 10-year benchmark', b10[1], 'CCIL', second(CNB['India'], LAST, 'India'), 'CNBC', 8, 'bps', LAST)
+t = LT.get(PREV.isoformat(), {}); new = '7.21% GS 2036'
+if new in t and (b10 or [''])[0] != new: was = LT.get(last_open(PREV - dt.timedelta(1)).isoformat(), {}).get(new); add('gsec', new, t[new], PREV, 'CCIL', 1, round((t[new] - was) * 100, 1) if was else None, 'bps', 'New 10 yr, last trade')
+# The chart of the benchmark bond, and the G-sec yields that the AAA spreads are measured from, are RBI and CCIL closes.
 GS = {k: {dt.date.fromisoformat(d): v for d, v in x.items()} for k, x in load('rbi_gsec.json').items()}
 def gsec(y, d):      # (yield, bond) of the G-sec that matures nearest to y years from now, at its close on day d or up to five days before, which covers a long weekend
     c = sorted((abs(int(k[-4:]) - TODAY.year - y), k) for k in GS if abs(int(k[-4:]) - TODAY.year - y) <= 1); return next(((v, k) for _, k in c if (v := near(GS[k], d))), (None, ''))
 bench = load('in10.json')
-for k in long:
-    if k == '6.94% GS 2036' and R[0]: bench[R[0].isoformat()] = float(long[k])
+for d, v in own.get('6.94% GS 2036', {}).items():
+    if d < TODAY.isoformat(): bench[d] = v
 store('in10.json', bench)
-b10 = '6.94% GS 2036'
-if b10 in long: check(f'{b10} close', float(long[b10]), 'RBI', second(CNB['India'], R[0], 'India'), 'CNBC', 8, 'bps', R[0])
 
-# ---- RBI state auctions: amount-weighted 10-year cut-off
-def sdl():
-    for s in press():
-        if 'Based Auction of State Government Securities' not in s or not re.search('Result of Yield', s): continue
-        d = released(s)
-        hits = []; state = ''
-        for r in re.findall(r'(?is)<tr.*?</tr>', s):
-            c = [text(z.encode()) for z in re.findall(r'(?is)<t[dh].*?</t[dh]>', r)]
-            if len(c) == 6: state = c[1].rstrip('*#& ')
-            if len(c) not in (4, 6): continue
-            amt, cut, ten = c[-3], c[-2], c[-1]
-            m = re.search(r'SGS (\d{4})', ten)
-            yrs = int(m[1]) - d.year if m else int(ten) if ten.isdigit() else None
-            y = cut.split('/')[-1]
-            if yrs == 10 and re.fullmatch(r'[\d.]+', y) and re.fullmatch(r'[\d.]+', amt): hits.append((state, float(amt), float(y)))
-        if hits: return round(sum(a * y for _, a, y in hits) / sum(a for _, a, _ in hits), 4), d, ', '.join(h[0] for h in hits)
-    raise RuntimeError('no 10-year state cut-off found')
-v = attempt('RBI state auction', sdl, (None, None, ''))
-add('gsec', 'SDL 10 yr', v[0], v[1], 'RBI state auction cut-off', 9, detail='Average: ' + v[2] if v[0] else '')
-SPREAD = {}; BILL = BILLS[max(BILLS)] if BILLS and (TODAY - max(BILLS)).days < 45 else None      # T-bill yields count interest once a year, like corporate bonds
+close('SDL 10 yr', '10Y')
+SPREAD = {}; TB = CC.get(LAST.isoformat(), {}).get('364D') if LAST else None; BILL = TB[1] if TB else BILLS[max(BILLS)] if BILLS and (TODAY - max(BILLS)).days < 45 else None      # T-bill yields count interest once a year, like corporate bonds
 for y in (1, 3, 5, 10):
-    ser = {dt.date.fromisoformat(d): v for d, v in K['levels'].get(f'aaa{y}', {}).items()}; d = max(ser) if ser else None
-    g, base = gsec(y, d) if d and y > 1 else (BILL if y == 1 else None, f'{max(BILLS):%-d %b} 364-day T-bill' if BILLS else ''); SPREAD[y] = round((ser[d][0] - (annual(g) if y > 1 else g)) * 100) if g and d else None
+    ser = {dt.date.fromisoformat(d): v for d, v in K['levels'].get(f'aaa{y}', {}).items()}; d = max((x for x in ser if x < TODAY), default=None)
+    g, base = gsec(y, d) if d and y > 1 else (BILL if y == 1 else None, '364-day T-bill'); SPREAD[y] = round((ser[d][0] - (annual(g) if y > 1 else g)) * 100) if g and d else None
     p = d and last_open(d - dt.timedelta(1)); ch = round((ser[d][0] - ser[p][0]) * 100) if p in ser else None
     if y != 5: add('gsec', f'AAA corporate {y} yr', ser[d][0] if d else None, d, 'NSE and BSE trades', 2, ch, 'bps', f'{abs(SPREAD[y])} bps {"over" if SPREAD[y] >= 0 else "below"} the {base}' if SPREAD[y] is not None else '')
     n, b = (K['split'].get(f'aaa{y}') or {}).get('N'), (K['split'].get(f'aaa{y}') or {}).get('B'); check(f'AAA {y}-year yield, by exchange', n and n[0], 'NSE trades', b and b[0], 'BSE trades', 20, 'bps', d)
@@ -384,7 +365,16 @@ macro('IIP growth', iip, 'MoSPI')
 FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/default.rss',
  'ET Bonds': 'https://economictimes.indiatimes.com/markets/bonds/rssfeeds/2146846.cms',
  'ET Markets': 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms',
+ 'BusinessLine Economy': 'https://www.thehindubusinessline.com/economy/feeder/default.rss',
+ 'BusinessLine Banking': 'https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss',
+ 'ET Forex': 'https://economictimes.indiatimes.com/markets/forex/rssfeeds/1150221130.cms',
+ 'ET Economy': 'https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms',
+ 'ET Banking': 'https://economictimes.indiatimes.com/industry/banking/finance/rssfeeds/13358259.cms',
  'Mint': 'https://www.livemint.com/rss/markets',
+ 'Business Standard Finance': 'https://www.business-standard.com/rss/finance-103.rss',
+ 'Mint Economy': 'https://www.livemint.com/rss/economy',
+ 'Business Standard': 'https://www.business-standard.com/rss/markets-106.rss',
+ 'Business Standard Economy': 'https://www.business-standard.com/rss/economy-102.rss',
  'CNBC': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114',
  'CNBC World': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362',
  'Google News, India bonds': 'https://news.google.com/rss/search?q=%22India%22+10-year+bond+yield+OR+%22INDIA+BONDS%22+when:2d&hl=en-IN&gl=IN&ceid=IN:en',
@@ -398,9 +388,9 @@ def feed(kv):
             p = email.utils.parsedate_tz(f('pubDate'))
             when = dt.datetime.fromtimestamp(email.utils.mktime_tz(p) - (19800 if n == 'RBI' else 0), IST) if p else None
             if when and NOW - when < dt.timedelta(hours=40): out.append(dict(source=n, published=when.isoformat(timespec='minutes'), title=f('title'), summary=f('description')[:700], link=f('link') if not n.startswith('Google') else 'https://news.google.com/search?q=' + '+'.join(re.findall(r'[A-Za-z0-9]+', f('title').rsplit(' - ', 1)[0])[:12])))
-        return out[:15 if n != 'RBI' else 12]
+        return out[:40 if n != 'RBI' else 12]
     return attempt('Feed ' + n, go, [])
-with ThreadPoolExecutor(4) as x: items = [i for l in x.map(feed, FEEDS.items()) for i in l]
+with ThreadPoolExecutor(8) as x: items = [i for l in x.map(feed, FEEDS.items()) for i in l]
 # The latest weekly reserves figure, since news items often repeat an older week's.
 def reserves():
     for s in press():

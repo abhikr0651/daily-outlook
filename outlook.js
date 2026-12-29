@@ -30,9 +30,9 @@ window.DAYS = (() => {
 const quote = n => { const q = dash.data('quotes'); return q.status === 'ok' ? q.data.find(r => r.name === n) : null; };
 const say = (name, n, f) => dash.draw(name, el => { const r = quote(n); el.textContent = r && r.value ? f(r) : '—'; });
 say('niftyverb', 'Nifty 50', r => r.detail ? 'was at' : 'closed at'); say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
-say('in10', 'India 10 yr, market quote', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
+say('in10', 'India 10 yr benchmark', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
 const onDay = d3.utcFormat('%-d %B');
-for (const [id, n] of [['niftyon', 'Nifty 50'], ['in10on', 'India 10 yr, market quote'], ['us10on', 'United States']]) say(id, n, r => r.asof ? onDay(day(r.asof)) : '—');
+for (const [id, n] of [['niftyon', 'Nifty 50'], ['in10on', 'India 10 yr benchmark'], ['us10on', 'United States']]) say(id, n, r => r.asof ? onDay(day(r.asof)) : '—');
 dash.draw('refreshed', el => {
   const q = dash.data('quotes'), s = q.status === 'ok' && q.data[0] && q.data[0].run_at;
   if (!s) { el.textContent = '—'; return; }

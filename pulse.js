@@ -19,7 +19,7 @@ window.PULSE = (() => {
   const dated = r => ({t: has(r.value) && r.asof ? dm(day(r.asof)) : '—', s: has(r.value) && stale(r) ? 'Stale' : '', w: true});
   const T = {
     banks: () => ({heads: ['Central bank', 'Policy rate', 'Last change', 'Next decision', '10-year yield', 'Change, bps'], rows: of('cb').map(r => {
-      const y = rows('quotes').find(q => q.name === ({'Euro area': 'Germany', India: 'India 10 yr, market quote'}[r.name] || r.name)) || {}, d = day(y.asof || '');
+      const y = rows('quotes').find(q => q.name === ({'Euro area': 'Germany', India: 'India 10 yr benchmark'}[r.name] || r.name)) || {}, d = day(y.asof || '');
       return [{t: r.name, s: r.detail}, value(r), {t: has(r.d1) ? `${sign(r.d1)}${n(r.d1, 0)} bps` : '—', s: r.asof ? dmy(day(r.asof)) : ''}, has(r.prior_asof) ? dmy(day(r.prior_asof)) : '—', {t: pc(y.value), s: d ? dm(d) + (stale(y) ? ', stale' : '') : ''}, has(y.change) ? sign(y.change) + n(y.change, 1) : '—'];
     })}),
     inflation: () => ({heads: ['Economy', 'Previous', 'Latest', 'Source'], rows: of('cpi').map(r => [r.name, {t: pc(r.prior), s: has(r.prior) ? my(day(r.prior_asof)) : ''}, {t: pc(r.value), s: has(r.value) ? my(day(r.asof)) + (stale(r) ? ', stale' : '') : ''}, r.source])}),
