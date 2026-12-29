@@ -237,9 +237,9 @@ for n in (k for k in CNB if k != 'India'):
 
 # ---- Credit yields worked out from trades
 def credit():
-    o = subprocess.run([sys.executable, '-I', os.path.dirname(os.path.abspath(__file__)) + '/credit.py', OUT], capture_output=True, text=True, timeout=240)
+    o = subprocess.run([sys.executable, '-I', os.path.dirname(os.path.abspath(__file__)) + '/credit.py', OUT], capture_output=True, text=True, timeout=800)      # long enough for a rebuilt history
     if o.returncode: raise RuntimeError(o.stderr.strip()[-150:])
-    j = json.load(open(OUT + '/credit.json')); problems.extend('Credit: ' + p for p in j['problems']); return j
+    print(o.stdout.strip()); j = json.load(open(OUT + '/credit.json')); problems.extend('Credit: ' + p for p in j['problems']); return j
 K = attempt('Credit yields', credit, {'levels': {}, 'split': {}})
 annual = lambda y: ((1 + y / 200) ** 2 - 1) * 100      # G-sec yields count interest twice a year, corporate bond yields once
 def near(ser, d): return next((ser[q] for i in range(6) if (q := d - dt.timedelta(i)) in ser), None)
