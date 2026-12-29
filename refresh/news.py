@@ -12,7 +12,7 @@ P = json.load(open(OUT + '/policy.json')) if os.path.exists(OUT + '/policy.json'
 NOTES = json.load(open(HERE + '/cache/policy_notes.json')); ROWS = []
 def add(kind, headline, body, source, link): ROWS.append(dict(kind=kind, headline=headline, body=body, source=source, link=link))
 # ---- headlines
-SITES = {'thehindubusinessline.com': 'BusinessLine', 'economictimes.indiatimes.com': 'The Economic Times', 'livemint.com': 'Mint', 'fxstreet.com': 'FXStreet', 'cnbc.com': 'CNBC', 'business-standard.com': 'Business Standard', 'bbc.com': 'BBC', 'bbc.co.uk': 'BBC', 'theguardian.com': 'The Guardian', 'rbi.org.in': 'RBI'}
+SITES = {'thehindubusinessline.com': 'BusinessLine', 'economictimes.indiatimes.com': 'The Economic Times', 'livemint.com': 'Mint', 'fxstreet.com': 'FXStreet', 'cnbc.com': 'CNBC', 'business-standard.com': 'Business Standard', 'bbc.com': 'BBC', 'bbc.co.uk': 'BBC', 'theguardian.com': 'The Guardian', 'dw.com': 'DW', 'scmp.com': 'South China Morning Post', 'cbc.ca': 'CBC', 'japantimes.co.jp': 'The Japan Times', 'agenciabrasil.ebc.com.br': 'Agência Brasil', 'ecb.europa.eu': 'ECB', 'bankofengland.co.uk': 'Bank of England', 'federalreserve.gov': 'Federal Reserve', 'rbi.org.in': 'RBI'}
 def site(link):
     h = re.sub(r'^https?://(www\.)?', '', link).split('/')[0]; return SITES.get(h)      # only publishers whose own link we have
 SKIP = re.compile(r'\b(enem(?:y|ies)|slams?|blasts?|rips?|feud|IPO|listing|multibagger|stocks? to (buy|watch)|to buy|buy,? sell|buy or sell|target price|price target|do you own|own any|tech picks|breakout|crossing|DMA|VWAP|RSI|shares? (crash|soar|jump|surge|rise|fall|tumble|gain|drop|slip|rall)\w*|share price|smallcap|small-cap|penny|brokerage|dividend|bonus issue|stock split|Q[1-4]|gold rate in india|price analysis|price forecast|according to fxstreet|hogs?|rare earth|says expert|stocks to|live updates?|market live|markets? live|stocks? in focus|ideas by|F&O|highlights|how the world|year in review|K-pop|big things|explained?|prediction|super rich|AI agents|crypto|bitcoin|astrolog\w*|Motilal|Axis MF)\b|\?|\|', re.I)
@@ -26,7 +26,7 @@ INDUSTRY = ('BusinessLine Companies', 'ET Industry', 'ET Energy', 'Mint Industry
 SHUT = json.load(open(HERE + '/cache/nse_holidays.json')); back = NOW.date() - D(1)
 while back.weekday() > 4 or back.isoformat() in SHUT: back -= D(1)
 SINCE = dt.datetime.combine(back, dt.time(15, 30), NOW.tzinfo)
-items, sector_items = [], []
+items, older, sector_items, LOG = [], [], [], {}
 for i in C['items']:
     src = site(i['link'])
     if not src or src == 'RBI' or not i['title']: continue      # RBI's own releases are figures, already on the page
@@ -34,6 +34,7 @@ for i in C['items']:
     m = re.search(r'/(20\d\d)/(\d\d)/(\d\d)/', i['link'])      # some feeds give the time of the last update; the link has the day of publication
     if m and dt.date(*map(int, m.groups())) not in (when.date(), when.astimezone(dt.timezone(-D(hours=5))).date() if src == 'CNBC' else None): when = dt.datetime(*map(int, m.groups()), 12, tzinfo=when.tzinfo)
     if i['source'] in INDUSTRY or src in HOME: sector_items.append((i, src, when))
+    if i['source'] not in INDUSTRY and SINCE - D(days=2) <= when < SINCE and not SKIP.search(i['title']): older.append((i, src, when))
     if when < SINCE or i['source'] in INDUSTRY or SKIP.search(i['title']): continue      # since the last working day's close, so that an afternoon release is still here in the morning
     if when.tzinfo and when <= NOW + D(minutes=10): items.append((i, src, when))
 # One story per subject in each block, and the latest one: otherwise a busy day gives three headlines on the rupee.
@@ -66,7 +67,7 @@ def pick(kind, most, least=3):
             used.append(w); got += 1; seen[k] = seen.get(k, 0) + 1; by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B}.', src, i['link'])
 # ---- domestic and international news for bond investors
 EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
-TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
+TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
 # (weight, subject, words): the weight is how much a bond investor needs to know it; one story to a subject.
 HOME_SUBJECTS = [
  (12, 'iip', r'IIP|industrial (?:output|production|growth)|factory output'), (12, 'cpi', r'CPI|retail inflation|consumer (?:price )?inflation'), (11, 'wpi', r'WPI|wholesale (?:price )?inflation'),
@@ -74,7 +75,7 @@ HOME_SUBJECTS = [
  (11, 'fiscal', r'fiscal (?:deficit|consolidation|slippage|gap)|(?:government|govt|market|state|gross|net) borrowings?|(?:union )?budget|debt-to-GDP|supplementary demands?'), (11, 'external', r'current account|trade (?:deficit|gap|surplus)|balance of payments|merchandise exports?'),
  (10, 'core', r'core (?:sector|industries|infrastructure)'), (10, 'pmi', r'PMI'), (9, 'gst', r'GST (?:collections?|revenues?|mop-up)|tax (?:collections?|revenues?|mop-up)'), (10, 'rating', r'sovereign (?:rating|bond)|(?:moody|fitch|S&P)\b.*\b(?:rating|outlook|growth|india)'),
  (9, 'rupee', r'rupee'), (8, 'reserves', r'forex reserves|foreign exchange reserves|forex kitty'), (8, 'liquidity', r'liquidity|OMO|CRR|cash crunch'), (8, 'flows', r'FPIs?|FIIs?|foreign (?:investors?|inflows?|outflows?|investment)|FDI|capital (?:flows?|inflows?|outflows?)'),
- (8, 'prices', r'inflation|food prices|fuel prices|petrol|diesel|LPG|monsoon|MSP|el ni[nñ]o'), (8, 'oil', r'crude|oil|hormuz|energy (?:security|imports?|supplies)|LNG'), (8, 'trade', r'tariffs?|trade (?:deal|pact|agreement|talks)|FTA|exports?|imports?|anti-dumping'),
+ (8, 'prices', r'inflation|food prices|fuel prices|petrol|diesel|LPG|monsoon|MSP|el ni[nñ]o'), (8, 'oil', r'crude|oil|hormuz|energy (?:security|imports?|supplies)|LNG'), (8, 'trade', r'tariffs?|trade (?:deal|pact|agreement|talks)|FTA|anti-dumping'), (6, 'goods', r'exports?|imports?'),
  (7, 'geopolitics', r'pakistan|sanctions?|border|ceasefire|strikes?|geopolitic\w*|west asia|middle east|foreign ministry|jaishankar'), (7, 'rbi', r'RBI|reserve bank'), (6, 'activity', r'economy|economic|industrial activity|capex|private investment|consumption|unemployment|jobless|jobs data|credit growth|power demand|manufacturing'), (5, 'fin', r'finance ministry|finmin|sitharaman|niti aayog|disinvestment|public debt|states?(?:’|\')? (?:debt|finances?)')]
 DATA = ('iip', 'cpi', 'wpi', 'gdp', 'core', 'pmi')      # one story is enough for a data release
 WORLD_SUBJECTS = [
@@ -100,7 +101,7 @@ def domestic(most=6):
         t = i['title']; found = subjects(t, HOME_SUBJECTS)
         if not found or EQUITY.search(t) or TRIVIA.search(t) or not (INDIA.search(t) or src in HOME and not world(t)): continue
         pool.append((scored(found[0][0], found, when), when, found[0][1], t, src, i['link']))
-    got = []
+    got = []; LOG['domestic'] = sorted(pool, key=lambda x: -x[0])
     for per in (1, 2):      # one story to a subject; a second one only while there are fewer than four
         for s, when, k, t, src, link in sorted(pool, key=lambda x: -x[0]):
             if len(got) >= (most if per == 1 else 4): break
@@ -126,31 +127,33 @@ def releases():
     json.dump(seen, open(path, 'w'), indent=0, sort_keys=True); return out
 def international(most=8):
     pool = []
-    for i, src, when in items:
+    for i, src, when in items + older:
         t = i['title']; found = subjects(t, WORLD_SUBJECTS); where = places(t)
         if not found or EQUITY.search(t) or TRIVIA.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
         if not where and not WORLD_EVENT.search(t): continue
+        if re.match(r'(?:.{0,24}\b)?(?:oil|crude|brent|wti)\b', t, re.I): found = [(9, 'oil')] + [f for f in found if f[1] != 'oil']
         # A currency or metal move alone matters less than what moved it.
         w = found[0][0] - (6 if re.match(r'(?:gold|silver|bitcoin|dollar|euro|yen|sterling|pound|aussie)\b', t, re.I) else 0)
-        pool.append((scored(w, found, when), when, found[0][1], where[0] if where else 'Global', t, src, i['link']))
-    got = []; best = sorted(pool, key=lambda x: -x[0]); count = lambda j, v: sum(g[j] == v for g in got)
+        k = found[0][1]; pool.append((scored(w, found, when) - (NOW - when).total_seconds() / 3600 / 3 * (k == 'oil'), when, k, 'Global' if k == 'oil' or not where else where[0], t, src, i['link']))
+    # An economy with nothing since the last close may show an important story from the two days before it; the date is always given.
+    got = []; best = sorted(pool, key=lambda x: -x[0]); fresh = {x[3] for x in best if x[1] >= SINCE and x[0] >= 3}; LOG['international'] = best; count = lambda j, v: sum(g[j] == v for g in got)
     # First one story for each economy, then more on the largest events. No economy has more than two, except the United States with three.
     for deal in (1, 2, 3):
         for s, when, k, where, t, src, link in best:
             if len(got) >= most: break
-            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (4 if deal == 1 else 6) or count(1, k) >= (4 if k == 'bank' else 3) or repeat(t): continue
+            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (3 if deal == 1 else 6) or when < SINCE and (deal > 1 or where in fresh or where == 'Global') or count(1, k) >= {'bank': 4, 'oil': 1}.get(k, 3) or repeat(t): continue
             used.append(words(t)); got.append((where, k, when, t, src, link, s))
     for where, k, when, t, src, link, s in sorted(got, key=lambda g: -g[6]): add('international', t, f'{where}. {when:%-d %B}.', src, link)
 # ---- the eight core industries, kept for a week in cache/sector_news.json because each has only a few stories
 SECTORS = [('Core sectors', r'core (?:sector|industries|infrastructure)'), ('Steel', r'steel(?:makers?)?|JSW steel|SAIL'), ('Cement', r'cement|ultratech'), ('Coal', r'coal|coking coal'), ('Electricity', r'electricity|power (?:demand|generation|output|consumption|capacity|plants?|sector|supply|tariffs?|producers?|projects?|ministry)|thermal power|discoms?|NTPC|renewable energy|peak demand'),
- ('Refinery products', r'refiner(?:y|ies|s)|refining|petroleum products?|petrol|diesel|fuel (?:demand|consumption|sales|exports?)|OMCs?'), ('Natural gas', r'natural gas|LNG|city gas|gas (?:output|production|prices?|supply|supplies|demand|imports?)'), ('Fertilisers', r'fertili[sz]ers?|urea|DAP'), ('Crude oil', r'crude (?:oil )?(?:output|production|imports?)|domestic crude|ONGC|oil (?:output|production|exploration|imports?)')]
+ ('Refinery products', r'(?:oil )?refiner(?:y|ies|s)|refining|petroleum products?|petrol|diesel|fuel (?:demand|consumption|sales|exports?)|OMCs?'), ('Natural gas', r'natural gas|LNG|city gas|gas (?:output|production|prices?|supply|supplies|demand|imports?)'), ('Fertilisers', r'fertili[sz]ers?|urea|DAP'), ('Crude oil', r'crude (?:oil )?(?:output|production|imports?)|domestic crude|ONGC|oil (?:output|production|exploration|imports?)')]
 ANGLES = [('growth', r'growth|grows?|grew|output|production|demand|consumption|capacity|expan\w+|record|generation|sales|rises?|rose|falls?|fell|slows?|contracts?|loading'), ('revenue', r'revenues?|profits?|margins?|EBITDA|realisations?|turnover|earnings|dues'), ('economy', r'economy|GDP|imports?|exports?|duty|duties|safeguard|tariffs?|policy|jobs|capex|invest\w*|infrastructure|crore|billion|subsid(?:y|ies)|supply|supplies|stocks|shortages?|projects?'), ('cost', r'costs?|prices?|pric(?:ey|ier|ing)|fuel costs?|input|hikes?')]
 def core(most=4):
     path = HERE + '/cache/sector_news.json'; kept = {x['link']: x for x in (json.load(open(path)) if os.path.exists(path) else [])}
     for i, src, when in sector_items:
         t = i['title']
         if src not in HOME or when > NOW + D(minutes=10) or i['link'] in kept: continue
-        if TRIVIA.search(t) or re.search(r'\b(shares|stocks? (?:to|in|of|falls?|rises?|jumps?|slips?|gains?|surges?|tanks?)|share price|target|brokerages?|multibagger|IPO|nifty|sensex|buy|sell|dividend|bonus|stake|CEO|arrest\w*|blast|deaths?|dead|killed|dies|rescue\w*|bodies|trapped|accident|scam|murder|electric vehicles?)\b', t, re.I): continue
+        if TRIVIA.search(t) or re.search(r'\b(shares|stocks? (?:to|in|of|falls?|rises?|jumps?|slips?|gains?|surges?|tanks?)|share price|target|brokerages?|multibagger|IPO|nifty|sensex|buy|sell|dividend|bonus|stake|CEO|arrest\w*|blast|deaths?|dead|killed|dies|rescue\w*|bodies|trapped|sugar|edible oil|palm oil|accident|scam|murder|electric vehicles?)\b', t, re.I): continue
         if not INDIA.search(t) and world(t): continue      # another country's industry
         name = next((n for n, p in SECTORS if re.search(rf'\b(?:{p})\b', t, re.I)), None); angle = [a for a, p in ANGLES if re.search(rf'\b(?:{p})\b', t, re.I)]
         if name and angle: kept[i['link']] = dict(link=i['link'], title=t, source=src, when=when.isoformat(timespec='minutes'), sector=name, angles=angle)
@@ -201,3 +204,5 @@ for bank, kind, name in (('RBI', 'rbi', 'Repo rate'), ('Fed', 'fed', 'Fed funds 
     add(kind, f"{'RBI' if bank == 'RBI' else 'Fed'}: {'rate ' + s.split()[0] if s.startswith(('raised', 'cut')) else 'no change'}", f"On {d:%-d %B} the {'RBI' if bank == 'RBI' else 'Fed'} {s}. The full statement is linked below.", p['source'], p['link'])
 with open(OUT + '/news.csv', 'w', newline='') as f: w = csv.DictWriter(f, ['kind', 'headline', 'body', 'source', 'link']); w.writeheader(); w.writerows(ROWS)
 print('news', {k: sum(r['kind'] == k for r in ROWS) for k in dict.fromkeys(r['kind'] for r in ROWS)})
+for kind, best in LOG.items():      # in the run's log only: what was weighed, best first
+    for x in best[:30]: print(f"{kind:13} {x[0]:5.1f} {x[2]:10} {'shown' if any(r['link'] == x[-1] for r in ROWS) else '     '} {x[-3]}")
