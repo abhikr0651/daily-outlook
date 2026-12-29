@@ -67,7 +67,7 @@ def pick(kind, most, least=3):
             used.append(w); got += 1; seen[k] = seen.get(k, 0) + 1; by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B}.', src, i['link'])
 # ---- domestic and international news for bond investors
 EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
-TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
+TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|op-ed|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
 # (weight, subject, words): the weight is how much a bond investor needs to know it; one story to a subject.
 HOME_SUBJECTS = [
  (12, 'iip', r'IIP|industrial (?:output|production|growth)|factory output'), (12, 'cpi', r'CPI|retail inflation|consumer (?:price )?inflation'), (11, 'wpi', r'WPI|wholesale (?:price )?inflation'),
@@ -132,7 +132,7 @@ def international(most=8):
     for i, src, when in items + older:
         t = i['title']; found = subjects(t, WORLD_SUBJECTS); where = places(t)
         if not found or EQUITY.search(t) or TRIVIA.search(t) or COLOUR.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
-        if not where and not WORLD_EVENT.search(t): continue
+        if not where and (not WORLD_EVENT.search(t) or src in HOME and re.search(r'\b(govt|ministry|petrol|diesel|kerala|sowing|outlook:|states?|crore)\b', t, re.I)): continue      # an Indian story that doesn't name India
         if re.match(r'(?:.{0,24}\b)?(?:oil|crude|brent|wti)\b', t, re.I): found = [(9, 'oil')] + [f for f in found if f[1] != 'oil']
         # A currency or metal move alone matters less than what moved it.
         w = found[0][0] - (6 if re.match(r'(?:gold|silver|bitcoin|dollar|euro|yen|sterling|pound|aussie)\b', t, re.I) else 0)
@@ -143,7 +143,7 @@ def international(most=8):
     for deal in (1, 2, 3):
         for s, when, k, where, t, src, link in best:
             if len(got) >= most: break
-            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (3 if deal == 1 else 6) or when < SINCE and (deal > 1 or where in fresh or where == 'Global') or count(1, k) >= {'bank': 4, 'oil': 1, 'conflict': 2}.get(k, 3) or repeat(t): continue
+            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (3 if deal == 1 else 6 if deal == 2 else 5) or when < SINCE and (deal < 3 and (deal > 1 or where in fresh) or where == 'Global') or count(1, k) >= {'bank': 4, 'oil': 1, 'conflict': 2}.get(k, 3) or repeat(t): continue
             used.append(words(t)); got.append((where, k, when, t, src, link, s))
     for where, k, when, t, src, link, s in sorted(got, key=lambda g: -g[6]): add('international', t, f'{where}. {when:%-d %B}.', src, link)
 # ---- the eight core industries, kept for a week in cache/sector_news.json because each has only a few stories
