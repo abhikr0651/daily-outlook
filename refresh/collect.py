@@ -103,11 +103,13 @@ def cnbc(symbols):
 ZONE = {'India': 'Asia/Kolkata', 'US': 'America/New_York', 'UK': 'Europe/London', 'Germany': 'Europe/Berlin', 'Japan': 'Asia/Tokyo', 'China': 'Asia/Shanghai', 'Australia': 'Australia/Sydney', 'Canada': 'America/Toronto', 'Brazil': 'America/Sao_Paulo'}
 CNB = {'United States': 'US10Y', 'United Kingdom': 'GB10Y-GB', 'Germany': 'DE10Y-DE', 'Japan': 'JP10Y-JP', 'China': 'CN10Y-CN', 'Australia': 'AU10Y-AU', 'Canada': 'CA10Y-CA', 'Brazil': 'BR10Y-BR', 'India': 'IN10Y-IN'}
 Z = attempt('CNBC', lambda: cnbc(['.NSEI', '.NSEBANK', '.DJI', '.SPX', '.FTSE', '.SSEC', 'INR=', '@LCO.1', *CNB.values()]), {})
+def quoted(q, where):      # the trading day a quote belongs to: one stamped before 7 am local time is still the evening before
+    t = q['when'].astimezone(ZoneInfo(ZONE[where])); return (t - dt.timedelta(hours=7)).date()
 def second(sym, d, where):
     """CNBC's figure for day d: its last price if that is from d, or its previous close if d was the trading day before."""
     q = Z.get(sym)
     if not q or not d: return None
-    day = last_open(q['when'].astimezone(ZoneInfo(ZONE[where])).date(), where)
+    day = last_open(quoted(q, where), where)
     return q['last'] if day == d else q['prev'] if last_open(day - dt.timedelta(1), where) == d else None
 
 # ---- CNBC price histories: closes of finished sessions
@@ -229,7 +231,7 @@ def global10(n, w):
     """(yield, change in bps, day). A quote stamped on a holiday or weekend is not that market's close: the last session's own close is used then."""
     if n == 'Brazil':
         a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 1), d
-    q = Z[CNB[n]]; day = q['when'].astimezone(ZoneInfo(ZONE[w])).date(); d = last_open(day, w)
+    q = Z[CNB[n]]; day = quoted(q, w); d = last_open(day, w)
     if d == day and q['change'] is not None: return q['last'], round(q['change'] * 100, 1), d
     h = PAST.get(n) or dict(bars(CNB[n], w)); e = last_open(d - dt.timedelta(1), w)
     if d not in h: raise RuntimeError(f'no close for {d}')
@@ -239,7 +241,7 @@ for n in ('India', *(k for k in CNB if k != 'India')):
     add('gsec' if n == 'India' else 'yields', 'India 10 yr, market quote' if n == 'India' else n, v, d, src, 1, ch, 'bps', 'Benchmark bond' if n == 'India' and v else '', where=w)
     if n in OFFICIAL:
         both = max((x for x in OFF[n] if x in PAST[n]), default=None); check(f'{n} 10-year yield', both and round(PAST[n][both], 4), 'CNBC', both and OFF[n][both], OFFICIAL[n][1], OFFICIAL[n][2], 'bps', both)
-    elif n == 'Brazil': q = Z.get(CNB[n]); check(f'{n} 10-year yield', v, src, q['last'] if q and v and last_open(q['when'].astimezone(ZoneInfo(ZONE[w])).date(), w) == d else None, 'CNBC', 15, 'bps', d)
+    elif n == 'Brazil': q = Z.get(CNB[n]); check(f'{n} 10-year yield', v, src, q['last'] if q and v and last_open(quoted(q, w), w) == d else None, 'CNBC', 15, 'bps', d)
     elif n != 'India': check(f'{n} 10-year yield', v, src, None, '', 6, 'bps', d, 'no second source')
 
 # ---- Credit yields worked out from trades
@@ -249,7 +251,7 @@ def credit():
     j = json.load(open(OUT + '/credit.json')); problems.extend('Credit: ' + p for p in j['problems']); return j
 K = attempt('Credit yields', credit, {'levels': {}, 'split': {}})
 annual = lambda y: ((1 + y / 200) ** 2 - 1) * 100      # G-sec yields count interest twice a year, corporate bond yields once
-def near(ser, d): return next((ser[q] for i in range(4) if (q := d - dt.timedelta(i)) in ser), None)
+def near(ser, d): return next((ser[q] for i in range(6) if (q := d - dt.timedelta(i)) in ser), None)
 
 # ---- RBI press releases, newest first
 seen = {}
@@ -307,7 +309,7 @@ if '7.21% GS 2036' not in long:
     add('gsec', '7.21% GS 2036', v.get('cut'), v.get('date') and dt.date.fromisoformat(v['date']), 'RBI auction result', 30, detail='New 10 yr, last auction cut-off')
 # The chart of the benchmark bond, and the G-sec yields that the AAA spreads are measured from, are RBI closes.
 GS = {k: {dt.date.fromisoformat(d): v for d, v in x.items()} for k, x in load('rbi_gsec.json').items()}
-def gsec(y, d):      # (yield, bond) of the G-sec that matures nearest to y years from now, at its close on day d or up to three days before
+def gsec(y, d):      # (yield, bond) of the G-sec that matures nearest to y years from now, at its close on day d or up to five days before, which covers a long weekend
     c = sorted((abs(int(k[-4:]) - TODAY.year - y), k) for k in GS if abs(int(k[-4:]) - TODAY.year - y) <= 1); return next(((v, k) for _, k in c if (v := near(GS[k], d))), (None, ''))
 bench = load('in10.json')
 for k in long:

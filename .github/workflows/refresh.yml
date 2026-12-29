@@ -2,10 +2,8 @@
 name: Refresh the site
 on:
   schedule:
-    - cron: '47 2 * * *'       # 8:17 am in India, every day
-    - cron: '47 7 * * 1-5'     # 1:17 pm, weekdays
-    - cron: '17 13 * * 1-5'    # 6:47 pm, weekdays: Indian close
-    - cron: '17 16 * * 1-5'    # 9:47 pm, weekdays: bond trades and commercial paper
+    - cron: '9,29,49 2-17 * * 1-5'    # weekdays, every 20 minutes from 7:39 am to 11:19 pm in India
+    - cron: '47 2,8,14 * * 0,6'       # weekends, three times a day
   workflow_dispatch:
   push:
     branches: [main]
@@ -24,6 +22,8 @@ jobs:
       - name: Install the PDF reader
         run: sudo apt-get install -y -q poppler-utils > /dev/null
       - name: Collect the figures
+        env:
+          MACRO_EVERY: ${{ github.event_name == 'schedule' && '150' || '0' }}      # minutes between full runs of the macro figures
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           python3 -I refresh/collect.py "$RUNNER_TEMP/out"

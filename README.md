@@ -2,7 +2,7 @@
 
 Indian and global market figures, policy and credit rates, liquidity, funds, metals and headlines: https://abhikr0651.github.io/daily-outlook/
 
-The site updates itself through `.github/workflows/refresh.yml`, every morning and three more times on weekdays.
+The site updates itself through `.github/workflows/refresh.yml`, about every 20 minutes on weekdays from morning to night, and three times a day at weekends. GitHub may start a run late.
 
 - `refresh/collect.py`, `refresh/radar.py`, `refresh/credit.py`: collect the figures from public sources
 - `refresh/news.py`: headlines, outlook and policy notes

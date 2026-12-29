@@ -24,7 +24,9 @@ if rows and len(gone) > len(rows) / 5:
     for n in ('radar', 'trend', 'moves'): new[n] = old['saved_' + n][0]['table']
     print(f'KEPT the last macro figures: {len(gone)} were missing in this run')
 # A figure that disagrees with its second source is withheld until the two agree again. The comparisons stay in the run's log.
-C = [r for r in rows if r['section'] == 'check']; bad = [r['name'] for r in C if r['chg'] == 'differs']; print('checks:', {k: sum(r['chg'] == k for r in C) for k in ('ok', 'differs', 'not compared')})
+C = {r['name']: r['chg'] for r in rows if r['section'] == 'check'}
+if os.path.exists(OUT + '/checks.csv'): C.update({r['name']: r['result'] for r in csv.DictReader(open(OUT + '/checks.csv'))})      # a run that reuses the macro figures still checks its market figures
+bad = [n for n, x in C.items() if x == 'differs']; print('checks:', {k: list(C.values()).count(k) for k in ('ok', 'differs', 'not compared')})
 for name in bad: print(f'::warning::{name} differs from its second source')
 def edit(part, change):
     head, *body = [l.split('|') for l in new[part].split('\n')]; out = [head]

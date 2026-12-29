@@ -35,13 +35,13 @@
     .observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true});
   all();
   document.querySelector(`[data-tab="${CSS.escape(location.hash.slice(1))}"]`)?.click();
-  // An open tab picks up new data: when it comes back into view and every 15 minutes. The tab, search and scrolling stay as they are.
+  // An open tab picks up new data: when it comes back into view and every 5 minutes. The tab, search and scrolling stay as they are.
   const check = async () => {
     if (document.hidden || Date.now() - checked < 6e4) return;
     if (!await load()) return dash.draw('refreshed');
     const at = [...document.querySelectorAll('.do-scroll, .p-tall')].map(e => [e, e.scrollTop, e.scrollLeft]), y = scrollY;
     all(); for (const [e, top, left] of at) { e.scrollTop = top; e.scrollLeft = left; } scrollTo(0, y);
   };
-  addEventListener('focus', check); document.addEventListener('visibilitychange', check); setInterval(check, 9e5);
+  addEventListener('focus', check); document.addEventListener('visibilitychange', check); setInterval(check, 3e5);
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => document.querySelectorAll('[data-draw^="chart"]').forEach(paint), 200); });
 })();

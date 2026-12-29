@@ -32,6 +32,13 @@ def attempt(name, fn, default=None):
 def load(name): return json.load(open(f'{CACHE}/{name}')) if os.path.exists(f'{CACHE}/{name}') else {}
 def store(name, d):
     p = f'{CACHE}/{name}'; json.dump(d, open(p + '.tmp', 'w'), indent=0, sort_keys=True); os.replace(p + '.tmp', p)
+def reuse():      # between full runs these slower figures stand, so that market prices can be refreshed often
+    k = load('macro_run.json'); mins = int(os.environ.get('MACRO_EVERY') or 0)
+    if not k or (NOW - dt.datetime.fromisoformat(k['at'])).total_seconds() > mins * 60: return
+    old = json.load(open(os.path.dirname(HERE) + '/data.json'))
+    for n in ('radar', 'trend', 'moves'):
+        with open(f'{OUT}/{n}.csv', 'w', newline='') as f: csv.writer(f).writerows(l.split('|') for l in old[f'saved_{n}'][0]['table'].split('\n'))
+    json.dump(k['policy'], open(f'{OUT}/policy.json', 'w'), ensure_ascii=False); print('macro figures stand from', k['at']); sys.exit()
 def date(s, *fmts):
     s = re.sub(r'\s+', ' ', s.replace(',', ' ')).strip()
     for f in fmts or ('%d %B %Y', '%B %d %Y', '%b %d %Y', '%d %b %Y'):
@@ -54,6 +61,7 @@ def check(name, shown, source, other, second, tol, unit='%', asof=None, why=''):
     if res == 'differs': problems.append(f'CHECK {name}: {source} {shown}, {second} {other}, apart by {gap:.2f} {unit}')
 # Indian trading days: the holiday list that collect.py keeps.
 HOLIDAYS = load('nse_holidays.json')
+reuse()
 def last_open(d):
     while d.weekday() > 4 or d.isoformat() in HOLIDAYS: d -= D(1)
     return d
@@ -392,6 +400,7 @@ dump('moves.csv', [dict(bank=b, date=d, bps=v[0], level=v[1]) for b in ('RBI', '
 notes = load('policy_notes.json')
 for b, p in policy.items(): p['note_saved'] = notes.get(b, {}).get('link') == p['link']
 json.dump(policy, open(f'{OUT}/policy.json', 'w'), ensure_ascii=False, indent=1)
+if sum(r['value'] in (None, '') for r in ROWS) <= len(ROWS) / 5: store('macro_run.json', {'at': NOW.isoformat(timespec='minutes'), 'policy': policy})
 print('radar rows', len(ROWS), 'missing', [f"{r['section']}: {r['name']} {r['detail']}" for r in ROWS if r['value'] in (None, '')], '| weeks', len(points), '| moves', {b: len(m) for b, m in moves.items()})
 print('policy statements', {b: (p['date'], 'note saved' if p['note_saved'] else 'NEEDS A NOTE') for b, p in policy.items()})
 print('checks:', {k: sum(c['result'] == k for c in CHECKS) for k in ('ok', 'differs', 'not compared')}, 'not compared:', [c['name'] for c in CHECKS if c['result'] == 'not compared'])
