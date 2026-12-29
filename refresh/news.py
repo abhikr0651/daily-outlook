@@ -67,29 +67,31 @@ def pick(kind, most, least=3):
             used.append(w); got += 1; seen[k] = seen.get(k, 0) + 1; by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B}.', src, i['link'])
 # ---- domestic and international news for bond investors
 EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
-TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
+TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
 # (weight, subject, words): the weight is how much a bond investor needs to know it; one story to a subject.
 HOME_SUBJECTS = [
  (12, 'iip', r'IIP|industrial (?:output|production|growth)|factory output'), (12, 'cpi', r'CPI|retail inflation|consumer (?:price )?inflation'), (11, 'wpi', r'WPI|wholesale (?:price )?inflation'),
  (12, 'gdp', r'GDP|GVA|economic growth'), (12, 'policy', r'MPC|repo rate|RBI (?:policy|raises?|hikes?|cuts?|holds?|keeps?)|rate (?:hikes?|cuts?|increase)|monetary policy|interest rates?'),
  (11, 'fiscal', r'fiscal (?:deficit|consolidation|slippage|gap)|(?:government|govt|market|state|gross|net) borrowings?|(?:union )?budget|debt-to-GDP|supplementary demands?'), (11, 'external', r'current account|trade (?:deficit|gap|surplus)|balance of payments|merchandise exports?'),
  (10, 'core', r'core (?:sector|industries|infrastructure)'), (10, 'pmi', r'PMI'), (9, 'gst', r'GST (?:collections?|revenues?|mop-up)|tax (?:collections?|revenues?|mop-up)'), (10, 'rating', r'sovereign (?:rating|bond)|(?:moody|fitch|S&P)\b.*\b(?:rating|outlook|growth|india)'),
- (9, 'rupee', r'rupee'), (8, 'reserves', r'forex reserves|foreign exchange reserves|forex kitty'), (8, 'liquidity', r'liquidity|OMO|CRR|cash crunch'), (8, 'flows', r'FPIs?|FIIs?|foreign (?:investors?|inflows?|outflows?|investment)|FDI|capital (?:flows?|inflows?|outflows?)'),
+ (9, 'rupee', r'rupee'), (8, 'reserves', r'forex reserves|foreign exchange reserves|forex kitty'), (8, 'liquidity', r'liquidity|OMO|CRR|cash crunch'), (10, 'banks', r'(?:gross |net )?NPAs?|bad[- ]loans?(?: ratio)?|asset quality|financial stability|capital adequacy'), (8, 'flows', r'FPIs?|FIIs?|foreign (?:investors?|inflows?|outflows?|investment)|FDI|capital (?:flows?|inflows?|outflows?)'),
  (8, 'prices', r'inflation|food prices|fuel prices|petrol|diesel|LPG|monsoon|MSP|el ni[nñ]o'), (8, 'oil', r'crude|oil|hormuz|energy (?:security|imports?|supplies)|LNG'), (8, 'trade', r'tariffs?|trade (?:deal|pact|agreement|talks)|FTA|anti-dumping'), (6, 'goods', r'exports?|imports?'),
  (7, 'geopolitics', r'pakistan|sanctions?|border|ceasefire|strikes?|geopolitic\w*|west asia|middle east|foreign ministry|jaishankar'), (7, 'rbi', r'RBI|reserve bank'), (6, 'activity', r'economy|economic|industrial activity|capex|private investment|consumption|unemployment|jobless|jobs data|credit growth|power demand|manufacturing'), (5, 'fin', r'finance ministry|finmin|sitharaman|niti aayog|disinvestment|public debt|states?(?:’|\')? (?:debt|finances?)')]
 DATA = ('iip', 'cpi', 'wpi', 'gdp', 'core', 'pmi')      # one story is enough for a data release
 WORLD_SUBJECTS = [
  (12, 'bank', r'fed|federal reserve|fomc|ecb|european central bank|bank of england|boe|bank of japan|boj|pboc|people(?:\'|’)s bank|rba|reserve bank of australia|bank of canada|boc|bundesbank|copom|central bank|rate (?:hikes?|cuts?|decision|path|rise)|interest rates?|monetary policy|warsh|lagarde|bailey|ueda|bullock|macklem'),
- (12, 'prices', r'inflation|CPI|PPI|PCE|consumer prices|producer prices|deflation'), (11, 'growth', r'GDP|recession|economic growth|economy (?:grows?|grew|shrinks?|shrank|contracts?|expands?|slows?|stalls?)|stagflation'), (11, 'jobs', r'payrolls?|jobless|unemployment|jobs (?:report|data|growth|market)|labou?r market|wage growth|wages'),
+ (12, 'prices', r'inflation|CPI|PPI|PCE|consumer prices|producer prices|deflation'), (11, 'growth', r'GDP|recession|economic growth|trade (?:deficit|surplus|gap)|current account|economy (?:grows?|grew|shrinks?|shrank|contracts?|expands?|slows?|stalls?)|stagflation'), (11, 'jobs', r'payrolls?|jobless|unemployment|jobs (?:report|data|growth|market)|labou?r market|wage growth|wages'),
  (12, 'bonds', r'treasur(?:y|ies)|bond (?:yields?|market|sale|sell-?off)|bonds?|yields?|gilts?|bunds?|JGBs?|borrowing costs?|debt (?:ceiling|sale|auction|crisis|burden)|credit rating|downgrade'), (9, 'fiscal', r'budget|deficit|fiscal|shutdown|stimulus|tax (?:cuts?|rises?|bill)|spending (?:bill|plan|cuts?)|national debt'),
  (10, 'activity', r'PMI|retail sales|industrial (?:output|production|profits?)|factory (?:activity|output|orders)|manufacturing|consumer confidence|business confidence|ifo|zew|housing (?:starts|market)|home (?:sales|prices)|house prices|durable goods'),
- (10, 'conflict', r'hormuz|(?:air|military|precision|drone|missile)\s?-?strikes?|strikes? (?:on|against|in)|struck|attacks?|invasion|war|ceasefire|missiles?|blockade|sanctions?|nuclear|peace (?:deal|talks)|troops|escalat\w+'), (9, 'oil', r'opec\+?|crude|oil|brent|wti|natural gas|LNG|energy (?:prices?|crisis|supply)'),
+ (10, 'conflict', r'hormuz|ceasefire|blockade|sanctions?|invasion|(?:peace|nuclear) (?:deal|talks)|(?:air|military|precision|drone|missile)\s?-?strikes?|strikes? (?:on|against)|direct threat|declares? war|red sea'), (6, 'conflict', r'attacks?|war|missiles?|nuclear|troops|escalat\w+|struck'),
+ (9, 'oil', r'opec\+?|crude|oil|brent|wti|natural gas|LNG|energy (?:prices?|crisis|supply)'),
  (9, 'trade', r'tariffs?|trade (?:war|deal|talks|surplus|deficit|pact|data)|exports?|imports?|export (?:controls?|curbs?)|rare earths?'), (7, 'fx', r'dollar|euro|yen|yuan|renminbi|sterling|pound|aussie|loonie|real\b.*\bcurrency|intervention'), (5, 'economy', r'economy|economic|economists?')]
 # The economies in the yields and central bank tables. Short names are read in capitals only, so that "us" is not the United States.
 PLACES = [('United Kingdom', r'\b(?:UK|U\.K\.|BoE|(?i:britain|british|bank of england|starmer|gilts?|sterling|england))\b'), ('Euro area', r'\b(?:EU|ECB|(?i:euro ?zone|euro area|european?|europe|germany|german|bundesbank|bunds?|france|french|italy|italian|spain|spanish|lagarde|berlin|euro))\b'),
  ('Japan', r'\b(?:BoJ|BOJ|JGBs?|(?i:japan|japanese|bank of japan|ueda|tokyo|yen))\b'), ('China', r'\b(?:PBoC|PBOC|(?i:china|chinese|beijing|yuan|renminbi|xi jinping))\b'), ('Australia', r'\b(?:RBA|(?i:australian?|reserve bank of australia|aussie))\b'),
  ('Canada', r'\b(?:BoC|(?i:canada|canadian|bank of canada|carney|loonie))\b'), ('Brazil', r'\b(?i:brazil|brazilian|copom|lula|petrobras)\b'), ('United States', r'(?<![\w.])(?:US|U\.S\.|USA|Fed|FOMC|(?i:united states|america|american|federal reserve|treasury|treasuries|trump|white house|warsh|washington|dollar))(?!\w)')]
 WORLD_EVENT = re.compile(r'\b(hormuz|opec|brent|crude|oil|iran|israel|russia|ukraine|gaza|red sea|saudi|houthis?|nato|taiwan|cuba|venezuela|middle east|west asia|G7|G20|IMF|world bank)\b', re.I)
+COLOUR = re.compile(r"\b(flights?|travel\w*|insurance|airlines?|tourists?|protest\w*|rall(?:y|ies) (?:in|against)|thousands|long-held|friend|cry|darkest|deaths?|toll|killed|health ministry|reveals?|recounts?|timeline|video|photos?|family|families|voters?|poll|legacy|profile)\b|^.{0,60}!", re.I)      # colour around an event, not the event
 def subjects(t, table): return sorted(((w, k) for w, k, p in table if re.search(rf'\b(?:{p})(?!\w)', t, re.I)), reverse=True)
 def places(t): return [n for _, n in sorted((m.start(), n) for n, m in ((n, re.search(p, t)) for n, p in PLACES) if m)]      # the one named first leads
 def scored(w, found, when): return w + min(2, len(found) - 1) - (NOW - when).total_seconds() / 3600 / 8
@@ -129,7 +131,7 @@ def international(most=8):
     pool = []
     for i, src, when in items + older:
         t = i['title']; found = subjects(t, WORLD_SUBJECTS); where = places(t)
-        if not found or EQUITY.search(t) or TRIVIA.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
+        if not found or EQUITY.search(t) or TRIVIA.search(t) or COLOUR.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
         if not where and not WORLD_EVENT.search(t): continue
         if re.match(r'(?:.{0,24}\b)?(?:oil|crude|brent|wti)\b', t, re.I): found = [(9, 'oil')] + [f for f in found if f[1] != 'oil']
         # A currency or metal move alone matters less than what moved it.
@@ -141,19 +143,20 @@ def international(most=8):
     for deal in (1, 2, 3):
         for s, when, k, where, t, src, link in best:
             if len(got) >= most: break
-            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (3 if deal == 1 else 6) or when < SINCE and (deal > 1 or where in fresh or where == 'Global') or count(1, k) >= {'bank': 4, 'oil': 1}.get(k, 3) or repeat(t): continue
+            if count(0, where) >= (deal if where == 'United States' else min(deal, 2)) or s < (3 if deal == 1 else 6) or when < SINCE and (deal > 1 or where in fresh or where == 'Global') or count(1, k) >= {'bank': 4, 'oil': 1, 'conflict': 2}.get(k, 3) or repeat(t): continue
             used.append(words(t)); got.append((where, k, when, t, src, link, s))
     for where, k, when, t, src, link, s in sorted(got, key=lambda g: -g[6]): add('international', t, f'{where}. {when:%-d %B}.', src, link)
 # ---- the eight core industries, kept for a week in cache/sector_news.json because each has only a few stories
 SECTORS = [('Core sectors', r'core (?:sector|industries|infrastructure)'), ('Steel', r'steel(?:makers?)?|JSW steel|SAIL'), ('Cement', r'cement|ultratech'), ('Coal', r'coal|coking coal'), ('Electricity', r'electricity|power (?:demand|generation|output|consumption|capacity|plants?|sector|supply|tariffs?|producers?|projects?|ministry)|thermal power|discoms?|NTPC|renewable energy|peak demand'),
  ('Refinery products', r'(?:oil )?refiner(?:y|ies|s)|refining|petroleum products?|petrol|diesel|fuel (?:demand|consumption|sales|exports?)|OMCs?'), ('Natural gas', r'natural gas|LNG|city gas|gas (?:output|production|prices?|supply|supplies|demand|imports?)'), ('Fertilisers', r'fertili[sz]ers?|urea|DAP'), ('Crude oil', r'crude (?:oil )?(?:output|production|imports?)|domestic crude|ONGC|oil (?:output|production|exploration|imports?)')]
 ANGLES = [('growth', r'growth|grows?|grew|output|production|demand|consumption|capacity|expan\w+|record|generation|sales|rises?|rose|falls?|fell|slows?|contracts?|loading'), ('revenue', r'revenues?|profits?|margins?|EBITDA|realisations?|turnover|earnings|dues'), ('economy', r'economy|GDP|imports?|exports?|duty|duties|safeguard|tariffs?|policy|jobs|capex|invest\w*|infrastructure|crore|billion|subsid(?:y|ies)|supply|supplies|stocks|shortages?|projects?'), ('cost', r'costs?|prices?|pric(?:ey|ier|ing)|fuel costs?|input|hikes?')]
+def unfit(t): return bool(TRIVIA.search(t) or re.search(r'\b(shares|stocks? (?:to|in|of|falls?|rises?|jumps?|slips?|gains?|surges?|tanks?)|share price|target|brokerages?|multibagger|IPO|nifty|sensex|buy|sell|dividend|bonus|stake|CEO|arrest\w*|blast|deaths?|dead|killed|dies|rescue\w*|bodies|trapped|sugar|edible oil|palm oil|accident|scam|murder|electric vehicles?)\b', t, re.I))
 def core(most=4):
-    path = HERE + '/cache/sector_news.json'; kept = {x['link']: x for x in (json.load(open(path)) if os.path.exists(path) else [])}
+    path = HERE + '/cache/sector_news.json'; kept = {x['link']: x for x in (json.load(open(path)) if os.path.exists(path) else []) if not unfit(x['title'])}
     for i, src, when in sector_items:
         t = i['title']
         if src not in HOME or when > NOW + D(minutes=10) or i['link'] in kept: continue
-        if TRIVIA.search(t) or re.search(r'\b(shares|stocks? (?:to|in|of|falls?|rises?|jumps?|slips?|gains?|surges?|tanks?)|share price|target|brokerages?|multibagger|IPO|nifty|sensex|buy|sell|dividend|bonus|stake|CEO|arrest\w*|blast|deaths?|dead|killed|dies|rescue\w*|bodies|trapped|sugar|edible oil|palm oil|accident|scam|murder|electric vehicles?)\b', t, re.I): continue
+        if unfit(t): continue
         if not INDIA.search(t) and world(t): continue      # another country's industry
         name = next((n for n, p in SECTORS if re.search(rf'\b(?:{p})\b', t, re.I)), None); angle = [a for a, p in ANGLES if re.search(rf'\b(?:{p})\b', t, re.I)]
         if name and angle: kept[i['link']] = dict(link=i['link'], title=t, source=src, when=when.isoformat(timespec='minutes'), sector=name, angles=angle)
@@ -205,4 +208,4 @@ for bank, kind, name in (('RBI', 'rbi', 'Repo rate'), ('Fed', 'fed', 'Fed funds 
 with open(OUT + '/news.csv', 'w', newline='') as f: w = csv.DictWriter(f, ['kind', 'headline', 'body', 'source', 'link']); w.writeheader(); w.writerows(ROWS)
 print('news', {k: sum(r['kind'] == k for r in ROWS) for k in dict.fromkeys(r['kind'] for r in ROWS)})
 for kind, best in LOG.items():      # in the run's log only: what was weighed, best first
-    for x in best[:30]: print(f"{kind:13} {x[0]:5.1f} {x[2]:10} {'shown' if any(r['link'] == x[-1] for r in ROWS) else '     '} {x[-3]}")
+    for x in best[:45]: print(f"{kind:13} {x[0]:5.1f} {x[2]:10} {x[3] if kind == 'international' else '':14} {'shown' if any(r['link'] == x[-1] for r in ROWS) else '     '} {x[-3]}")
