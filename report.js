@@ -160,7 +160,7 @@
     // The other pages
     const cautionOf = id => document.querySelector(`#${id} .do-sub`)?.textContent || '';
     const debt = () => newsBlock('Debt markets', 'debt'), core = () => newsBlock('Core sector news', 'core');
-    const about = small('Figures come from public sources and may be delayed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. G-sec, T-bill and SDL yields are CCIL’s closing yields. AAA yields are value-weighted averages of recent NSE and BSE trades in government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Global yields are from CNBC, and ANBIMA for Brazil. All market tables show the last close before today. Brent is one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
+    const about = small('Figures come from public sources and may be delayed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. G-sec, T-bill and SDL yields are CCIL’s closing yields. AAA yields are value-weighted averages of recent NSE and BSE trades in NABARD, SIDBI and REC bonds; their spread first puts the G-sec yield on the same once-a-year basis. Global yields are from CNBC, and ANBIMA for Brazil. All market tables show the last close before today. Brent is one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
     const P = window.PULSE;
     if (P && rowsOf('radar').length) {
       const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));
@@ -173,7 +173,7 @@
         side(debt(), core())], ['debt', 'core']);
       newPage();
       fill(50, [head('Credit, liquidity and funds'),
-        grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies, NSE and BSE. The 1-year spread is over the 364-day T-bill. CP: commercial paper, F-TRAC; large companies include state-owned lenders. A dash means too few trades to compare.'),
+        grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: NABARD, SIDBI and REC bonds on the NSE and BSE, over three to five sessions; the 1-day change is from the average a trading day earlier. The 1-year spread is over the 364-day T-bill. CP: commercial paper, F-TRAC; large companies include state-owned lenders. A dash means too few trades to compare.'),
         side(plot(P.C.credit), plot(P.C.liquidity)),
         grid('Corporate fixed deposit rates', t.fd, '“Before” is an earlier rate card, on the date shown, from before the RBI’s October 2026 increase. Rates are for 12 / 24 / 36 months.'),
         grid('Net liquidity, foreign exchange reserves and foreign debt flows', t.liquidity),

@@ -50,6 +50,7 @@ def bonds(d, n, b):
         if g and m and isin[7:8] in ('0', 'A', 'B') and isin[7:9] not in ('14', '07') and 4 < y < 16 and lakh >= (500 if g == 'AAA' else 100): out.append([g, isin, round((m - d).days / 365.25, 3), y, round(lakh / 100, 2), ex])
     for r in csv.DictReader(io.StringIO(n.decode('utf8', 'ignore'))):
         i = (r['ISIN'] or '').strip()
+        if i not in M and i[:7] in ('INE261F', 'INE556F', 'INE020B') and i[7:9] == '08' and num(r['Total Trade Value (Rs. in lacs)']) >= 500: print('no maturity known for', i[:7] + '…' + i[-3:], d, num(r['Total Trade Value (Rs. in lacs)']) / 100, 'crore')
         if i in M: take(i, *M[i], num(r['Weighted Average Yield (YTM) (%)']), num(r['Total Trade Value (Rs. in lacs)']), 'N')
     for r in bse(b): take((r['ISIN No.'] or '').strip(), (r['Issuer Name'] or '').strip().upper(), day(r['Maturity Date'], '%d/%m/%Y'), num(r['Weighted Average Yield']), num(r['Turnover (Rs. Lakh)']), 'B')
     return out
@@ -130,5 +131,5 @@ json.dump({'levels': res, 'split': L['split'], 'problems': problems}, open(OUT +
 print('credit', {k: (max(v), v[max(v)]) if v else None for k, v in res.items()}); print('new bond days', fresh['bonds'], 'cp days', len(fresh['cp']), '| problems:', problems or 'none')
 def alone(k, d):      # one session by itself, with no minimum: shows in the log how much trades on a day
     g, lo, hi = BUCKETS[k]; return average([(i, y, cr) for gg, i, t, y, cr, _ in S['bonds'].get(d, []) if gg == g and lo <= t <= hi], 0, 1, .6)
-for k in BUCKETS: print(k, 'by session', {d: alone(k, d) for d in sorted(S['bonds'])[-9:]}); print(k, 'averages', len(res[k]), {d: v for d, v in list(res[k].items())[-9:]})
+for k in BUCKETS: print(k, 'longest', max((x[2] for r in S['bonds'].values() for x in r if x[1][:7] == 'INE020B'), default=None), 'by session', {d: alone(k, d) for d in sorted(S['bonds'])[-9:]}); print(k, 'averages', len(res[k]), {d: v for d, v in list(res[k].items())[-9:]})
 if REBUILD: print('sessions with a trade', {k: sum(1 for d in S['bonds'] if alone(k, d)) for k in BUCKETS}, 'of', len(S['bonds']))
