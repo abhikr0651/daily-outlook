@@ -377,6 +377,27 @@ FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/de
  'Business Standard Economy': 'https://www.business-standard.com/rss/economy-102.rss',
  'CNBC': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114',
  'CNBC World': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362',
+ 'CNBC Economy': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258',
+ 'CNBC Europe': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19794221',
+ 'CNBC Asia': 'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19832390',
+ 'Guardian Business': 'https://www.theguardian.com/uk/business/rss',
+ 'DW Business': 'https://rss.dw.com/rdf/rss-en-bus',
+ 'SCMP China Economy': 'https://www.scmp.com/rss/318421/feed',
+ 'CBC Business': 'https://www.cbc.ca/webfeed/rss/rss-business',
+ 'Japan Times': 'https://www.japantimes.co.jp/feed',
+ 'Agencia Brasil': 'https://agenciabrasil.ebc.com.br/en/rss/economia/feed.xml',
+ 'ECB': 'https://www.ecb.europa.eu/rss/press.html',
+ 'Bank of England': 'https://www.bankofengland.co.uk/rss/news',
+ 'Federal Reserve': 'https://www.federalreserve.gov/feeds/press_monetary.xml',
+ 'BBC Business': 'https://feeds.bbci.co.uk/news/business/rss.xml',
+ 'Guardian Economics': 'https://www.theguardian.com/business/economics/rss',
+ 'Guardian Australia': 'https://www.theguardian.com/australia-news/business-australia/rss',
+ 'ET World': 'https://economictimes.indiatimes.com/news/international/world-news/rssfeeds/858478126.cms',
+ 'BusinessLine Companies': 'https://www.thehindubusinessline.com/companies/feeder/default.rss',
+ 'ET Industry': 'https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms',
+ 'ET Energy': 'https://economictimes.indiatimes.com/industry/energy/rssfeeds/13358350.cms',
+ 'Mint Industry': 'https://www.livemint.com/rss/industry',
+ 'Business Standard Industry': 'https://www.business-standard.com/rss/industry-217.rss',
  'Google News, India bonds': 'https://news.google.com/rss/search?q=%22India%22+10-year+bond+yield+OR+%22INDIA+BONDS%22+when:2d&hl=en-IN&gl=IN&ceid=IN:en',
  'RBI': 'https://www.rbi.org.in/pressreleases_rss.xml'}
 def feed(kv):
@@ -387,8 +408,8 @@ def feed(kv):
             f = lambda t: text(html.unescape(re.sub(r'<!\[CDATA\[|\]\]>', '', (re.findall(rf'(?s)<{t}[^>]*>(.*?)</{t}>', i) or [''])[0])).encode())
             p = email.utils.parsedate_tz(f('pubDate'))
             when = dt.datetime.fromtimestamp(email.utils.mktime_tz(p) - (19800 if n == 'RBI' else 0), IST) if p else None
-            if when and NOW - when < dt.timedelta(hours=40): out.append(dict(source=n, published=when.isoformat(timespec='minutes'), title=f('title'), summary=f('description')[:700], link=f('link') if not n.startswith('Google') else 'https://news.google.com/search?q=' + '+'.join(re.findall(r'[A-Za-z0-9]+', f('title').rsplit(' - ', 1)[0])[:12])))
-        return out[:40 if n != 'RBI' else 12]
+            if when and NOW - when < dt.timedelta(days=5): out.append(dict(source=n, published=when.isoformat(timespec='minutes'), title=f('title'), summary=f('description')[:700], link=f('link') if not n.startswith('Google') else 'https://news.google.com/search?q=' + '+'.join(re.findall(r'[A-Za-z0-9]+', f('title').rsplit(' - ', 1)[0])[:12])))
+        return out[:60 if n != 'RBI' else 12]
     return attempt('Feed ' + n, go, [])
 with ThreadPoolExecutor(8) as x: items = [i for l in x.map(feed, FEEDS.items()) for i in l]
 # The latest weekly reserves figure, since news items often repeat an older week's.

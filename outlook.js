@@ -70,7 +70,7 @@ dash.draw('t-macro', tb => {
     }
   }
 });
-for (const kind of ['debt', 'domestic', 'international', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
+for (const kind of ['debt', 'domestic', 'international', 'core', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
   const q = dash.data('news'); el.replaceChildren();
   if (q.status === 'loading') return;
   const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];
