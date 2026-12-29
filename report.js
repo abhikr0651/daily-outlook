@@ -175,7 +175,7 @@
       row(grid('Major central banks and 10-year yields', t.banks, 'Policy rates with the last change and the next decision. The euro area’s yield is Germany’s. Yield changes are since the previous close.'));
       row(grid('Latest inflation, change on a year earlier', t.inflation), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy, 115)));
       articles('What the RBI and the Fed said', ['rbi', 'fed'], cautionOf('p-reading'));
-      articles('Core sector news', ['core'], cautionOf('p-core'));
+      articles('Core sector news', ['core'], 'India’s eight core industries: recent stories on growth, revenue, costs and the economy.');
       newPage(); head('Credit, liquidity, funds and metals', 200);
       row(grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies, NSE and BSE. The 1-year spread is over the 364-day T-bill. CP: commercial paper, F-TRAC; large companies include state-owned lenders. A dash means too few trades to compare.'));
       row(plot(P.C.credit), plot(P.C.liquidity));

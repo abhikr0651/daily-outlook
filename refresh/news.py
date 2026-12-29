@@ -102,7 +102,8 @@ def domestic(most=6):
     for i, src, when in items:
         t = i['title']; found = subjects(t, HOME_SUBJECTS)
         if not found or EQUITY.search(t) or TRIVIA.search(t) or not (INDIA.search(t) or src in HOME and not world(t)): continue
-        pool.append((scored(found[0][0], found, when), when, found[0][1], t, src, i['link']))
+        figure = 1.5 * (found[0][1] in DATA and bool(re.search(r'\d%|\d per ?cent', t)))      # a release is best told with its number
+        pool.append((scored(found[0][0], found, when) + figure, when, found[0][1], t, src, i['link']))
     got = []; LOG['domestic'] = sorted(pool, key=lambda x: -x[0])
     for per in (1, 2):      # one story to a subject; a second one only while there are fewer than four
         for s, when, k, t, src, link in sorted(pool, key=lambda x: -x[0]):
