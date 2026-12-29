@@ -74,12 +74,18 @@ def last_open(d, where='India'):
     return d
 if TODAY.year > 2027: problems.append('The table of foreign market holidays ends in 2027: extend SHUT in collect.py')
 
+def holiday(asof, where):
+    """The last weekday before today, such as '28 Dec', when that market has been shut on every day since the figure's date: the figure is its latest close, not a late one."""
+    d = TODAY - dt.timedelta(1)
+    while d.weekday() > 4: d -= dt.timedelta(1)
+    return f'{d:%-d %b}' if asof < d and all(shut(asof + dt.timedelta(i), where) for i in range(1, (d - asof).days + 1)) else ''
 ROWS = []
 # max_missed: how many Indian working days may pass after the figure's date before the page marks it stale. A closure of the
 # figure's own market right after that date is added, so a long foreign holiday is not marked.
 def add(block, name, value, asof, source, max_missed, change=None, unit='', detail='', note='', where='India'):
     d = asof and asof + dt.timedelta(1)
     while d and where != 'India' and shut(d, where): max_missed += not shut(d); d += dt.timedelta(1)
+    if where != 'India' and asof and value is not None and (day := holiday(asof, where)): detail = f'{detail}; holiday {day}' if detail else f'Holiday {day}'
     ROWS.append(dict(block=block, name=name, value=value, change=change, change_unit=unit,
         asof=asof.isoformat() if asof else None, max_missed=max_missed, detail=detail, source=source,
         note=note or ('' if value is not None else 'Source unavailable')))
