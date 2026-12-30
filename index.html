@@ -24,6 +24,7 @@
 .do td{padding:8px 6px;border-top:1px solid var(--color-border-line);text-align:right;vertical-align:top}
 .do th:first-child,.do td:first-child{text-align:left;padding-left:14px}
 .do th:last-child,.do td:last-child{padding-right:14px;white-space:nowrap}
+.do th.do-wrap{white-space:normal;width:132px}
 .do td small{display:block;font-size:13px;color:var(--color-fg-muted)}
 .do-up{color:var(--color-ok)}.do-down{color:var(--color-bad)}
 .do-stale{color:var(--color-warn);font-weight:600}
@@ -61,9 +62,9 @@
     <section class="do-card" id="chart-nifty" data-embeddable><h2>Nifty 50 close</h2><p class="do-sub">One year, daily closes</p><div class="do-chart dash-skeleton" data-draw="chartnifty" data-source="history"></div></section>
   </div>
   <div class="do-three">
-    <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
+    <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change" class="do-wrap">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
     <div class="do-stack">
-      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
+      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change" class="do-wrap">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
       <section class="do-card" id="macro" data-embeddable><h2>Economic indicators</h2><p class="do-sub">Year on year. Each line shows its own two latest months.</p><div class="do-scroll"><table data-source="macro" data-row-key="indicator"><thead><tr><th data-field="indicator">Indicator</th><th data-field="prior">Previous</th><th data-field="latest">Latest</th></tr></thead><tbody data-draw="t-macro"></tbody></table></div></section>
     </div>
     <div class="do-stack">

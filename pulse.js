@@ -51,8 +51,9 @@ window.PULSE = (() => {
   // Where each page's figures come from, for the foot of the page.
   const from = (id, keep) => [...new Set(rows(id).filter(keep).map(r => r.source).filter(Boolean))].join(', ');
   const weekly = () => { const w = rows('history').filter(r => r.series === 'India 10 yr' && r.label === 'weekly').pop(); return w ? `RBI weekly figures to ${d3.utcFormat('%-d %B')(day(w.date))}, then ` : ''; };
+  const sdl = () => { const m = /estimated from its (.*) bonds/.exec(rows('quotes').find(r => r.name === 'SDL 10 yr')?.detail || ''); return m ? `, estimated on a straight line between Maharashtra’s ${m[1]} bonds` : ''; };
   const SRC = {
-    market: () => `G-sec and T-bill yields: CCIL. SDL yield: CCIL and RBI auctions. Global 10-year yields: ${from('quotes', r => r.block === 'yields')}. Indian indices: NSE. USD/INR: RBI/FBIL. Global markets and commodities: CNBC. Economic indicators: MoSPI and the Office of the Economic Adviser. Nifty chart: NSE and CNBC. 10-year chart: ${weekly()}CNBC and CCIL daily closes.`,
+    market: () => `G-sec and T-bill yields: CCIL. SDL yield: CCIL and RBI auctions${sdl()}. Global 10-year yields: ${from('quotes', r => r.block === 'yields')}. Indian indices: NSE. USD/INR: RBI/FBIL. Global markets and commodities: CNBC. Economic indicators: MoSPI and the Office of the Economic Adviser. Nifty chart: NSE and CNBC. 10-year chart: ${weekly()}CNBC and CCIL daily closes.`,
     aaa: () => 'AAA yields: NSE and BSE trades.',
     policy: () => `Policy rates: the central banks. 10-year yields: ${from('quotes', r => r.block === 'yields')} and CCIL. Inflation: ${from('radar', r => r.section === 'cpi')}.`,
     credit: () => `Commercial paper: F-TRAC. AAA bonds: NSE and BSE trades. Fixed deposits: the companies’ websites. Liquidity and reserves: RBI. Debt flows: NSDL. Funds: AMFI.`,
