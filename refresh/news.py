@@ -66,7 +66,7 @@ def pick(kind, most, least=3):
             if any(len(w & u) >= .4 * min(len(w), len(u)) for u in used): continue      # the same story from another page
             used.append(w); got += 1; seen[k] = seen.get(k, 0) + 1; by[src] = by.get(src, 0) + 1; add(kind, i['title'], f'{when:%-d %B}.', src, i['link'])
 # ---- domestic and international news for bond investors
-EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
+EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|favou?rites?|top picks?|\d+ sectors|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
 TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|op-ed|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
 # (weight, subject, words): the weight is how much a bond investor needs to know it; one story to a subject.
 HOME_SUBJECTS = [
@@ -91,7 +91,9 @@ PLACES = [('United Kingdom', r'\b(?:UK|U\.K\.|BoE|(?i:britain|british|bank of en
  ('Japan', r'\b(?:BoJ|BOJ|JGBs?|(?i:japan|japanese|bank of japan|ueda|tokyo|yen))\b'), ('China', r'\b(?:PBoC|PBOC|(?i:china|chinese|beijing|yuan|renminbi|xi jinping))\b'), ('Australia', r'\b(?:RBA|(?i:australian?|reserve bank of australia|aussie))\b'),
  ('Canada', r'\b(?:BoC|(?i:canada|canadian|bank of canada|carney|loonie))\b'), ('Brazil', r'\b(?i:brazil|brazilian|copom|lula|petrobras)\b'), ('United States', r'(?<![\w.])(?:US|U\.S\.|USA|Fed|FOMC|(?i:united states|america|american|federal reserve|treasury|treasuries|trump|white house|warsh|washington|dollar))(?!\w)')]
 WORLD_EVENT = re.compile(r'\b(hormuz|opec|brent|crude|oil|iran|israel|russia|ukraine|gaza|red sea|saudi|houthis?|nato|taiwan|cuba|venezuela|middle east|west asia|G7|G20|IMF|world bank)\b', re.I)
-COLOUR = re.compile(r"\b(flights?|travel\w*|insurance|airlines?|tourists?|protest\w*|rall(?:y|ies) (?:in|against)|thousands|long-held|friend|cry|darkest|deaths?|toll|killed|health ministry|reveals?|recounts?|timeline|video|photos?|family|families|voters?|poll|legacy|profile)\b|^.{0,60}!", re.I)      # colour around an event, not the event
+COLOUR = re.compile(r"\b(flights?|travel\w*|insurance|airlines?|tourists?|protest\w*|rall(?:y|ies) (?:in|against)|thousands|long-held|friend|cry|darkest|deaths?|toll|killed|health ministry|reveals?|recounts?|timeline|video|photos?|family|families|voters?|poll|legacy|profile|kim jong|north korean?|condemns?|vows?)\b|^.{0,60}!", re.I)      # colour around an event, not the event
+# Share market pages, opinion pieces and slideshows, told by the address of the story.
+SECTION = re.compile(r'/(?:stocks?|stock-markets?|share-market|ipos?|mutual-funds?|mf|commentary|opinions?|columns?|editorials?|blogs?|slideshow|web-stories|lifestyle|sports?)(?:/|-)', re.I)
 def subjects(t, table): return sorted(((w, k) for w, k, p in table if re.search(rf'\b(?:{p})(?!\w)', t, re.I)), reverse=True)
 def places(t): return [n for _, n in sorted((m.start(), n) for n, m in ((n, re.search(p, t)) for n, p in PLACES) if m)]      # the one named first leads
 def scored(w, found, when): return w + min(2, len(found) - 1) - (NOW - when).total_seconds() / 3600 / 8
@@ -101,7 +103,7 @@ def domestic(most=6):
     pool = []
     for i, src, when in items:
         t = i['title']; found = subjects(t, HOME_SUBJECTS)
-        if not found or EQUITY.search(t) or TRIVIA.search(t) or not (INDIA.search(t) or src in HOME and not world(t)): continue
+        if not found or SECTION.search(i['link']) or EQUITY.search(t) or TRIVIA.search(t) or not (INDIA.search(t) or src in HOME and not world(t)): continue
         figure = 1.5 * (found[0][1] in DATA and bool(re.search(r'\d%|\d per ?cent', t)))      # a release is best told with its number
         pool.append((scored(found[0][0], found, when) + figure, when, found[0][1], t, src, i['link']))
     got = []; LOG['domestic'] = sorted(pool, key=lambda x: -x[0])
@@ -132,7 +134,7 @@ def international(most=8):
     pool = []
     for i, src, when in items + older:
         t = i['title']; found = subjects(t, WORLD_SUBJECTS); where = places(t)
-        if not found or EQUITY.search(t) or TRIVIA.search(t) or COLOUR.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
+        if not found or SECTION.search(i['link']) or EQUITY.search(t) or TRIVIA.search(t) or COLOUR.search(t) or INDIA.search(t) or src in HOME and re.search(r'\b(crore|lakh)\b|₹|\bRs\b', t, re.I): continue
         if not where and (not WORLD_EVENT.search(t) or src in HOME and re.search(r'\b(govt|ministry|petrol|diesel|kerala|sowing|outlook:|states?|crore)\b', t, re.I)): continue      # an Indian story that doesn't name India
         if re.match(r'(?:.{0,24}\b)?(?:oil|crude|brent|wti)\b', t, re.I): found = [(9, 'oil')] + [f for f in found if f[1] != 'oil']
         # A currency or metal move alone matters less than what moved it.

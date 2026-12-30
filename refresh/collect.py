@@ -235,8 +235,13 @@ def global10(n, w):
     if q and q['prev'] and (p := last_open(quoted(q, w) - dt.timedelta(1), w)) < TODAY and p > max(h, default=dt.date.min): h[p] = q['prev']      # the history can be a day behind
     d = max(h); e = last_open(d - dt.timedelta(1), w); return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
 for n in (k for k in CNB if k != 'India'):
-    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'
-    add('yields', n, v, d, src, 1, ch, 'bps', where=w)
+    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'; due = last_open(TODAY - dt.timedelta(1), w); wait = ''
+    if d and d < due:      # the usual source is late: the country's official close, with its own change, or a note that the close is awaited
+        o = {k: x for k, x in OFF.get(n, {}).items() if k < TODAY}; k = max(o, default=d); e = last_open(k - dt.timedelta(1), w)
+        if k > d: v, ch, d, src = o[k], round((o[k] - o[e]) * 100, 1) if e in o else None, k, OFFICIAL[n][1]
+        if d < due: wait = f'{due:%-d %b} close awaited'
+        print(n, '10-year was late:', d, v, src, wait)
+    add('yields', n, v, d, src, 1, ch, 'bps', wait, where=w)
     if n in OFFICIAL:
         both = max((x for x in OFF[n] if x in PAST[n]), default=None); check(f'{n} 10-year yield', both and round(PAST[n][both], 4), 'CNBC', both and OFF[n][both], OFFICIAL[n][1], OFFICIAL[n][2], 'bps', both)
     else: check(f'{n} 10-year yield', v, src, second(CNB[n], d, w) if n == 'Brazil' else None, 'CNBC' if n == 'Brazil' else '', 15, 'bps', d, 'no second source')
