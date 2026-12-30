@@ -1,0 +1,24 @@
+{
+"matures": {
+"7.09% Maharashtra SGS 2031": "2031-08-27",
+"7.63% Maharashtra SGS 2039": "2039-08-27",
+"7.70% Maharashtra SGS 2049": "2049-08-27",
+"8.01% Maharashtra SGS 2043": "2043-10-07",
+"7.89% Maharashtra SGS 2034": "2034-11-18",
+"8.14% Maharashtra SGS 2041": "2041-10-21",
+"7.55% Maharashtra SGS 2034": "2034-04-22",
+"7.48% Maharashtra SGS 2037": "2037-02-25"
+},
+"yields": {
+"2026-12-29": {
+"7.09% Maharashtra SGS 2031": 7.7884,
+"7.63% Maharashtra SGS 2039": 8.0575,
+"7.70% Maharashtra SGS 2049": 8.0742,
+"8.01% Maharashtra SGS 2043": 8.076
+},
+"2026-12-30": {
+"7.63% Maharashtra SGS 2039": 8.0204,
+"8.01% Maharashtra SGS 2043": 8.0101
+}
+}
+}
