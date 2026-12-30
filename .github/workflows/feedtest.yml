@@ -11,36 +11,21 @@ jobs:
     steps:
       - run: |
           cat > t.py <<'P'
-          import json,urllib.request,re,html
+          import urllib.request,re,html
+          from concurrent.futures import ThreadPoolExecutor
           UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36'
-          def g(u,d=None): return urllib.request.urlopen(urllib.request.Request(u,d,{'User-Agent':UA}),timeout=60).read()
-          def t(n,f):
-              try: print('RES',n,str(f()).replace('\n',' ')[:3300])
-              except Exception as e: print('RES',n,'FAIL',repr(e)[:160])
-          def nds():
-              j=json.loads(g('https://www.ccilindia.com/rbi-nds-om1?p_p_id=com_ccil_ndsom_entire_CCILNdsOM_EntirePortlet_INSTANCE_uzhk&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=ndsom&p_p_cacheability=cacheLevelPage',b''))
-              out=[]
-              for k,v in j.items():
-                  try: r=json.loads(v)
-                  except Exception: out.append((k,str(v)[:80])); continue
-                  out.append((k,len(r),r[:1] if isinstance(r,list) else str(r)[:200]))
-                  if isinstance(r,list):
-                      m=[(x.get('ismt_idnt'),x.get('book_indc'),x.get('lty'),x.get('ttv') or x.get('ttl_trd_val')) for x in r if re.search(r'\b(MH|MAHA)',str(x.get('ismt_idnt')))]
-                      print('RES MH',k,len(m),m[:60]); print('RES names',k,[x.get('ismt_idnt') for x in r][:200:6])
-              return out
-          t('nds',nds)
-          def tenor():
-              s=g('https://www.ccilindia.com/web/ccil/tenorwise-indicative-yields').decode('utf8','ignore'); return re.findall(r'<td[^>]*>\s*([^<]*(?:SGS|SDL)[^<]*?)\s*</td>\s*<td[^>]*>\s*([\d.]+)',s)
-          t('tenor',tenor)
+          def g(u): return urllib.request.urlopen(urllib.request.Request(u,None,{'User-Agent':UA}),timeout=60).read()
           strip=lambda w: re.sub(r'\s+',' ',html.unescape(re.sub(r'(?s)<script.*?</script>|<style.*?</style>|<[^>]+>',' ',w)))
-          top=max(map(int,re.findall(r'prid=(\d+)',g('https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx').decode('utf8','ignore'))))
-          n=0
-          for p in range(top,top-170,-1):
-              try: x=strip(g(f'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={p}').decode('utf8','ignore'))
-              except Exception: continue
-              if re.search(r'State Government (?:Securities|Stock)|SGS',x) and re.search(r'(?i)result|cut-?off',x):
-                  d=re.search(r'Date : (\w+ \d+, \d{4})',x); i=x.find('Date :'); m=[x[a.start()-60:a.start()+260] for a in re.finditer('Maharashtra',x)]
-                  print('RES sgs',p,d and d[1],x[i:i+160],'||',m[:6]); n+=1
-                  if n>7: break
+          def one(p):
+              try: return p,strip(g(f'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={p}').decode('utf8','ignore'))
+              except Exception: return p,''
+          with ThreadPoolExecutor(6) as x: L=list(x.map(one,range(64277,63277,-1)))
+          print('RES got',sum(bool(t) for _,t in L))
+          for p,x in L:
+              if 'Result of Yield/Price Based Auction of State Government' not in x: continue
+              d=re.search(r'Date : (\w+ \d+, \d{4})',x)[1]
+              mh=re.findall(r'([\d.]+)/([\d.]+) Re-issue of ([\d.]+% Maharashtra SGS \d{4})',x); i=x.find('Maharashtra'); 
+              ten=re.findall(r'(?:([\d.]+)/([\d.]+)) Re-issue of ([\d.]+% [A-Z][\w &]+? (?:SGS|SDL) 203[67])',x)
+              print('RES',d,'MH',[(b,a) for _,a,b in mh],'NEW',x[i-6:i+130] if i>0 else '','| 10y',[(b,a) for _,a,b in ten],re.findall(r'(\d\.\d\d) 10 ',x))
           P
           python3 t.py
