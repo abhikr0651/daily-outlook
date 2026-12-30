@@ -34,7 +34,7 @@ window.PULSE = (() => {
       })};
     },
     liquidity: () => ({heads: ['Measure', 'Latest', '1 week', '1 month', '1 year'], rows: of('liquidity').map(r => [{t: r.name, ...under(r, has(r.value) ? r.detail : 'Not available')}, value(r), move(r, 'w1'), move(r, 'm1'), move(r, 'y1')])}),
-    funds: () => ({heads: ['Fund type', '1 month, annualised', '3 months, annualised', '3-month return'], rows: of('funds').map(r => [{t: r.name, ...under(r)}, pc(r.prior), pc(r.value), pc(r.d1)])}),
+    funds: () => ({heads: ['Fund type', '1 month, annualised', '3 months, annualised', '6 months, annualised'], rows: of('funds').map(r => [{t: r.name, ...under(r)}, pc(r.prior), pc(r.value), pc(r.m1)])}),
     metals: () => ({heads: ['Metal', 'Price', '1 day', '1 week', '1 month', '1 year'], rows: of('metals').map(r => [{t: `${r.name} (${r.unit})`, ...under(r, has(r.value) ? r.detail : 'Not available')}, value(r), ...['d1', 'w1', 'm1', 'y1'].map(k => move(r, k))]), tone: true}),
   };
   const trend = k => rows('trend').filter(r => has(r[k])).map(r => ({d: day(r.date), v: +r[k], ...(has(r[k + '_low']) ? {lo: +r[k + '_low'], hi: +r[k + '_high']} : {})}));

@@ -315,7 +315,7 @@ if attempt('NSDL', lambda: (fpi(), 1)) is None: add('liquidity', 'Foreign invest
 CODES = {'Overnight funds': (119110, 119833, 145536, 145810, 146141, 146675), 'Liquid funds': (119091, 119800, 120197, 118701, 119766, 120389), 'Money market funds': (119092, 119821, 120211, 118719, 119746, 147567),
          'Short duration funds': (119016, 119816, 120754, 119739, 118796, 118407), 'Gilt funds': (119707, 119116, 120590, 118672, 119759, 118464)}
 def amfi():
-    """{code: {day: value}} from AMFI, the fund industry's own body: the last week, and the weeks that the 1-month and 3-month returns start from."""
+    """{code: {day: value}} from AMFI, the fund industry's own body: the last week, and the weeks that the 1-month, 3-month and 6-month returns start from."""
     want = {str(c) for l in CODES.values() for c in l}; out = {}
     def part(z):
         got = 0
@@ -323,7 +323,7 @@ def amfi():
             c = l.strip().split(';'); got += len(c) > 7
             if c[0] in want: out.setdefault(int(c[0]), {})[dt.datetime.strptime(c[-1], '%d-%b-%Y').date()] = float(c[-2])
         if got < 1000: raise RuntimeError('AMFI history file not understood')
-    with ThreadPoolExecutor(3) as x: list(x.map(part, ((7, 0), (42, 30), (103, 91))))
+    with ThreadPoolExecutor(3) as x: list(x.map(part, ((7, 0), (42, 30), (103, 91), (196, 182))))
     return out
 A = attempt('AMFI fund values', amfi, {})
 def ret(n, end, days):      # (total, annualised) return; the base is the last value on or before the start, at most a week older
@@ -333,8 +333,9 @@ def ret(n, end, days):      # (total, annualised) return; the base is the last v
 for k, cs in CODES.items():
     navs = [(c, A[c]) for c in cs if c in A]
     if len(navs) >= 4:
-        end = min(max(n) for _, n in navs); m, q = ([x for _, n in navs if (x := ret(n, end, z))] for z in (30, 91)); med = lambda l, i: round(statistics.median([x[i] for x in l]), 2) if len(l) >= 4 else None
-        add('funds', k, med(q, 1), end, 'AMFI net asset values', 2, prior=med(m, 1), d1=med(q, 0), detail=f'Median of {len(navs)} large direct plans')
+        end = min(max(n) for _, n in navs); m, q, h = ([x for _, n in navs if (x := ret(n, end, z))] for z in (30, 91, 182)); med = lambda l, i: round(statistics.median([x[i] for x in l]), 2) if len(l) >= 4 else None
+        add('funds', k, med(q, 1), end, 'AMFI net asset values', 2, prior=med(m, 1), m1=med(h, 1), detail=f'Median of {len(navs)} large direct plans')
+        print('funds', k, 'to', end, '| 6 months, by plan:', [(c, (b := max(d for d in n if d <= end - D(182))).isoformat(), n[b], n[max(d for d in n if d <= end)], round(ret(n, end, 182)[1], 2)) for c, n in navs if ret(n, end, 182)])
     else: add('funds', k, source='AMFI net asset values'); problems.append(f'{k}: only {len(navs)} funds found in the AMFI file')
 
 # ---- Gold and silver
