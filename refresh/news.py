@@ -27,7 +27,9 @@ HOUSES = re.compile(r"\b(morgan stanley|jp\s?morgan|goldman(?: sachs)?|IMF|inter
 SECTORS = [('Core sectors', r'core (?:sector|industries|infrastructure)'), ('Steel', r'steel(?:makers?)?|JSW steel|SAIL'), ('Cement', r'cement|ultratech'), ('Coal', r'coal|coking coal'), ('Electricity', r'electricity|power (?:demand|generation|output|consumption|capacity|plants?|sector|supply|tariffs?|producers?|projects?|ministry)|thermal power|discoms?|NTPC|renewable energy|peak demand'),
  ('Refinery products', r'(?:oil )?refiner(?:y|ies|s)|LPG|refining|petroleum products?|petrol|diesel|fuel (?:demand|consumption|sales|exports?)|OMCs?'), ('Natural gas', r'natural gas|LNG|city gas|gas (?:output|production|prices?|supply|supplies|demand|imports?)'), ('Fertilisers', r'fertili[sz]ers?|urea|DAP'), ('Crude oil', r'crude (?:oil )?(?:output|production|imports?)|domestic crude|ONGC|oil (?:output|production|exploration|imports?)')]
 items, sector_items, LOG = [], [], {}
+TRUSTS = ('Google REIT', 'Google REIT results', 'Google InvIT', 'Google InvIT private', 'ET Realty', 'ET Realty Commercial', 'CNBC-TV18 Property', 'CNBC-TV18 Business')
 for i in C['items']:
+    if i['source'] in TRUSTS: continue      # read for the REITs and InvITs section only
     src = site(i)
     if i['source'].startswith('Google') and src in ('BusinessLine', 'The Economic Times', 'Mint', 'Business Standard', 'The Hindu', 'CNBC-TV18'): continue      # read from their own feeds, whose dates are right; the search gives some old stories a new date
     if not src or src == 'RBI' or not i['title']: continue      # RBI's own releases are figures, already on the page
@@ -173,18 +175,39 @@ def core(most=4):
         name = next((n for n, p in SECTORS if re.search(rf'\b(?:{p})\b', t, re.I)), None); angle = [a for a, p in ANGLES if re.search(rf'\b(?:{p})\b', t, re.I)]
         if name and angle: pool.append((2 * len(angle) + min(5, len({m.lower() for m in BIG.findall(t)})) + 3 * bool(re.search(r"\bindia(?:'s|’s)\b", t, re.I) and re.search(r'output|production|demand|consumption|capacity', t, re.I)) - 5 * bool(STATE.search(t)) - (NOW - when).total_seconds() / 3600 / 12, when, name, t, src, i['link'], set()))
     choose('core', pool, most, 1.5, lambda x: x[2], lambda p: 2 if p == 'Refinery products' else 1)
+# ---- REITs and InvITs, listed and private: stories of the last ten days that no outlook has shown
+NAMES = [('Embassy REIT', r'embassy (?:office parks )?reit|embassy office parks'), ('Mindspace REIT', r'mindspace'), ('Brookfield India REIT', r'brookfield india|brookfield reit'), ('Nexus Select Trust', r'nexus select'), ('Knowledge Realty Trust', r'knowledge realty'), ('Bagmane REIT', r'bagmane'), ('IndiGrid', r'indigrid'), ('PowerGrid InvIT', r'power ?grid (?:infrastructure investment trust|invit)|pg ?invit'),
+ ('IRB InvIT', r'irb (?:invit|infrastructure trust)'), ('National Highways Infra Trust', r'national highways infra trust|NHIT'), ('Raajmarg InvIT', r'raa?jmarg'), ('Cube Highways Trust', r'cube highways'), ('Vertis InvIT', r'vertis'), ('Capital Infra Trust', r'capital infra trust'), ('Altius InvIT', r'altius'), ('Indus Infra Trust', r'indus infra trust'), ('Energy Infrastructure Trust', r'energy infrastructure trust'), ('Interise Trust', r'interise'), ('Anantam Highways Trust', r'anantam'), ('Shrem InvIT', r'shrem'), ('Anzen InvIT', r'anzen'), ('Oriental InfraTrust', r'oriental infratrust'),
+ ('NDR InvIT', r'NDR (?:InvIT|warehousing)'), ('SM REIT', r'SM REITs?|small and medium REITs?|propshare'), ('Rules', r'SEBI|CBDT|RBI'), ('InvITs', r'InvITs?|infrastructure investment trusts?'), ('REITs', r'REITs'), ('Office market', r'office (?:leasing|space|vacancy|rentals?|demand)|(?:mall|retail|warehous\w+) (?:leasing|occupancy|vacancy)')]
+FACTS = [(12, r'occupanc\w+|vacanc\w+|tenan\w+|NOI|net operating income|revenues?|distribut\w+|DPU|leas(?:e|es|ed|ing)|rentals?|msf|(?:mn|million) sq ?ft|expir\w+|toll (?:revenue|collections?)'), (11, r'acquir\w+|acquisition|fund ?rais\w+|raises?|NCDs?|bonds?|debt|rating|FPO|IPO|public offer|offer for sale|draft papers|DRHP|refinanc\w+|conversion|sponsor|assets?|units?|crore')]
+NOT = re.compile(r"\b(share price|stocks?|shares|buy|sell|upside|target|rated|initiates?|explained|explainer|what (?:is|are)|how|why|meaning|which|where to|mutual funds?|index fund|ETFs?|vs|conference|CEO|trading plan|analysis|taxation|tax rules|check|need to know|investors should|ASX|TSX|NYSE|NSEI|upcoming IPOs|advises|invest(?:ing)? in)\b|\?", re.I)
+PRESS = {**SITES, 'moneycontrol.com': 'Moneycontrol', 'businesstoday.in': 'Business Today', 'indianexpress.com': 'Indian Express', 'timesofindia.indiatimes.com': 'The Times of India'}
+def reit(most=4):
+    host = lambda i: (i.get('publisher') or re.sub(r'^https?://', '', i['link']).split('/')[0]).removeprefix('www.'); every = [(i, stems(i['title']), host(i)) for i in C['items'] if i['source'] in TRUSTS]; pool, seen = [], {}
+    for d, rows in shown.items():
+        for r in rows:
+            if d < TODAY and r['kind'] == 'reit': seen[r['body'].split('. ')[0]] = d
+    for i, w, h in every:
+        t = i['title']; when = dt.datetime.fromisoformat(i['published']); src = next((n for d, n in PRESS.items() if h == d or h.endswith('.' + d)), None)
+        name = next((n for n, p in NAMES if re.search(rf'\b(?:{p})\b', t, re.I)), None); f = [x for x, p in FACTS if re.search(rf'\b(?:{p})\b', t, re.I)]
+        if not src or src == 'Business Standard' or not name or not f or NOT.search(t) or when > NOW + D(minutes=10) or old(i): continue
+        if name in ('Rules', 'REITs') and not (re.search(r'\b(?:REITs?|InvITs?)\b', t, re.I) and (INDIA.search(t) or name == 'Rules')) or name == 'Office market' and not re.search(r'\b(?:india\w*|top (?:six|seven|eight|\d) cities|bengaluru|mumbai|hyderabad|delhi|NCR|pune|chennai|GCCs?)\b', t, re.I): continue
+        # The news search gives some old stories a new date, so a story known only from it needs a second publisher.
+        if i['source'].startswith('Google') and src not in ('Reuters', 'Bloomberg') and len({k for _, x, k in every if alike(w, x)}) < 2: continue
+        if name in seen and when.date().isoformat() <= seen[name]: continue      # a trust comes back only with news later than the day it was last shown
+        pool.append((f[0] + len(f) - 1 - (4 if name == 'Office market' else 0) + (1 if not i['source'].startswith('Google') else 0) + .5 * bool(re.search(r'\d', t)) - (NOW - when).total_seconds() / 86400 * .6, when, name, t, src, i['link'], set()))
+    choose('reit', pool, most, 3, lambda x: x[2], lambda p: 1)
 # The outlook is the morning's. After the close, and on a day without trading, its stories stay as they are; what is published then goes into the next outlook, once.
-KINDS4 = ('debt', 'domestic', 'international', 'core')
 trading = NOW.weekday() < 5 and TODAY not in SHUT; latest = max((d for d in shown if d <= TODAY and any(r.get('now') for r in shown[d])), default=None)
 if latest and (not trading or latest == TODAY and NOW.time() >= dt.time(15, 30)):
     for r in shown[latest]:
         if r.get('now'): add(r['kind'], r['headline'], r['body'], r['source'], r['link'])
 else:
-    debt(); domestic(); international(); core()
+    debt(); domestic(); international(); core(); reit()
     day_rows = {r['link']: {k: v for k, v in r.items() if k != 'now'} for r in shown.get(TODAY, [])}      # everything today's page has shown, with the present list marked
     for r in ROWS: day_rows[r['link']] = dict(r)
     here = {r['link'] for r in ROWS}; shown[TODAY] = [dict(r, now=1) if l in here else r for l, r in day_rows.items()]
-json.dump({d: shown[d] for d in sorted(shown)[-12:]}, open(SHOWN, 'w'), ensure_ascii=False, indent=0)
+json.dump({d: shown[d] for d in sorted(shown)[-20:]}, open(SHOWN, 'w'), ensure_ascii=False, indent=0)
 # ---- the outlook: this run's figures in sentences
 num = lambda v: float(v) if v not in (None, '') else None
 day = lambda s: f'{dt.date.fromisoformat(s):%-d %B}'

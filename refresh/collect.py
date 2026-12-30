@@ -377,7 +377,7 @@ macro('IIP growth', iip, 'MoSPI')
 
 # ---- headline candidates
 # A search of Google News, for publishers without an open feed; news.py keeps only the publishers it knows. The window covers a weekend.
-def google(q): return 'https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q=' + urllib.parse.quote(q + f' when:{4 if TODAY.weekday() in (0, 5, 6) else 3}d')
+def google(q, days=4 if TODAY.weekday() in (0, 5, 6) else 3): return 'https://news.google.com/rss/search?hl=en-IN&gl=IN&ceid=IN:en&q=' + urllib.parse.quote(q + f' when:{days}d')
 FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/default.rss',
  'ET Bonds': 'https://economictimes.indiatimes.com/markets/bonds/rssfeeds/2146846.cms',
  'ET Markets': 'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms',
@@ -426,8 +426,17 @@ FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/de
  'Google MS': google('"Morgan Stanley" (yields OR Fed OR inflation OR "rate hike" OR "rate cut" OR GDP OR dollar)'),
  'Google JPM': google('("JPMorgan" OR "JP Morgan") (yields OR Fed OR inflation OR "rate hike" OR "rate cut" OR GDP OR "emerging market bonds")'),
  'Google IMF': google('IMF (growth OR inflation OR debt OR outlook OR economy) (site:imf.org OR site:reuters.com OR site:bloomberg.com OR site:cnbc.com)'),
+ 'Google REIT': google('India REIT (Embassy OR Mindspace OR Brookfield OR Nexus OR "Knowledge Realty" OR Bagmane)', 10),
+ 'Google REIT results': google('India (REIT OR InvIT) (distribution OR NOI OR occupancy OR leasing OR acquisition OR revenue OR SEBI)', 10),
+ 'Google InvIT': google('InvIT (IndiGrid OR PowerGrid OR IRB OR "Cube Highways" OR "National Highways" OR Vertis OR "Capital Infra" OR Raajmarg OR Altius OR NHAI)', 10),
+ 'Google InvIT private': google('InvIT ("privately listed" OR unlisted OR private OR raises OR units) India', 10),
+ 'ET Realty': 'https://realty.economictimes.indiatimes.com/rss/topstories',
+ 'ET Realty Commercial': 'https://realty.economictimes.indiatimes.com/rss/commercial',
+ 'CNBC-TV18 Property': 'https://www.cnbctv18.com/commonfeeds/v1/cne/rss/real-estate.xml',
+ 'CNBC-TV18 Business': 'https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml',
  'Google Core': google('India (steel OR cement OR fertiliser OR electricity OR refinery OR coal OR "natural gas") (output OR demand OR prices OR capacity)'),
  'RBI': 'https://www.rbi.org.in/pressreleases_rss.xml'}
+TRUSTS = ('Google REIT', 'Google REIT results', 'Google InvIT', 'Google InvIT private', 'ET Realty', 'ET Realty Commercial', 'CNBC-TV18 Property', 'CNBC-TV18 Business')      # few stories each, so ten days of them
 def feed(kv):
     n, u = kv
     def go():
@@ -436,7 +445,7 @@ def feed(kv):
             f = lambda t: text(html.unescape(re.sub(r'<!\[CDATA\[|\]\]>', '', (re.findall(rf'(?s)<{t}[^>]*>(.*?)</{t}>', i) or [''])[0])).encode())
             p = email.utils.parsedate_tz(f('pubDate'))
             when = dt.datetime.fromtimestamp(email.utils.mktime_tz(p) - (19800 if n == 'RBI' else 0), IST) if p else None
-            if when and NOW - when < dt.timedelta(days=5): out.append(dict(source=n, published=when.isoformat(timespec='minutes'), title=re.sub(r' - [^-]{3,40}$', '', f('title')) if n.startswith('Google') else f('title'), summary=f('description')[:700], link=f('link'), publisher=(re.findall(r'<source url="https?://([^/"]+)', i) or [''])[0]))
+            if when and NOW - when < dt.timedelta(days=10 if n in TRUSTS else 5): out.append(dict(source=n, published=when.isoformat(timespec='minutes'), title=re.sub(r' - [^-]{3,40}$', '', f('title')) if n.startswith('Google') else f('title'), summary=f('description')[:700], link=f('link'), publisher=(re.findall(r'<source url="https?://([^/"]+)', i) or [''])[0]))
         return out[:100 if n.startswith('Google') else 60 if n != 'RBI' else 12]
     return attempt('Feed ' + n, go, [])
 with ThreadPoolExecutor(8) as x: items = [i for l in x.map(feed, FEEDS.items()) for i in l]

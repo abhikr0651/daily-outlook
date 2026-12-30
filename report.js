@@ -161,7 +161,7 @@
     const cautionOf = id => document.querySelector(`#${id} .do-sub`)?.textContent || '';
     const debt = () => newsBlock('Debt markets', 'debt'), core = () => newsBlock('Core sector news', 'core');
     const about = small('Figures come from public sources and may be delayed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. G-sec, T-bill and SDL yields are CCIL’s closing yields. AAA yields are value-weighted averages of recent NSE and BSE trades in government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Global yields are from CNBC, and ANBIMA for Brazil. All market tables show the last close before today. Brent is one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
-    const P = window.PULSE;
+    const P = window.PULSE, trusts = news.some(r => r.kind === 'reit');
     if (P && rowsOf('radar').length) {
       const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));
       const inflation = {...t.inflation, heads: t.inflation.heads.slice(0, 3), rows: t.inflation.rows.map(r => [{t: T(r[0]), s: T(r[3])}, r[1], r[2]])};
@@ -179,8 +179,8 @@
         grid('Net liquidity, foreign exchange reserves and foreign debt flows', t.liquidity),
         grid('Money market, short duration and gilt funds', t.funds, 'Median of up to six large direct plans. Past returns, not portfolio yields. Short duration and gilt funds move with bond prices.')]);
       newPage();
-      fill(50, [head('Metals and what lies ahead'), grid('Gold and silver', t.metals), side(plot(P.C.gold), plot(P.C.silver)),
-        prose('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views')), grid('RBI and Fed decisions', t.dates), about]);
+      fill(50, [head(trusts ? 'Metals, REITs, InvITs and what lies ahead' : 'Metals and what lies ahead'), grid('Gold and silver', t.metals), side(plot(P.C.gold), plot(P.C.silver)),
+        prose('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views')), trusts ? side(newsBlock('REIT and InvIT news', 'reit'), grid('RBI and Fed decisions', t.dates), .56) : grid('RBI and Fed decisions', t.dates), about]);
     } else { newPage(); fill(50, [side(debt(), core()), prose('What the RBI and the Fed said', ['rbi', 'fed']), about]); }
 
     p.each((i, all) => { p.line([[M, PH - FOOT + 6], [PW - M, PH - FOOT + 6]], LINE); p.text('IIFL Capital Daily Outlook', M, PH - FOOT + 20, {size: 7.5, color: SOFT}); p.text(`Page ${i} of ${all}`, PW - M, PH - FOOT + 20, {size: 7.5, color: SOFT, align: 'right'}); });

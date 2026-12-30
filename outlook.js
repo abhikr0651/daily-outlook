@@ -70,11 +70,11 @@ dash.draw('t-macro', tb => {
     }
   }
 });
-for (const kind of ['debt', 'domestic', 'international', 'core', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
+for (const kind of ['debt', 'domestic', 'international', 'core', 'reit', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
   const q = dash.data('news'); el.replaceChildren();
   if (q.status === 'loading') return;
   const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];
-  if (!rows.length) { const p = document.createElement('p'); p.textContent = q.status === 'ok' ? 'No items to show at the moment.' : 'This text could not be loaded.'; el.append(p); return; }
+  if (!rows.length) { const p = document.createElement('p'); p.textContent = q.status === 'ok' ? (kind === 'reit' ? 'No new REIT or InvIT news since the last outlook.' : 'No items to show at the moment.') : 'This text could not be loaded.'; el.append(p); return; }
   for (const r of rows) {
     const a = document.createElement('article');
     if (r.headline) { const h = document.createElement('h3'); h.textContent = r.headline; a.append(h); }
