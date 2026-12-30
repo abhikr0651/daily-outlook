@@ -227,16 +227,24 @@ def brazil():      # {day: {maturity: yield}} from ANBIMA, whose indicative rate
         if x: out[d] = x
         if len(out) == 2: return out
     raise RuntimeError('fewer than two daily files')
+CLOSES = load('closes10.json')
 def global10(n, w):
     """(yield, change in bps, day) at the last close before today"""
     if n == 'Brazil':
         a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 1), d
     h = {d: v for d, v in (PAST.get(n) or dict(attempt(f'CNBC {n} 10-year history', lambda: bars(CNB[n], w), []))).items() if d < TODAY}; q = Z.get(CNB[n])
     if q and q['prev'] and (p := last_open(quoted(q, w) - dt.timedelta(1), w)) < TODAY and p > max(h, default=dt.date.min): h[p] = q['prev']      # the history can be a day behind
+    h = {**{dt.date.fromisoformat(k): x for k, x in CLOSES.get(n, {}).items() if dt.date.fromisoformat(k) < TODAY}, **h}      # a close seen earlier is not lost when the history leaves it out
+    CLOSES[n] = {k.isoformat(): h[k] for k in sorted(h)[-12:]}
     d = max(h); e = last_open(d - dt.timedelta(1), w); return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
 for n in (k for k in CNB if k != 'India'):
-    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'
-    add('yields', n, v, d, src, 1, ch, 'bps', where=w)
+    w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'; due = last_open(TODAY - dt.timedelta(1), w); wait = ''
+    if d and d < due:      # the usual source is late: a note that the close is awaited, or for Canada the central bank's close of the same benchmark bond. Other official yields are measured differently and would look like a jump.
+        o = {k: x for k, x in OFF.get(n, {}).items() if k < TODAY and n == 'Canada'}; k = max(o, default=d); e = last_open(k - dt.timedelta(1), w)
+        if k > d: v, ch, d, src = o[k], round((o[k] - o[e]) * 100, 1) if e in o else None, k, OFFICIAL[n][1]
+        if d < due: wait = f'{due:%-d %b} close awaited'
+        print(n, '10-year was late:', d, v, src, wait)
+    add('yields', n, v, d, src, 1, ch, 'bps', wait, where=w)
     if n in OFFICIAL:
         both = max((x for x in OFF[n] if x in PAST[n]), default=None); check(f'{n} 10-year yield', both and round(PAST[n][both], 4), 'CNBC', both and OFF[n][both], OFFICIAL[n][1], OFFICIAL[n][2], 'bps', both)
     else: check(f'{n} 10-year yield', v, src, second(CNB[n], d, w) if n == 'Brazil' else None, 'CNBC' if n == 'Brazil' else '', 15, 'bps', d, 'no second source')
@@ -418,6 +426,7 @@ def feed(kv):
         return out[:60 if n != 'RBI' else 12]
     return attempt('Feed ' + n, go, [])
 with ThreadPoolExecutor(8) as x: items = [i for l in x.map(feed, FEEDS.items()) for i in l]
+store('closes10.json', CLOSES)
 # The latest weekly reserves figure, since news items often repeat an older week's.
 def reserves():
     for s in press():
