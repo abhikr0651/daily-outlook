@@ -61,9 +61,9 @@
     <section class="do-card" id="chart-nifty" data-embeddable><h2>Nifty 50 close</h2><p class="do-sub">One year, daily closes</p><div class="do-chart dash-skeleton" data-draw="chartnifty" data-source="history"></div></section>
   </div>
   <div class="do-three">
-    <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change">Bps</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
+    <section class="do-card" id="gsec" data-embeddable><h2>G-Sec and bond yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Security</th><th data-field="value">Yield %</th><th data-field="change">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-gsec"></tbody></table></div></section>
     <div class="do-stack">
-      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><p class="do-sub">Change in basis points.</p><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
+      <section class="do-card" id="yields" data-embeddable><h2>Global 10-year yields</h2><div class="do-scroll"><table data-source="quotes" data-row-key="name"><thead><tr><th data-field="name">Country</th><th data-field="value">Yield %</th><th data-field="change">Bps (change from previous close)</th></tr></thead><tbody data-draw="t-yields"></tbody></table></div></section>
       <section class="do-card" id="macro" data-embeddable><h2>Economic indicators</h2><p class="do-sub">Year on year. Each line shows its own two latest months.</p><div class="do-scroll"><table data-source="macro" data-row-key="indicator"><thead><tr><th data-field="indicator">Indicator</th><th data-field="prior">Previous</th><th data-field="latest">Latest</th></tr></thead><tbody data-draw="t-macro"></tbody></table></div></section>
     </div>
     <div class="do-stack">
@@ -78,7 +78,7 @@
     <section class="do-card" id="international"><h2>International news</h2><p class="do-sub">Rate drivers, fiscal news, geopolitical flashpoints and the big houses’ views. Each story shows its date.</p><div class="do-text" data-draw="n-international" data-source="news"></div></section>
   </div>
   <p class="do-foot"><b>Sources:</b> <span data-draw="src-outlook"></span></p>
-  <p class="do-foot">Figures may be delayed. A date under a name marks a figure that is not from the previous close; “stale” means it is two or more expected updates behind, counted in Indian working days. AAA yields are averages of the last three days’ trades (five if there are few) in bonds of government-backed AAA companies, weighted by value. Their spread first puts the G-sec yield on the same once-a-year basis, so it is smaller than a simple subtraction. Commodities are futures: each is one named contract, for both the price and the change.</p>
+  <p class="do-foot">Figures may be delayed. A date under a name marks a figure that is not from the previous close; “stale” means it is two or more expected updates behind, counted in Indian working days. AAA yields are averages of the last three days’ trades (five if there are few) in bonds of government-backed AAA companies, weighted by value. Their spread first puts the G-sec yield on the same once-a-year basis, so it is smaller than a simple subtraction. Maharashtra has no 10-year bond in the market data, so its 10-year SDL yield is worked out on a straight line between its nearest bonds either side of 10 years. Commodities are futures: each is one named contract, for both the price and the change.</p>
 </main>
 <section class="do-main" id="macrorates" hidden>
   <h2 class="p-head">Policy watch</h2>

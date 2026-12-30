@@ -154,12 +154,12 @@
     const P = window.PULSE, sources = (...k) => small('Sources: ' + k.map(x => P.SRC[x]()).join(' '));
     trim(93, () => [
       side(plot(daily('India 10-year benchmark yield, one year (%)', 'India 10 yr', 2, 2), 84), plot(daily('Nifty 50 close, one year', 'Nifty 50', 0, 0), 84)),
-      side(stack(market('G-Sec, T-bill and SDL yields', 'Security', 'Bps', 'gsec'), market('Global 10-year yields', 'Country', 'Bps', 'yields')), stack(market('Indian indices and the rupee', 'Market', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), market('Commodities', 'Commodity', 'Change %', 'commodities'), facts)),
+      side(stack(market('G-Sec, T-bill and SDL yields', 'Security', 'Bps (change from previous close)', 'gsec'), market('Global 10-year yields', 'Country', 'Bps (change from previous close)', 'yields')), stack(market('Indian indices and the rupee', 'Market', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), market('Commodities', 'Commodity', 'Change %', 'commodities'), facts)),
       side(newsBlock('Domestic news', 'domestic'), newsBlock('International news', 'international'), .46), sources('market')], ['international', 'domestic']);
 
     // The other pages
     const debt = () => newsBlock('Debt Markets: Key Highlights', 'debt'), core = () => newsBlock('Core sector news', 'core');
-    const about = small('Figures may be delayed. A date under a name marks a figure that is not from the previous close; “stale” means it is two or more expected updates behind, counted in Indian working days. AAA yields are value-weighted averages of recent trades in bonds of government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Commodities are futures, each one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
+    const about = small('Figures may be delayed. A date under a name marks a figure that is not from the previous close; “stale” means it is two or more expected updates behind, counted in Indian working days. AAA yields are value-weighted averages of recent trades in bonds of government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. The 10-year SDL yield is worked out between Maharashtra’s nearest bonds either side of 10 years. Commodities are futures, each one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
     const trusts = news.some(r => r.kind === 'reit');
     if (P && rowsOf('radar').length) {
       const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));

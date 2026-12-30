@@ -290,6 +290,7 @@ def trades():      # after the close at 5 pm the table holds the day's last trad
     if not shut(TODAY) and dt.time(17, 5) <= NOW.time():
         s = urllib.request.urlopen(urllib.request.Request('https://www.ccilindia.com/rbi-nds-om1?p_p_id=com_ccil_ndsom_entire_CCILNdsOM_EntirePortlet_INSTANCE_uzhk&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=ndsom&p_p_cacheability=cacheLevelPage', b'', {'User-Agent': UA}), timeout=30).read()
         got = {f'{float(m[1]):.2f}% GS {m[2]}': r['lty'] for r in json.loads(json.loads(s)['result1']) if r.get('lty') and r.get('book_indc') == 'RGLR' and (m := re.fullmatch(r'(\d\d\.\d\d) GS (\d{4})', r['ismt_idnt'].strip()))}
+        got.update({f'{float(m[1]):.2f}% Maharashtra SGS {m[2]}': r['lty'] for r in json.loads(json.loads(s)['result1']) if r.get('lty') and r.get('book_indc') == 'RGLR' and (m := re.fullmatch(r'(\d\d\.\d\d) MH S(?:GS|DL) (\d{4})', r['ismt_idnt'].strip()))})
         if got: own[TODAY.isoformat()] = got; store('last_trades.json', dict(sorted(own.items())[-40:]))
     return own
 CC = attempt('CCIL yields', ccil, None) or load('ccil.json'); LT = attempt('CCIL trades', trades, None) or load('last_trades.json')
@@ -319,7 +320,32 @@ for d, v in own.get('6.94% GS 2036', {}).items():
     if d < TODAY.isoformat(): bench[d] = v
 store('in10.json', bench)
 
-close('SDL 10 yr', '10Y')
+# ---- The 10-year state loan (SDL) is Maharashtra's. The state sells no 10-year bond, so unless one of its bonds with 9 to 11 years left has a yield that day,
+# the figure is on a straight line between its nearest bonds either side of 10 years, with both yields from the same day.
+def maharashtra():
+    own = load('maharashtra.json') or {'matures': {}, 'yields': {}}; Y, M8 = own['yields'], own['matures']; n = 0
+    for d, x in LT.items():
+        for b, y in x.items():
+            if 'Maharashtra' in b: Y.setdefault(d, {})[b] = y
+    for s in press(80):      # cut-off yields at the RBI's auctions
+        if 'Result of Yield/Price Based Auction of State Government' not in s: continue
+        d = released(s).isoformat()
+        for y, b, day in re.findall(r'[\d.]+/([\d.]+) Re-issue of ([\d.]+% Maharashtra SGS \d{4}), issued on ([A-Z][a-z]+ \d{1,2}, \d{4})', text(s.encode())): Y.setdefault(d, {})[b] = float(y); M8[b] = longdate(day).replace(year=int(b[-4:])).isoformat()
+        n += 1
+        if n == 2: break
+    for d, x in CC.items():
+        for b, y in x.values():
+            if 'Maharashtra' in b: Y.setdefault(d, {})[b] = y
+    own['yields'] = dict(sorted(Y.items())[-40:]); store('maharashtra.json', own); return own
+MH = attempt('Maharashtra yields', maharashtra, None) or load('maharashtra.json') or {'matures': {}, 'yields': {}}
+def ten(day):      # (yield, note) at 10 years, or None
+    d = dt.date.fromisoformat(day); pts = sorted(((dt.date.fromisoformat(MH['matures'][b]) - d).days / 365.25, y, b) for b, y in MH['yields'].get(day, {}).items() if b in MH['matures'])
+    if near10 := min((p for p in pts if 9 <= p[0] <= 11), key=lambda p: abs(p[0] - 10), default=None): return near10[1], near10[2]
+    lo = max((p for p in pts if 4 <= p[0] < 10), default=None); hi = min((p for p in pts if 10 < p[0] <= 16), default=None)
+    return (round(lo[1] + (hi[1] - lo[1]) * (10 - lo[0]) / (hi[0] - lo[0]), 4), f'Maharashtra, estimated from its {lo[2][-4:]} and {hi[2][-4:]} bonds') if lo and hi else None
+got = next(((d, v) for d in sorted(MH['yields'], reverse=True) if d < TODAY.isoformat() and (v := ten(d))), None)
+if got: was = ten(last_open(dt.date.fromisoformat(got[0]) - dt.timedelta(1)).isoformat()); add('gsec', 'SDL 10 yr', got[1][0], dt.date.fromisoformat(got[0]), 'CCIL and RBI auctions', 9, round((got[1][0] - was[0]) * 100, 2) if was else None, 'bps', got[1][1]); print('SDL', got, MH['yields'][got[0]])
+else: add('gsec', 'SDL 10 yr', None, None, 'CCIL and RBI auctions', 9)
 SPREAD = {}; TB = CC.get(LAST.isoformat(), {}).get('364D') if LAST else None; BILL = TB[1] if TB else BILLS[max(BILLS)] if BILLS and (TODAY - max(BILLS)).days < 45 else None      # T-bill yields count interest once a year, like corporate bonds
 for y in (1, 3, 5, 10):
     ser = {dt.date.fromisoformat(d): v for d, v in K['levels'].get(f'aaa{y}', {}).items()}; d = max((x for x in ser if x < TODAY), default=None)

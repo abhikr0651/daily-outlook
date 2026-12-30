@@ -19,7 +19,7 @@ window.PULSE = (() => {
   // Under a name: its note, and the date of a figure that is not from the previous close.
   const under = (r, note = '') => ({s: [note, window.DAYS.off(r)].filter(Boolean).join('; '), w: stale(r) && has(r.value)});
   const T = {
-    banks: () => ({heads: ['Central bank', 'Policy rate', 'Last change', 'Next decision', '10-year yield', 'Change, bps'], rows: of('cb').map(r => {
+    banks: () => ({heads: ['Central bank', 'Policy rate', 'Last change', 'Next decision', '10-year yield', 'Bps (change from previous close)'], rows: of('cb').map(r => {
       const y = rows('quotes').find(q => q.name === ({'Euro area': 'Germany', India: 'India 10 yr benchmark'}[r.name] || r.name)) || {};
       return [{t: r.name, s: r.detail}, value(r), {t: has(r.d1) ? `${sign(r.d1)}${n(r.d1, 0)} bps` : '—', s: r.asof ? dmy(day(r.asof)) : ''}, has(r.prior_asof) ? dmy(day(r.prior_asof)) : '—', {t: pc(y.value), s: window.DAYS.off(y)}, has(y.change) ? sign(y.change) + n(y.change, 2) : '—'];
     })}),
@@ -52,7 +52,7 @@ window.PULSE = (() => {
   const from = (id, keep) => [...new Set(rows(id).filter(keep).map(r => r.source).filter(Boolean))].join(', ');
   const weekly = () => { const w = rows('history').filter(r => r.series === 'India 10 yr' && r.label === 'weekly').pop(); return w ? `RBI weekly figures to ${d3.utcFormat('%-d %B')(day(w.date))}, then ` : ''; };
   const SRC = {
-    market: () => `G-sec, T-bill and SDL yields: CCIL. Global 10-year yields: ${from('quotes', r => r.block === 'yields')}. Indian indices: NSE. USD/INR: RBI/FBIL. Global markets and commodities: CNBC. Economic indicators: MoSPI and the Office of the Economic Adviser. Nifty chart: NSE and CNBC. 10-year chart: ${weekly()}CNBC and CCIL daily closes.`,
+    market: () => `G-sec and T-bill yields: CCIL. SDL yield: CCIL and RBI auctions. Global 10-year yields: ${from('quotes', r => r.block === 'yields')}. Indian indices: NSE. USD/INR: RBI/FBIL. Global markets and commodities: CNBC. Economic indicators: MoSPI and the Office of the Economic Adviser. Nifty chart: NSE and CNBC. 10-year chart: ${weekly()}CNBC and CCIL daily closes.`,
     aaa: () => 'AAA yields: NSE and BSE trades.',
     policy: () => `Policy rates: the central banks. 10-year yields: ${from('quotes', r => r.block === 'yields')} and CCIL. Inflation: ${from('radar', r => r.section === 'cpi')}.`,
     credit: () => `Commercial paper: F-TRAC. AAA bonds: NSE and BSE trades. Fixed deposits: the companies’ websites. Liquidity and reserves: RBI. Debt flows: NSDL. Funds: AMFI.`,
