@@ -50,7 +50,7 @@ HOME_SUBJECTS = [
  (10, 'core', r'core (?:sector|industries|infrastructure)'), (10, 'pmi', r'PMI'), (9, 'gst', r'GST (?:collections?|revenues?|mop-up)|tax (?:collections?|revenues?|mop-up)'), (10, 'rating', r'sovereign (?:rating|bond)|(?:moody|fitch|S&P)\b.*\b(?:rating|outlook|growth|india)'),
  (9, 'rupee', r'rupee'), (8, 'reserves', r'forex reserves|foreign exchange reserves|forex kitty'), (8, 'liquidity', r'liquidity|OMO|CRR|cash crunch'), (10, 'banks', r'(?:gross |net )?NPAs?|bad[- ]loans?(?: ratio)?|asset quality|financial stability|capital adequacy'), (8, 'flows', r'FPIs?|FIIs?|foreign (?:investors?|inflows?|outflows?|investment)|FDI|capital (?:flows?|inflows?|outflows?)'),
  (8, 'prices', r'inflation|food prices|fuel prices|petrol|diesel|LPG|monsoon|MSP|el ni[nñ]o'), (8, 'oil', r'crude|oil|hormuz|energy (?:security|imports?|supplies)|LNG'), (8, 'trade', r'tariffs?|trade (?:deal|pact|agreement|talks)|FTA|anti-dumping'), (6, 'goods', r'exports?|imports?'),
- (7, 'geopolitics', r'pakistan|sanctions?|border|ceasefire|strikes?|geopolitic\w*|west asia|middle east|foreign ministry|jaishankar'), (7, 'rbi', r'RBI|reserve bank'), (6, 'activity', r'economy|economic|industrial activity|capex|private investment|consumption|unemployment|jobless|jobs data|credit growth|power demand|manufacturing'), (5, 'fin', r'finance ministry|finmin|sitharaman|niti aayog|disinvestment|public debt|states?(?:’|\')? (?:debt|finances?)')]
+ (7, 'geopolitics', r'pakistan|sanctions?|border|ceasefire|strikes?|geopolitic\w*|west asia|middle east|foreign ministry|jaishankar'), (7, 'rbi', r'RBI|reserve bank'), (6, 'activity', r'economy|economic|industrial activity|capex|private investment|consumption|unemployment|jobless|jobs data|credit growth|power demand|manufacturing'), (7, 'fin', r'disinvestment'), (5, 'fin', r'finance ministry|finmin|sitharaman|niti aayog|public debt|states?(?:’|\')? (?:debt|finances?)')]
 DATA = ('services', 'iip', 'cpi', 'wpi', 'gdp', 'core', 'pmi')      # one story is enough for a data release
 WORLD_SUBJECTS = [
  (12, 'bank', r'fed|federal reserve|fomc|ecb|european central bank|bank of england|boe|bank of japan|boj|pboc|people(?:\'|’)s bank|rba|reserve bank of australia|bank of canada|boc|bundesbank|copom|central bank|rate (?:hikes?|cuts?|decision|path|rise)|interest rates?|monetary policy|warsh|lagarde|bailey|ueda|bullock|macklem'),
@@ -91,7 +91,7 @@ def stems(t): return {STEM(w) for w in words(re.sub(r"[’']s\b", '', t))} - {'2
 def alike(a, b, cut=.45): n = len(a & b); return n >= 2 and n >= cut * min(len(a), len(b))
 SHOWN = HERE + '/cache/shown.json'; shown = json.load(open(SHOWN)) if os.path.exists(SHOWN) else {}
 TODAY = NOW.date().isoformat(); PAST = [(r['link'], stems(r['headline'])) for d, rows in shown.items() if d < TODAY for r in rows]
-used, taken, leads, kinds = [], set(), set(), set()
+used, taken, kinds = [], set(), set()
 def old(i): return any(i['link'] == l or alike(stems(i['title']), w, .5) for l, w in PAST)
 def size(t):      # how many publishers carry the story: the best sign that it matters
     w = stems(t); return len({src for x, src, _ in items if alike(w, stems(x['title']))})
@@ -113,8 +113,8 @@ def choose(kind, pool, most, least, place=lambda x: '', caps=lambda p: 9, note='
     for x in pool:
         s, when, k, t, src, link, th = x; w = stems(t); here = place(x)
         if len(got) >= most or s < least: break
-        if (th & taken if kind == 'international' else th and (th <= taken or lead(t) in leads)) or any(alike(w, u) for u in used) or sum(g[1] == here for g in got) >= caps(here) or sum(g[0][4] == src for g in got) >= (4 if kind == 'international' else 3) or home_ and k in kinds or k == 'view' and house(t) in {house(g[0][3]) for g in got} or k == 'view' and sum(g[0][2] == 'view' for g in got) >= 3: continue
-        used.append(w); taken.update(th); leads.add(lead(t)); kinds.add(k) if home_ else None; got.append((x, here))
+        if th & taken or any(alike(w, u) for u in used) or sum(g[1] == here for g in got) >= caps(here) or sum(g[0][4] == src for g in got) >= (4 if kind == 'international' else 3) or home_ and k in kinds or k == 'view' and house(t) in {house(g[0][3]) for g in got} or k == 'view' and sum(g[0][2] == 'view' for g in got) >= 3: continue
+        used.append(w); taken.update(th); kinds.add(k) if home_ else None; got.append((x, here))
     for (s, when, k, t, src, link, th), here in got: add(kind, t, f"{here + '. ' if here else ''}{when:%-d %B}.", src, link)
 DEBT = re.compile(r"\b(bonds?|g-?secs?|gilts?|yields?|t-?bills?|treasury bills?|SDLs?|state (?:loans?|borrowings?)|OMOs?|open market operations?|liquidity|repo|CRR|commercial paper|certificates? of deposit|debentures?|NCDs?|primary dealers?|corporate debt|masala|borrowing calendar|overseas borrowings?|hedging costs?|\w+-backed securities|sovereign (?:debt|rating))\b", re.I)
 def debt(most=4):
