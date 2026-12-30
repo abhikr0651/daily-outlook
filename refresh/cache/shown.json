@@ -910,8 +910,7 @@
 "headline": "China Curbs ‘Cash-for-Clunkers’ Subsidy, Showing Stimulus Limits",
 "body": "China. 30 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-30/china-curbs-cash-for-clunkers-subsidy-showing-stimulus-limits",
-"now": 1
+"link": "https://www.bloomberg.com/news/articles/2026-12-30/china-curbs-cash-for-clunkers-subsidy-showing-stimulus-limits"
 },
 {
 "kind": "core",
@@ -1003,8 +1002,7 @@
 "headline": "Cost disadvantage threatens India’s battery manufacturing ambitions",
 "body": "30 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/economy/cost-disadvantage-threatens-indias-battery-manufacturing-ambitions/article71869546.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/economy/cost-disadvantage-threatens-indias-battery-manufacturing-ambitions/article71869546.ece"
 },
 {
 "kind": "international",
@@ -1012,6 +1010,22 @@
 "body": "United States. 30 December.",
 "source": "Reuters",
 "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOQnNxSmpVUXJyMmh2MHZlanRpM2VMSWVySlM2WTVwSnhzSjMyUGRtcUU5UUlaUE1vSThkbkQ1QnZaM0psallsWUowc3l4RnR5bGJyckpEMHBxVXM4Z2xtX3NJdS00ZXVvemZCOVZZVm1iRGVHdldyU0hTWnZFZF9SVjhCcnA3aEZkU0FpWmdrWDNrZm1BSVc0MU5HcDc5czJpUUE?oc=5",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Govt may consider new bullet train corridor in Budget 2027",
+"body": "30 December.",
+"source": "Mint",
+"link": "https://www.livemint.com/economy/railways-budget-2027-india-next-bullet-train-corridor-11798604974118.html",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "China issues $6 billion in special bonds for goods trade-in funds",
+"body": "China. 30 December.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/markets/bonds/china-issues-6-billion-in-special-bonds-for-goods-trade-in-funds/articleshow/137164410.cms",
 "now": 1
 }
 ]
