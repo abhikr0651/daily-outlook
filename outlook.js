@@ -6,15 +6,14 @@ for (const [id, title, description] of [
   ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
   ['news', 'Headlines and outlook', 'Headlines from the linked publishers, policy summaries and the outlook.'],
   ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
-  ['trend', 'Weekly trends', 'One value a week for a year, behind the Macro and rates charts.'],
+  ['trend', 'Trends over a year', 'Credit yields once a week, gold and silver every day, behind the Macro and rates charts.'],
   ['moves', 'Policy rate moves', 'RBI repo and Fed target changes, behind the policy rate chart.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
     const [head, ...body] = (saved[0]?.table ?? '').split('\n').map(line => line.split('|'));
     return body.map(cells => Object.fromEntries(head.map((k, i) => [k, cells[i] || null])));
   }});
 const day = d3.utcParse('%Y-%m-%d'), dm = d3.utcFormat('%-d %b'), my = d3.utcFormat('%b %y');
-const show = s => { const d = day(s || ''); return d ? dm(d) : '—'; };
-const num = (v, p) => v === null || v === '' || v === undefined ? null : (+v).toLocaleString('en-IN', {minimumFractionDigits: p, maximumFractionDigits: 4});
-const signed = v => (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v);
+const num = (v, p) => (+v).toLocaleString('en-IN', {minimumFractionDigits: p, maximumFractionDigits: p});
+const signed = v => (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(2);
 // Working days: weekends and the exchange holidays saved with the chart history are left out. Shared with the other scripts.
 window.DAYS = (() => {
   const iso = d => d.toISOString().slice(0, 10), next = d => new Date(+d + 864e5), read = d3.utcParse('%Y-%m-%d'), ist = o => new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Kolkata', ...o}).format(new Date());
@@ -25,37 +24,35 @@ window.DAYS = (() => {
   const missed = s => { const off = closed(), end = today(); let n = 0; for (let d = next(read(s)); iso(d) < end; d = next(d)) n += work(d, off); return n; };
   // The first refresh of the day is due before 10:00.
   const late = run => { const off = closed(), now = today(), day = iso(new Date(+new Date(run) + 198e5)); return day < now && work(read(now), off) && +ist({hour: '2-digit', hour12: false}) % 24 > 9 ? 'today' : missed(day) > 0 ? 'before' : ''; };
-  return {missed, late, stale: r => !!r.asof && missed(r.asof) > +r.max_missed};
+  const stale = r => !!r.asof && missed(r.asof) > +r.max_missed;
+  // The previous close: the date that most market figures carry. A figure from another day says so under its name.
+  const basis = () => { const q = dash.data('quotes'), n = {}; if (q.status !== 'ok') return ''; for (const r of q.data) if (r.value && r.asof) n[r.asof] = (n[r.asof] || 0) + 1; return Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? 1 : -1))[0] || ''; };
+  const off = r => r.value && r.asof && r.asof !== basis() ? `as of ${d3.utcFormat('%-d %b')(read(r.asof))}${stale(r) ? ', stale' : ''}` : '';
+  return {missed, late, stale, basis, off};
 })();
-const quote = n => { const q = dash.data('quotes'); return q.status === 'ok' ? q.data.find(r => r.name === n) : null; };
-const say = (name, n, f) => dash.draw(name, el => { const r = quote(n); el.textContent = r && r.value ? f(r) : '—'; });
-say('niftyverb', 'Nifty 50', r => r.detail ? 'was at' : 'closed at'); say('nifty', 'Nifty 50', r => num(r.value, 2)); say('niftychg', 'Nifty 50', r => signed(r.change));
-say('in10', 'India 10 yr benchmark', r => num(r.value, 2)); say('us10', 'United States', r => num(r.value, 2));
-const onDay = d3.utcFormat('%-d %B');
-for (const [id, n] of [['niftyon', 'Nifty 50'], ['in10on', 'India 10 yr benchmark'], ['us10on', 'United States']]) say(id, n, r => r.asof ? onDay(day(r.asof)) : '—');
+const full = d3.utcFormat('%-d %B %Y');
+dash.draw('basis', el => { const d = day(window.DAYS.basis()); el.textContent = d ? full(d) : '—'; });
+for (const id of ['asof', 'asof-liquidity', 'asof-debt', 'asof-precious']) dash.draw(id, el => { const d = dash.data('quotes').status === 'ok' && day(window.DAYS.basis()); el.textContent = d ? `(as of previous close, ${full(d)})` : ''; });
 dash.draw('refreshed', el => {
   const q = dash.data('quotes'), s = q.status === 'ok' && q.data[0] && q.data[0].run_at;
   if (!s) { el.textContent = '—'; return; }
-  const late = window.DAYS.late(s), n = quote('Nifty 50');
+  const late = window.DAYS.late(s);
   el.style.color = late ? '#ffd48a' : '';
-  el.textContent = (late === 'today' ? 'Not refreshed yet today. Last refreshed ' : late ? 'A daily refresh was missed. Last refreshed ' : 'Page refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST' + (n && n.asof && !n.detail ? `. Last market close: ${onDay(day(n.asof))}` : '');
+  el.textContent = (late === 'today' ? 'Not refreshed yet today. Last refreshed ' : late ? 'A daily refresh was missed. Last refreshed ' : 'Page refreshed ') + new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(s)) + ' IST';
 });
 const cell = (tr, t, c) => { const td = tr.insertCell(); td.textContent = t; if (c) td.className = c; return td; };
 const failRow = (tb, n, status) => { tb.replaceChildren(); if (status === 'loading') return; const td = tb.insertRow().insertCell(); td.colSpan = n; td.textContent = 'This data could not be loaded.'; };
-for (const block of ['gsec', 'yields', 'india', 'global']) dash.draw('t-' + block, tb => {
+for (const block of ['gsec', 'yields', 'india', 'global', 'commodities']) dash.draw('t-' + block, tb => {
   const q = dash.data('quotes');
-  if (q.status !== 'ok') return failRow(tb, 4, q.status);
+  if (q.status !== 'ok') return failRow(tb, 3, q.status);
   tb.replaceChildren();
   for (const r of q.data.filter(r => r.block === block)) {
     const tr = tb.insertRow(); tr.dataset.key = r.name;
-    const a = cell(tr, r.name), sub = r.value ? r.detail : r.note;
-    if (sub) { const s = document.createElement('small'); s.textContent = sub; a.append(s); }
-    cell(tr, r.value ? num(r.value, 2) : '—');
+    const a = cell(tr, r.name), late = window.DAYS.off(r);
+    for (const [t, c] of [[r.value ? r.detail : r.note], [late, 'do-stale']]) if (t) { const s = document.createElement('small'); s.textContent = t; if (c && window.DAYS.stale(r)) s.className = c; a.append(s); }
+    cell(tr, r.value ? num(r.value, block === 'global' ? 0 : 2) : '—');
     const c = r.change === null || r.change === '' ? null : +r.change;
     cell(tr, c === null ? '—' : signed(c), c && r.change_unit === '%' ? (c > 0 ? 'do-up' : 'do-down') : '');
-    const stale = window.DAYS.stale(r);
-    const td = cell(tr, show(r.asof));
-    if (stale) { const s = document.createElement('small'); s.className = 'do-stale'; s.textContent = 'Stale'; td.append(s); }
   }
 });
 dash.draw('t-macro', tb => {
@@ -70,7 +67,7 @@ dash.draw('t-macro', tb => {
     }
   }
 });
-for (const kind of ['debt', 'domestic', 'international', 'core', 'reit', 'rbi', 'fed', 'view_fi', 'view_gold', 'view_silver']) dash.draw('n-' + kind, el => {
+for (const kind of ['debt', 'domestic', 'international', 'core', 'reit', 'rbi', 'fed']) dash.draw('n-' + kind, el => {
   const q = dash.data('news'); el.replaceChildren();
   if (q.status === 'loading') return;
   const rows = q.status === 'ok' ? q.data.filter(r => r.kind === kind) : [];
@@ -85,7 +82,7 @@ for (const kind of ['debt', 'domestic', 'international', 'core', 'reit', 'rbi', 
   }
 });
 const series = n => { const h = dash.data('history'); return h.status === 'ok' ? h.data.filter(r => r.series === n && r.value).map(r => ({d: day(r.date), v: +r.value, l: r.label})) : []; };
-for (const [name, s] of [['gsecdate', 'India 10 yr'], ['niftydate', 'Nifty 50']]) dash.draw(name, el => { const p = series(s); el.textContent = p.length ? dm(p[p.length - 1].d) : '—'; });
+dash.draw('gsecnote', el => { const p = series('India 10 yr'), w = p.filter(q => q.l === 'weekly').pop(); el.textContent = w ? `: weekly to ${dm(w.d)}, daily closes after that` : ', daily closes'; });
 const chart = (name, s, dp, label) => dash.draw(name, el => {
   const h = dash.data('history');
   if (h.status === 'loading') return;
@@ -95,28 +92,27 @@ const chart = (name, s, dp, label) => dash.draw(name, el => {
   const W = Math.max(240, el.clientWidth - 28), H = 218, fmt = v => v.toLocaleString('en-IN', {minimumFractionDigits: dp, maximumFractionDigits: dp});
   const last = pts[pts.length - 1];
   const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', `${label}, ${dm(pts[0].d)} to ${dm(last.d)}, from ${fmt(pts[0].v)} to ${fmt(last.v)}`);
+    .attr('aria-label', `${label}, ${full(pts[0].d)} to ${full(last.d)}, from ${fmt(pts[0].v)} to ${fmt(last.v)}`);
   const y = d3.scaleLinear().domain(d3.extent(pts, p => p.v)).nice(4).range([H - 28, 26]);
   const ticks = y.ticks(4), probe = svg.append('text'); let left = 0;
   for (const t of ticks) { probe.text(fmt(t)); left = Math.max(left, probe.node().getComputedTextLength()); }
-  probe.remove(); left += 10;
-  const x = d3.scaleUtc().domain(d3.extent(pts, p => p.d)).range([left, W - 26]);
+  probe.text(fmt(last.v)); const right = probe.node().getComputedTextLength() * 1.08 + 12; probe.remove(); left += 10;
+  const x = d3.scaleUtc().domain(d3.extent(pts, p => p.d)).range([left, W - right]);
   for (const t of ticks) {
-    svg.append('line').attr('x1', left).attr('x2', W).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('line').attr('x1', left).attr('x2', W - right).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
     svg.append('text').attr('x', left - 8).attr('y', y(t) + 4).attr('text-anchor', 'end').text(fmt(t));
   }
-  const n = W < 420 ? 3 : 5;
-  for (let i = 0; i < n; i++) { const p = pts[Math.round(i * (pts.length - 1) / (n - 1))]; svg.append('text').attr('x', x(p.d)).attr('y', H - 6).attr('text-anchor', i ? 'middle' : 'start').text(dm(p.d)); }
+  for (const t of x.ticks(W < 420 ? 3 : 6)) if (x(t) > left + 14 && x(t) < W - right + 4) svg.append('text').attr('x', x(t)).attr('y', H - 6).attr('text-anchor', 'middle').text(my(t));
   svg.append('path').attr('d', d3.line().x(p => x(p.d)).y(p => y(p.v))(pts)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).style('stroke-linejoin', 'round');
   svg.append('circle').attr('cx', x(last.d)).attr('cy', y(last.v)).attr('r', 4).style('fill', dash.colors[0]);
-  svg.append('text').attr('x', W - 2).attr('y', Math.max(14, y(last.v) - 11)).attr('text-anchor', 'end').style('fill', 'var(--color-fg)').style('font-weight', 600).text(fmt(last.v));
+  svg.append('text').attr('x', x(last.d) + 8).attr('y', y(last.v) + 4).style('fill', 'var(--color-fg)').style('font-weight', 600).text(fmt(last.v));
   const rule = svg.append('line').attr('y1', 20).attr('y2', H - 28).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
   const dot = svg.append('circle').attr('r', 4).style('fill', dash.colors[0]).style('stroke', 'var(--color-panel)').style('stroke-width', 2).style('display', 'none');
   const tip = document.createElement('div'); tip.className = 'do-tip'; tip.hidden = true; el.append(tip);
   svg.on('pointermove pointerdown', e => {
     const mx = d3.pointer(e)[0], p = d3.least(pts, q => Math.abs(x(q.d) - mx));
     rule.style('display', null).attr('x1', x(p.d)).attr('x2', x(p.d)); dot.style('display', null).attr('cx', x(p.d)).attr('cy', y(p.v));
-    tip.hidden = false; tip.textContent = `${dm(p.d)}: ${fmt(p.v)}${p.l ? ' (' + p.l + ')' : ''}`;
+    tip.hidden = false; tip.textContent = `${d3.utcFormat('%-d %b %Y')(p.d)}: ${fmt(p.v)}${p.l ? ' (' + p.l + ')' : ''}`;
     tip.style.left = Math.max(4, Math.min(x(p.d) + 24, el.clientWidth - tip.offsetWidth - 4)) + 'px';
   }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); dot.style('display', 'none'); });
 });

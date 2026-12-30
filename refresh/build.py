@@ -16,7 +16,7 @@ for n in ('quotes', 'history', 'macro', 'news', 'radar', 'trend', 'moves'):
 Q = list(csv.DictReader(open(OUT + '/quotes.csv'))); have = {r['name'] for r in Q if r['value']}
 lost = [r['name'] for r in Q if not r['value']]
 if len(lost) > len(Q) / 4: stop(f'{len(lost)} of {len(Q)} market figures are missing: {lost}')
-need = {'Nifty 50', 'USD/INR', 'Gold 999 (₹/10 g)', 'United States'} - have
+need = {'Nifty 50', 'USD/INR', 'Gold ($/oz)', 'United States'} - have
 if len(need) > 1: stop(f'main figures missing: {sorted(need)}')
 rows = list(csv.DictReader(open(OUT + '/radar.csv'))) if os.path.exists(OUT + '/radar.csv') else []
 gone = [r for r in rows if r['section'] != 'check' and not r['value']]

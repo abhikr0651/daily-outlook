@@ -373,9 +373,16 @@ for i, (n, u) in enumerate((('Gold 999, India', '₹/10 g'), ('Silver 999, India
 # New York futures: the price and the changes up to a month come from one named contract, the one with the most trading (collect.py keeps each
 # contract's settlements). CNBC's leading-contract series, which moves from contract to contract, gives only the year's chart and the 1-year change.
 FUT = load('futures.json')
+RANGE = {'GC': {}, 'SI': {}}
 def front(root):
     j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
-    out = {dt.datetime.strptime(b['tradeTime'][:8], '%Y%m%d').date(): float(b['close']) for b in j if b['close']}; return {d: v for d, v in out.items() if d.weekday() < 5}
+    out = {}
+    for b in j:
+        d = dt.datetime.strptime(b['tradeTime'][:8], '%Y%m%d').date()
+        if not b['close'] or d.weekday() > 4: continue
+        out[d] = float(b['close']); lo, hi = float(b['low'] or 0), float(b['high'] or 0)
+        if 0 < lo <= out[d] <= hi: RANGE[root][d] = lo, hi      # around a change of contract the range can belong to the other one: then the day has only its close
+    return out
 for k, root, n in (('gold', 'GC', 'Gold, New York futures'), ('silver', 'SI', 'Silver, New York futures')):
     S[k] = attempt('CNBC ' + k, lambda: front(root), {}); lead = (SHARED.get('lead') or {}).get(root)
     if lead:
@@ -384,19 +391,25 @@ for k, root, n in (('gold', 'GC', 'Gold, New York futures'), ('silver', 'SI', 'S
         check(n.split(',')[0] + ' futures', round(ser[last], 2), 'CNBC', None, '', 2, asof=last, why='no second source')
     else: add('metals', n, source='CNBC', unit='$/oz')
 
-# ---- One point a week for the charts: each series' last weekday value of the week, on that value's own date (a row holds only the series dated that day)
+# ---- One point a week for the credit chart, one a day for gold and silver: each series' last weekday value of the week, on that value's own date (a row holds only the series dated that day)
 weeks = {}
-for k in ('cp3', 'cpf3', 'aaa3', 'liq', 'gold', 'silver'):
+for k in ('cp3', 'cpf3', 'aaa3'):
     for d in sorted(S.get(k, {})):
         if d >= TODAY - D(371) and d.weekday() < 5: weeks[k, d.isocalendar()[:2]] = d
 points = {}
 for (k, _), d in weeks.items(): points.setdefault(d.isoformat(), {'date': d.isoformat()})[k] = S[k][d]
+for k, root in (('gold', 'GC'), ('silver', 'SI')):
+    end = max(S[k], default=TODAY)
+    for d in sorted(S[k]):
+        if d >= end - D(365):
+            p = points.setdefault(d.isoformat(), {'date': d.isoformat()}); p[k] = S[k][d]
+            if d in RANGE[root]: p[k + '_low'], p[k + '_high'] = RANGE[root][d]
 def dump(name, rows, cols):
     with open(f'{OUT}/{name}', 'w', newline='') as f: w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
 def tidy(v, u): return v if not isinstance(v, float) and not re.fullmatch(r'-?\d+\.\d+', str(v or '')) else f'{float(v):,.2f}' if u == '%' else f'{float(v):.2f}' if abs(float(v) * 100 - round(float(v) * 100)) < 1e-6 else f'{float(v):.4f}'
 for c in CHECKS: add('check', c['name'], tidy(c['shown'], c['unit']), c['asof'] or None, c['source'], 400, c['unit'], prior=tidy(c['other'], c['unit']), d1=c['gap'] if c['gap'] != '' else None, chg=c['result'], detail=c['second'] or c['why'])
 dump('radar.csv', ROWS, COLS)
-dump('trend.csv', [{**v, **{k: round(v[k], 2) for k in v if k != 'date'}} for _, v in sorted(points.items())], ['date', 'cp3', 'cpf3', 'aaa3', 'liq', 'gold', 'silver'])
+dump('trend.csv', [{**v, **{k: round(v[k], 2) for k in v if k != 'date'}} for _, v in sorted(points.items())], ['date', 'cp3', 'cpf3', 'aaa3', 'gold', 'gold_low', 'gold_high', 'silver', 'silver_low', 'silver_high'])
 dump('moves.csv', [dict(bank=b, date=d, bps=v[0], level=v[1]) for b in ('RBI', 'Fed') for d, v in sorted(moves[b].items())], ['bank', 'date', 'bps', 'level'])
 notes = load('policy_notes.json')
 for b, p in policy.items(): p['note_saved'] = notes.get(b, {}).get('link') == p['link']

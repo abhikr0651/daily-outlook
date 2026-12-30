@@ -143,8 +143,8 @@ def futures(root):
     return max(got)[1], got[0][1]
 LEAD = {k: attempt(f'CNBC {k} futures', lambda: futures(k), None) for k in ('LCO', 'GC', 'SI')}
 store('futures.json', {k: {c: dict(sorted(v.items())[-300:]) for c, v in x.items() if c >= f'{TODAY - dt.timedelta(60):%Y-%m}'} for k, x in FUT.items()})
-def brent():      # the front contract, which is the one the press quotes
-    c = LEAD['LCO'][1]; ser = {dt.date.fromisoformat(d): v for d, v in FUT['LCO'][c].items()}; d = max(x for x in ser if x < TODAY); p = last_open(d - dt.timedelta(1), 'US')
+def commodity(root, which):      # Brent: the front contract, which is the one the press quotes. Gold and silver: the contract with the most trading, as in radar.py
+    c = LEAD[root][which]; ser = {dt.date.fromisoformat(d): v for d, v in FUT[root][c].items()}; d = max(x for x in ser if x < TODAY); p = last_open(d - dt.timedelta(1), 'US')
     return ser[d], d, round((ser[d] / ser[p] - 1) * 100, 2) if p in ser else None, f'{dt.date.fromisoformat(c + "-01"):%B %Y} contract'
 
 # ---- NSE official close file
@@ -187,21 +187,9 @@ def usd():
     if R[3]: ser[R[3][1]] = R[3][0]
     ds = [x for x in sorted(ser) if x < TODAY]; d = ds[-1]; p = last_open(d - dt.timedelta(1))      # a change only against the day before
     return ser[d], d, round((ser[d] / ser[p] - 1) * 100, 2) if p in ser else None
-v = attempt('RBI reference rate', usd, (None, None, None)); add('global', 'USD/INR', v[0], v[1], 'RBI/FBIL', 1, v[2], '%', 'RBI rate; a rise is a weaker rupee'); check('USD/INR', v[0], 'RBI', second('INR=', v[1], 'India'), 'CNBC', .75, asof=v[1])
-v = attempt('Brent', brent, (None, None, None, '')); add('global', 'Brent crude ($)', v[0] and round(v[0], 2), v[1], 'CNBC', 1, v[2], '%', v[3], where='US'); check('Brent crude', v[0] and round(v[0], 2), 'CNBC', None, '', 1.5, asof=v[1], why='no second source')
-
-# ---- IBJA gold: afternoon table, 999 purity, Rs per 10 g
-def ibja():
-    s = text(get('https://ibjarates.com/'))
-    seen, tables = set(), [[]]
-    for d, v in re.findall(r'(\d\d/\d\d/\d{4}) (\d{5,6}) ', s):
-        if d in seen: tables.append([]); seen = set()
-        seen.add(d); tables[-1].append((dt.datetime.strptime(d, '%d/%m/%Y').date(), int(v)))
-    if len(tables) < 2: raise RuntimeError('afternoon table not found')
-    return sorted(tables[1])
-g = [x for x in attempt('IBJA', ibja, []) if x[0] < TODAY]
-if len(g) > 1: add('global', 'Gold 999 (₹/10 g)', g[-1][1], g[-1][0], 'IBJA afternoon rate', 1, round((g[-1][1] / g[-2][1] - 1) * 100, 2), '%', 'Excludes GST')
-else: add('global', 'Gold 999 (₹/10 g)', None, None, 'IBJA afternoon rate', 1)
+v = attempt('RBI reference rate', usd, (None, None, None)); add('india', 'USD/INR', v[0], v[1], 'RBI/FBIL', 1, v[2], '%', 'A rise is a weaker rupee'); check('USD/INR', v[0], 'RBI', second('INR=', v[1], 'India'), 'CNBC', .75, asof=v[1])
+for n, root, which in (('Gold ($/oz)', 'GC', 0), ('Silver ($/oz)', 'SI', 0), ('Brent crude ($/barrel)', 'LCO', 1)):
+    v = attempt(n, lambda: commodity(root, which), (None, None, None, '')); add('commodities', n, v[0] and round(v[0], 2), v[1], 'CNBC', 1, v[2], '%', v[3], where='US'); check(n, v[0] and round(v[0], 2), 'CNBC', None, '', 1.5, asof=v[1], why='no second source')
 
 # ---- 10-year yields: CNBC's quote, checked against the official daily yield of each country that publishes one openly
 def rows(u, enc='utf8', **k): return list(csv.reader(io.StringIO(get(u, **k).decode(enc, 'ignore'))))
@@ -231,17 +219,17 @@ CLOSES = load('closes10.json')
 def global10(n, w):
     """(yield, change in bps, day) at the last close before today"""
     if n == 'Brazil':
-        a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 1), d
+        a = brazil(); d, e = sorted(a, reverse=True); m = min((k for k in a[d] if k in a[e]), key=lambda k: (abs(int(k[:4]) - TODAY.year - 10), -int(k))); return a[d][m], round((a[d][m] - a[e][m]) * 100, 2), d
     h = {d: v for d, v in (PAST.get(n) or dict(attempt(f'CNBC {n} 10-year history', lambda: bars(CNB[n], w), []))).items() if d < TODAY}; q = Z.get(CNB[n])
     if q and q['prev'] and (p := last_open(quoted(q, w) - dt.timedelta(1), w)) < TODAY and p > max(h, default=dt.date.min): h[p] = q['prev']      # the history can be a day behind
     h = {**{dt.date.fromisoformat(k): x for k, x in CLOSES.get(n, {}).items() if dt.date.fromisoformat(k) < TODAY}, **h}      # a close seen earlier is not lost when the history leaves it out
     CLOSES[n] = {k.isoformat(): h[k] for k in sorted(h)[-12:]}
-    d = max(h); e = last_open(d - dt.timedelta(1), w); return h[d], round((h[d] - h[e]) * 100, 1) if e in h else None, d
+    d = max(h); e = last_open(d - dt.timedelta(1), w); return h[d], round((h[d] - h[e]) * 100, 2) if e in h else None, d
 for n in (k for k in CNB if k != 'India'):
     w = {'United States': 'US', 'United Kingdom': 'UK'}.get(n, n); v, ch, d = attempt(f'{n} 10-year yield', lambda: global10(n, w), (None, None, None)); src = 'ANBIMA' if n == 'Brazil' else 'CNBC'; due = last_open(TODAY - dt.timedelta(1), w); wait = ''
     if d and d < due:      # the usual source is late: a note that the close is awaited, or for Canada the central bank's close of the same benchmark bond. Other official yields are measured differently and would look like a jump.
         o = {k: x for k, x in OFF.get(n, {}).items() if k < TODAY and n == 'Canada'}; k = max(o, default=d); e = last_open(k - dt.timedelta(1), w)
-        if k > d: v, ch, d, src = o[k], round((o[k] - o[e]) * 100, 1) if e in o else None, k, OFFICIAL[n][1]
+        if k > d: v, ch, d, src = o[k], round((o[k] - o[e]) * 100, 2) if e in o else None, k, OFFICIAL[n][1]
         if d < due: wait = f'{due:%-d %b} close awaited'
         print(n, '10-year was late:', d, v, src, wait)
     add('yields', n, v, d, src, 1, ch, 'bps', wait, where=w)
@@ -317,11 +305,11 @@ def close(label, tenor, detail=None):
     x = CC.get(LAST.isoformat(), {}).get(tenor) if LAST else None
     if not x: return add('gsec', label or tenor, None, None, 'CCIL', 1)
     p = last_open(LAST - dt.timedelta(1)).isoformat(); was = own.get(x[0], {}).get(p) or (CC.get(p, {}).get(tenor) if CC.get(p, {}).get(tenor, [''])[0] == x[0] or 'DTB' in x[0] else None); was = was[1] if isinstance(was, list) else was
-    add('gsec', label or x[0], x[1], LAST, 'CCIL', 1, round((x[1] - was) * 100, 1) + 0.0 if was else None, 'bps', x[0] if detail is None else detail); return x
+    add('gsec', label or x[0], x[1], LAST, 'CCIL', 1, round((x[1] - was) * 100, 2) + 0.0 if was else None, 'bps', x[0] if detail is None else detail); return x
 close('91-day T-bill', '91D', ''); close('364-day T-bill', '364D', ''); b10 = close('India 10 yr benchmark', '9Y-10Y'); close(None, '13Y-15Y', '15 yr'); close(None, '28Y-30Y', '30 yr')
 if b10: check('India 10-year benchmark', b10[1], 'CCIL', second(CNB['India'], LAST, 'India'), 'CNBC', 8, 'bps', LAST)
 t = LT.get(PREV.isoformat(), {}); new = '7.21% GS 2036'
-if new in t and (b10 or [''])[0] != new: was = LT.get(last_open(PREV - dt.timedelta(1)).isoformat(), {}).get(new); add('gsec', new, t[new], PREV, 'CCIL', 1, round((t[new] - was) * 100, 1) if was else None, 'bps', 'New 10 yr, last trade')
+if new in t and (b10 or [''])[0] != new: was = LT.get(last_open(PREV - dt.timedelta(1)).isoformat(), {}).get(new); add('gsec', new, t[new], PREV, 'CCIL', 1, round((t[new] - was) * 100, 2) if was else None, 'bps', 'New 10 yr, last trade')
 # The chart of the benchmark bond, and the G-sec yields that the AAA spreads are measured from, are RBI and CCIL closes.
 GS = {k: {dt.date.fromisoformat(d): v for d, v in x.items()} for k, x in load('rbi_gsec.json').items()}
 def gsec(y, d):      # (yield, bond) of the G-sec that matures nearest to y years from now, at its close on day d or up to five days before, which covers a long weekend
@@ -467,12 +455,15 @@ def dump(name, rows, cols):
     with open(f'{OUT}/{name}', 'w', newline='') as f:
         w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
 nifty = load('nifty.json')      # official closes, kept by day; CNBC's history fills days without a saved close
-last = (N.get('Nifty 50') or (0, 0, TODAY))[2]; nifty = {**{d.isoformat(): c for d, c in attempt('CNBC Nifty history', lambda: bars('.NSEI', 'India', 30), []) if d <= last}, **nifty}
+last = (N.get('Nifty 50') or (0, 0, TODAY))[2]; nifty = {**{d.isoformat(): c for d, c in attempt('CNBC Nifty history', lambda: bars('.NSEI', 'India', 380 if len(nifty) < 240 else 30), []) if d <= last}, **nifty}
 if N.get('Nifty 50'): nifty[last.isoformat()] = N['Nifty 50'][0]
 store('nifty.json', nifty)
-H = [dict(series='Nifty 50', date=d, value=round(c, 2), label='') for d, c in sorted(nifty.items())[-65:]]
+YEAR = (last - dt.timedelta(365)).isoformat()      # both charts cover a year
+H = [dict(series='Nifty 50', date=d, value=round(c, 2), label='') for d, c in sorted(nifty.items()) if d >= YEAR]
 H += [dict(series='Market holiday', date=d, value='', label=n) for d, n in sorted(HOLIDAYS.items()) if d >= (TODAY - dt.timedelta(60)).isoformat()]   # the page counts working days with these
-H += [dict(series='India 10 yr', date=d, value=v, label='') for d, v in sorted(bench.items())[-90:]]
+# Before the daily closes begin, the chart has the RBI's figure for each week (the 10-year par yield in its Weekly Statistical Supplement).
+weekly = {d: v for d, v in load('in10_weekly.json').items() if d < min(bench)}
+H += [dict(series='India 10 yr', date=d, value=v, label='weekly' if d in weekly else '') for d, v in sorted({**weekly, **bench}.items()) if d >= YEAR]
 dump('quotes.csv', ROWS, list(ROWS[0])); dump('history.csv', H, ['series', 'date', 'value', 'label']); dump('macro.csv', M, list(M[0])); dump('checks.csv', CHECKS, list(CHECKS[0]))
 print('run', NOW.isoformat(timespec='minutes'), '| quotes', len(ROWS), 'missing', [r['name'] for r in ROWS if r['value'] is None], '| history', len(H), '| headlines', len(items))
 print('checks:', {k: sum(c['result'] == k for c in CHECKS) for k in ('ok', 'differs', 'not compared')}, [c['name'] for c in CHECKS if c['result'] == 'not compared'])

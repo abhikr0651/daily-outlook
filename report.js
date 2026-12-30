@@ -48,23 +48,20 @@
     return api;
   }
 
-  const readDay = d3.utcParse('%Y-%m-%d'), dm = d3.utcFormat('%-d %b'), my = d3.utcFormat('%b %y');
+  const readDay = d3.utcParse('%Y-%m-%d'), my = d3.utcFormat('%b %y');
   const rowsOf = id => { const q = dash.data(id); return q.status === 'ok' ? q.data || [] : []; };
-  const num = v => v === null || v === undefined || v === '' ? '—' : (+v).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 4});
-  const signed = v => v === null || v === undefined || v === '' ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v);
+  const num = (v, p = 2) => v === null || v === undefined || v === '' ? '—' : (+v).toLocaleString('en-IN', {minimumFractionDigits: p, maximumFractionDigits: p});
+  const signed = v => v === null || v === undefined || v === '' ? '—' : (+v > 0 ? '+' : +v < 0 ? '−' : '') + Math.abs(+v).toFixed(2);
 
   function build() {
     const quotes = rowsOf('quotes'), history = rowsOf('history'), macro = rowsOf('macro'), news = [...rowsOf('news')], run = new Date(quotes[0].run_at), p = sheet();
     const ist = o => new Intl.DateTimeFormat('en-IN', {timeZone: 'Asia/Kolkata', ...o}).format(run), dated = ist({weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
-    const find = n => quotes.find(r => r.name === n) || {}, onDay = r => r.asof ? d3.utcFormat('%-d %B')(readDay(r.asof)) : 'an unknown date';
-    const live = find('Nifty 50').detail || '', open = !!live;
+    const base = readDay(window.DAYS.basis()), basis = base ? d3.utcFormat('%-d %B %Y')(base) : 'not known', asof = ` (as of previous close, ${basis})`;
     p.add();
     // Title band
-    p.rect(0, 0, PW, 104, NAVY);
+    p.rect(0, 0, PW, 84, NAVY);
     p.text('IIFL Capital', M, 28, {size: 9, color: '#c9d4ee'}); p.text(`Page refreshed ${ist({day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false})} IST`, PW - M, 28, {size: 9, color: '#c9d4ee', align: 'right'});
-    p.text('Daily Outlook', M, 54, {size: 24, font: 'F2', color: '#ffffff'}); p.text(find('Nifty 50').asof ? `${/open/.test(live) ? 'Market open on' : open ? 'Provisional close of' : 'Market close of'} ${onDay(find('Nifty 50'))} ${find('Nifty 50').asof.slice(0, 4)}` : dated, PW - M, 54, {size: 11, font: 'F2', color: '#ffffff', align: 'right'});
-    const n = find('Nifty 50'), lead = `Nifty 50 ${open ? 'was at' : 'closed at'} ${num(n.value)} (${signed(n.change)}%) on ${onDay(n)}. The India 10-year yield closed at ${num(find('India 10 yr benchmark').value)}% on ${onDay(find('India 10 yr benchmark'))} and the US 10-year at ${num(find('United States').value)}% on ${onDay(find('United States'))}.`;
-    wrap(lead, CW, 10).slice(0, 2).forEach((l, i) => p.text(l, M, 76 + i * 14, {size: 10, color: '#ffffff'}));
+    p.text('Daily Outlook', M, 60, {size: 24, font: 'F2', color: '#ffffff'}); p.text(`Figures are based on the previous day’s close: ${basis}`, PW - M, 58, {size: 10.5, font: 'F2', color: '#ffffff', align: 'right'});
 
     const card = (title, x, y, w, h) => { p.rect(x, y, w, h, '#ffffff', LINE); p.rect(x, y, w, 17, HEAD); p.text(title, x + 8, y + 12, {size: 9, font: 'F2', color: NAVY}); };
     const T = c => c?.t ?? c ?? '', S = c => c?.s || '', END = PH - FOOT, SPACE = 9;
@@ -123,13 +120,15 @@
     const plot = (c, least = 92) => ({give: 40, min: () => least, draw(x, top, w, h) {
       card(c.title, x, top, w, h);
       const list = c.series().map(([label, pts], i) => ({label, pts, color: [BLUE, '#1baf7a', '#c98500'][i]})).filter(s => s.pts.length > 1), fmt = (v, d = c.dp) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-IN', {minimumFractionDigits: d, maximumFractionDigits: d});
+      if (c.note) p.text(c.note, x + w - 8, top + 12, {size: 7, color: SOFT, align: 'right'});
       if (!list.length) return p.text('No data in the latest refresh.', x + 8, top + 34, {color: SOFT});
       const named = list.length > 1; let lx = x + 8; if (named) for (const s of list) { p.line([[lx, top + 25.5], [lx + 10, top + 25.5]], s.color, 1.6); lx += 14 + p.text(brief(s.label), lx + 13, top + 28, {size: 7, color: SOFT}) + 10; }
-      const all = list.flatMap(s => s.pts), ext = d3.extent(all, q => q.v); if (c.zero) { ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]); }
+      const all = list.flatMap(s => s.pts), ext = d3.extent(all.flatMap(q => q.lo ? [q.lo, q.hi] : [q.v])); if (c.zero) { ext[0] = Math.min(0, ext[0]); ext[1] = Math.max(0, ext[1]); }
       const sy = d3.scaleLinear().domain(ext).nice(4).range([top + h - 18, top + (named ? 38 : 29)]), ticks = sy.ticks(4), show = v => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-IN', {minimumFractionDigits: c.tick || 0, maximumFractionDigits: 2});
       const left = x + 13 + Math.max(...ticks.map(t => width(show(t), 7))), ends = list.map(s => s.pts[s.pts.length - 1]), right = x + w - 14 - Math.max(...ends.map(e => width(fmt(e.v), 7.5, 'F2'))), sx = d3.scaleUtc().domain(d3.extent(all, q => q.d)).range([left, right]);
       for (const t of ticks) { p.line([[left, sy(t)], [right, sy(t)]], c.zero && !t ? '#999999' : '#e5e5e5'); p.text(show(t), left - 5, sy(t) + 2.5, {size: 7, color: SOFT, align: 'right'}); }
-      for (const t of sx.ticks(4)) if (sx(t) > left + 8 && sx(t) < right - 4) p.text(d3.utcFormat(c.long ? '%Y' : c.days ? '%-d %b' : '%b %y')(t), sx(t), top + h - 6, {size: 7, color: SOFT, align: 'center'});
+      for (const t of sx.ticks(4)) if (sx(t) > left + 8 && sx(t) < right - 4) p.text(d3.utcFormat(c.long ? '%Y' : '%b %y')(t), sx(t), top + h - 6, {size: 7, color: SOFT, align: 'center'});
+      for (const s of list) for (const q of s.pts) if (q.lo) p.line([[sx(q.d), sy(q.lo)], [sx(q.d), sy(q.hi)]], '#b9d2f0', .9);
       for (const s of list) p.line(s.pts.flatMap((q, i) => c.step && i ? [[sx(q.d), sy(s.pts[i - 1].v)], [sx(q.d), sy(q.v)]] : [[sx(q.d), sy(q.v)]]), s.color, 1.3);
       const tags = list.map((s, i) => ({s, e: ends[i], at: sy(ends[i].v)})).sort((a, b) => a.at - b.at); tags.forEach((g, i) => { if (i) g.at = Math.max(g.at, tags[i - 1].at + 8.5); });
       for (const g of tags) { p.dot(sx(g.e.d), sy(g.e.v), 2.2, g.s.color); p.text(fmt(g.e.v), sx(g.e.d) + 5, g.at + 2.7, {size: 7.5, font: 'F2'}); }
@@ -137,7 +136,7 @@
     const share = (list, spare) => { const all = d3.sum(list, q => q.give); return list.map(q => all ? spare * q.give / all : spare / list.length); };
     const stack = (...b) => ({give: d3.max(b, q => q.give), min: w => d3.sum(b, q => q.min(w)) + SPACE * (b.length - 1), draw(x, top, w, h) { const add = share(b, h - this.min(w)); b.forEach((q, i) => { const own = q.min(w) + add[i]; q.draw(x, top, w, own); top += own + SPACE; }); }});
     const side = (l, r, part = .5) => { const wide = w => [(w - GAP) * part, (w - GAP) * (1 - part)]; return {give: Math.max(l.give, r.give), min: w => Math.max(l.min(wide(w)[0]), r.min(wide(w)[1])), draw(x, top, w, h) { const [a, b] = wide(w); l.draw(x, top, a, h); r.draw(x + a + GAP, top, b, h); }}; };
-    const head = s => ({give: 0, min: () => 11, draw(x, top) { p.text(s, x, top + 9, {size: 12, font: 'F2', color: NAVY}); }});
+    const head = (s, more = '') => ({give: 0, min: () => 11, draw(x, top) { const w = p.text(s, x, top + 9, {size: 12, font: 'F2', color: NAVY}); if (more) p.text(more, x + w, top + 9, {size: 9.5, color: SOFT}); }});
     const small = s => ({give: 0, min: w => wrap(s, w, 7).length * 8.6, draw(x, top, w) { wrap(s, w, 7).forEach((l, i) => p.text(l, x, top + 7 + i * 8.6, {size: 7, color: SOFT})); }});
     const need = list => d3.sum(list, q => q.min(CW)) + SPACE * (list.length - 1);
     const fill = (top, list) => { const add = share(list, END - top - need(list)); let y = top; list.forEach((q, i) => { const h = q.min(CW) + add[i]; q.draw(M, y, CW, h); y += h + SPACE; }); };
@@ -146,41 +145,40 @@
     const newPage = () => { p.add(); p.rect(0, 0, PW, 40, NAVY); p.text('Daily Outlook', M, 25, {size: 12, font: 'F2', color: '#ffffff'}); p.text(`Refreshed ${dated}`, PW - M, 25, {size: 9, color: '#c9d4ee', align: 'right'}); };
 
     // Page 1: charts, market tables and the news
-    const market = (title, first, change, block) => grid(title, {heads: [first, block === 'gsec' || block === 'yields' ? 'Yield %' : block === 'india' ? 'Level' : 'Close', change, 'As of'], rows: quotes.filter(r => r.block === block && !/^AAA corporate/.test(r.name)).map(r => {      // AAA yields are on the credit page
-      const d = readDay(r.asof || ''), c = +r.change || 0;
-      return [{t: r.name, s: r.value ? r.detail : r.note}, num(r.value), {t: signed(r.change), tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK}, {t: d ? dm(d) : '—', s: window.DAYS.stale(r) ? 'Stale' : '', w: true}];
+    const market = (title, first, change, block) => grid(title, {heads: [first, {gsec: 'Yield %', yields: 'Yield %', india: 'Level', commodities: 'Price ($)'}[block] || 'Close', change], rows: quotes.filter(r => r.block === block && !/^AAA corporate/.test(r.name)).map(r => {      // AAA yields are on the credit page
+      const c = +r.change || 0;
+      return [{t: r.name, s: [r.value ? r.detail : r.note, window.DAYS.off(r)].filter(Boolean).join('; '), w: !!r.value && window.DAYS.stale(r)}, num(r.value, block === 'global' ? 0 : 2), {t: signed(r.change), tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK}];
     })});
     const facts = grid('Economic indicators (year on year)', {heads: ['Indicator', 'Previous', 'Latest'], rows: macro.map(r => [r.indicator, ...['prior', 'latest'].map(k => { const d = readDay(r[k + '_month'] || ''); return r[k] ? `${(+r[k]).toFixed(2)}%${d ? ` (${my(d)})` : ''}` : '—'; })])});
-    const daily = (title, name, dp, tick) => ({title, dp, tick, days: true, series: () => [[name, history.filter(r => r.series === name && r.value).map(r => ({d: readDay(r.date), v: +r.value}))]]});
-    trim(113, () => [
-      side(plot(daily('India 10-year benchmark yield (%)', 'India 10 yr', 2, 2), 84), plot(daily('Nifty 50 close', 'Nifty 50', 0, 0), 84)),
-      side(stack(market('G-Sec, T-bill and SDL yields', 'Security', 'Bps', 'gsec'), market('Global 10-year yields', 'Country', 'Bps', 'yields')), stack(market('Indian indices', 'Index', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), facts)),
-      side(newsBlock('Domestic news', 'domestic'), newsBlock('International news', 'international'), .46)], ['international', 'domestic']);
+    const daily = (title, name, dp, tick) => ({title, dp, tick, series: () => [[name, history.filter(r => r.series === name && r.value).map(r => ({d: readDay(r.date), v: +r.value}))]]});
+    const P = window.PULSE, sources = (...k) => small('Sources: ' + k.map(x => P.SRC[x]()).join(' '));
+    trim(93, () => [
+      side(plot(daily('India 10-year benchmark yield, one year (%)', 'India 10 yr', 2, 2), 84), plot(daily('Nifty 50 close, one year', 'Nifty 50', 0, 0), 84)),
+      side(stack(market('G-Sec, T-bill and SDL yields', 'Security', 'Bps', 'gsec'), market('Global 10-year yields', 'Country', 'Bps', 'yields')), stack(market('Indian indices and the rupee', 'Market', 'Change %', 'india'), market('Global markets', 'Market', 'Change %', 'global'), market('Commodities', 'Commodity', 'Change %', 'commodities'), facts)),
+      side(newsBlock('Domestic news', 'domestic'), newsBlock('International news', 'international'), .46), sources('market')], ['international', 'domestic']);
 
     // The other pages
-    const cautionOf = id => document.querySelector(`#${id} .do-sub`)?.textContent || '';
-    const debt = () => newsBlock('Debt markets', 'debt'), core = () => newsBlock('Core sector news', 'core');
-    const about = small('Figures come from public sources and may be delayed. “Stale” marks a figure that is two or more expected updates behind, counted in Indian working days. G-sec, T-bill and SDL yields are CCIL’s closing yields. AAA yields are value-weighted averages of recent NSE and BSE trades in government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Global yields are from CNBC, and ANBIMA for Brazil. All market tables show the last close before today. Brent is one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
-    const P = window.PULSE, trusts = news.some(r => r.kind === 'reit');
+    const debt = () => newsBlock('Debt Markets: Key Highlights', 'debt'), core = () => newsBlock('Core sector news', 'core');
+    const about = small('Figures may be delayed. A date under a name marks a figure that is not from the previous close; “stale” means it is two or more expected updates behind, counted in Indian working days. AAA yields are value-weighted averages of recent trades in bonds of government-backed AAA companies; their spread first puts the G-sec yield on the same once-a-year basis. Commodities are futures, each one named contract. Core sectors are India’s eight core industries. This report is for information only and is not investment advice.');
+    const trusts = news.some(r => r.kind === 'reit');
     if (P && rowsOf('radar').length) {
       const t = Object.fromEntries(Object.entries(P.T).map(([k, make]) => [k, make()]));
-      const inflation = {...t.inflation, heads: t.inflation.heads.slice(0, 3), rows: t.inflation.rows.map(r => [{t: T(r[0]), s: T(r[3])}, r[1], r[2]])};
       newPage();
       trim(50, () => [head('Policy watch'),
-        grid('Major central banks and 10-year yields', t.banks, 'Policy rates with the last change and the next decision. The euro area’s yield is Germany’s. Yield changes are since the previous close.'),
-        side(grid('Latest inflation, change on a year earlier', inflation), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy))),
+        grid('Major central banks and 10-year yields', t.banks, 'Policy rates with the last change and the next decision. Yields are from the previous close. The euro area’s yield is Germany’s.'),
+        side(grid('Latest inflation, change on a year earlier', t.inflation), stack(grid('RBI and Fed policy rates', {...t.policy, heads: ['Rate', 'Now', 'Last move', 'Year ago', '1 year']}), plot(P.C.policy))),
         prose('What the RBI and the Fed said', ['rbi', 'fed']),
-        side(debt(), core())], ['debt', 'core']);
+        debt(), sources('policy')], ['debt']);
       newPage();
-      fill(50, [head('Credit, liquidity and funds'),
-        grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies, NSE and BSE. The 1-year spread is over the 364-day T-bill. CP: commercial paper, F-TRAC; large companies include state-owned lenders. A dash means too few trades to compare.'),
-        side(plot(P.C.credit), plot(P.C.liquidity)),
-        grid('Corporate fixed deposit rates', t.fd, '“Before” is an earlier rate card, on the date shown, from before the RBI’s October 2026 increase. Rates are for 12 / 24 / 36 months.'),
+      fill(50, [head('Credit market radar', asof),
+        grid('Commercial paper and corporate bonds', {...t.credit, rows: t.credit.rows.map(([a, ...b]) => [{...a, t: a.t.replace('Commercial paper', 'CP')}, ...b])}, 'Value-weighted averages of actual trades; changes in bps. AAA: government-backed companies. The 1-year spread is over the 364-day T-bill. CP: commercial paper; large companies include state-owned lenders. A dash means too few trades to compare.'),
+        side(plot(P.C.credit), grid('Corporate fixed deposit rates', t.fd, 'Cumulative deposits, not the senior citizen rate.')),
         grid('Net liquidity, foreign exchange reserves and foreign debt flows', t.liquidity),
-        grid('Money market, short duration and gilt funds', t.funds, 'Median of up to six large direct plans. Past returns, not portfolio yields. Short duration and gilt funds move with bond prices.')]);
+        grid('Money market, short duration and gilt funds', t.funds, 'Median of up to six large direct plans. Past returns, not portfolio yields. Short duration and gilt funds move with bond prices.'), sources('credit')]);
       newPage();
-      fill(50, [head(trusts ? 'Metals, REITs, InvITs and what lies ahead' : 'Metals and what lies ahead'), grid('Gold and silver', t.metals), side(plot(P.C.gold), plot(P.C.silver)),
-        prose('Fixed income, gold and silver', ['view_fi', 'view_gold', 'view_silver'], cautionOf('p-views')), trusts ? side(newsBlock('REIT and InvIT news', 'reit'), grid('RBI and Fed decisions', t.dates), .56) : grid('RBI and Fed decisions', t.dates), about]);
+      const range = 'Line: daily close. Bars: each day’s low to high.';
+      trim(50, () => [head('Gold and silver', asof), grid('Prices and changes', t.metals), plot({...P.C.gold, note: range}), plot({...P.C.silver, note: range}),
+        head(trusts ? 'Core sectors, REITs and InvITs' : 'Core sectors'), trusts ? side(core(), newsBlock('REIT and InvIT news', 'reit')) : core(), sources('metals'), about], ['core', 'reit']);
     } else { newPage(); fill(50, [side(debt(), core()), prose('What the RBI and the Fed said', ['rbi', 'fed']), about]); }
 
     p.each((i, all) => { p.line([[M, PH - FOOT + 6], [PW - M, PH - FOOT + 6]], LINE); p.text('IIFL Capital Daily Outlook', M, PH - FOOT + 20, {size: 7.5, color: SOFT}); p.text(`Page ${i} of ${all}`, PW - M, PH - FOOT + 20, {size: 7.5, color: SOFT, align: 'right'}); });

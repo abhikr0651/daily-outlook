@@ -17,7 +17,7 @@ SITES = {'thehindubusinessline.com': 'BusinessLine', 'economictimes.indiatimes.c
 def site(i):
     h = i.get('publisher') or re.sub(r'^https?://', '', i['link']).split('/')[0]; return next((n for d, n in SITES.items() if h == d or h.endswith('.' + d)), None)      # only publishers we know
 SKIP = re.compile(r'\b(enem(?:y|ies)|slams?|blasts?|rips?|feud|IPO|listing|multibagger|stocks? to (buy|watch)|to buy|buy,? sell|buy or sell|target price|price target|do you own|own any|tech picks|breakout|crossing|DMA|VWAP|RSI|shares? (crash|soar|jump|surge|rise|fall|tumble|gain|drop|slip|rall)\w*|share price|smallcap|small-cap|penny|brokerage|dividend|bonus issue|stock split|Q[1-4]|gold rate in india|price analysis|price forecast|according to fxstreet|hogs?|rare earth|says expert|stocks to|live updates?|market live|markets? live|stocks? in focus|ideas by|F&O|highlights|how the world|year in review|K-pop|big things|explained?|prediction|super rich|AI agents|crypto|bitcoin|astrolog\w*|Motilal|Axis MF)\b|\?|\|', re.I)
-INDIA = re.compile(r"\b(india|indian|rbi|rupee|new delhi|modi|GST|SEBI|sitharaman)\b", re.I); words = lambda s: {w for w in re.findall(r'[a-z0-9]{3,}', s.lower()) if w not in ('the', 'and', 'for', 'after', 'with', 'from', 'says', 'amid', 'india', 'indian', 'into', 'growth', 'per', 'cent', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december')}
+INDIA = re.compile(r"\b(india|gift city|indian|rbi|rupee|new delhi|modi|GST|SEBI|sitharaman)\b", re.I); words = lambda s: {w for w in re.findall(r'[a-z0-9]{3,}', s.lower()) if w not in ('the', 'and', 'for', 'after', 'with', 'from', 'says', 'amid', 'india', 'indian', 'into', 'growth', 'per', 'cent', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december')}
 HOME = ('BusinessLine', 'The Economic Times', 'Mint', 'Business Standard', 'The Hindu', 'CNBC-TV18', 'Financial Express', 'NDTV Profit')
 INDUSTRY = ('BusinessLine Companies', 'ET Industry', 'ET Energy', 'Mint Industry', 'Business Standard Industry', 'ET Energy News', 'ET Energy Coal', 'ET Energy Power', 'ET Energy Oil', 'ET Infra', 'ET Manufacturing', 'Google Core')      # read for the core sectors only
 SHUT = json.load(open(HERE + '/cache/nse_holidays.json')); back = NOW.date() - D(1)
@@ -96,7 +96,7 @@ def old(i): return any(i['link'] == l or alike(stems(i['title']), w, .5) for l, 
 def size(t):      # how many publishers carry the story: the best sign that it matters
     w = stems(t); return len({src for x, src, _ in items if alike(w, stems(x['title']))})
 VIEW = re.compile(r'\b(yields?|rates?|fed|inflation|GDP|growth|recession|bonds?|treasur(?:y|ies)|deficit|debt|dollar|rupee|econom(?:y|ic|ies)|central banks?|oil|crude|fiscal|borrowing)\b', re.I)
-DULL = re.compile(r"\b(early trade|paise|settles?|opens? (?:flat|higher|lower)|closing bell|markets wrap|stocks? wrap|(?:\w+ )?charts|2026 (?:saw|was)|year[- ]end(?:er)?|new year|holiday|orange bonds?|gender|basmati|rice|cotton|shipyards?|car carrier|microwav\w+|options? (?:see|traders?)|payment frauds?|cyber\w*|branch closures?|gold|transition year|easy short|market news and analysis|EV chargers?|jokes?|begs?|mulls? naming|cricketer|film|museum|ex-\w+ held|voluntarily|electoral|chess|airlines?|spicejet|hasina\w*|prediction markets|crypto\w*|sugar|silver|must|STT|tax offsets|taxonomy|working paper|database|conference|blogs of|hires?|appoints?|names? new|lawsuit|sues?|settlement|bonus(?:es)?|layoffs?|headcount|price target|upgrades? .* to buy|raises \$|hedge funds?|credit card|deposit rates?)\b", re.I)
+DULL = re.compile(r"\b(early trade|paise|settles?|opens? (?:flat|higher|lower)|closing bell|markets wrap|stocks? wrap|(?:\w+ )?charts|2026 (?:saw|was)|year[- ]end(?:er)?|new year|holiday|orange bonds?|gender|basmati|rice|cotton|shipyards?|car carrier|microwav\w+|options? (?:see|traders?)|payment frauds?|cyber\w*|branch closures?|gold|transition year|easy short|market news and analysis|EV chargers?|jokes?|begs?|mulls? naming|cricketer|film|museum|ex-\w+ held|voluntarily|electoral|chess|airlines?|spicejet|hasina\w*|prediction markets|crypto\w*|sugar|silver|the one thing|must|STT|tax offsets|taxonomy|working paper|database|conference|blogs of|hires?|appoints?|names? new|lawsuit|sues?|settlement|bonus(?:es)?|layoffs?|headcount|price target|upgrades? .* to buy|raises \$|hedge funds?|credit card|deposit rates?)\b", re.I)
 WEEKLY = re.compile(r'\b(weekly (?:fall|rise|gain|loss|drop|decline)|(?:worst|best) week|for the week|week ahead)\b', re.I)      # last week's news by Tuesday
 def judge(i, src, when, table, home):
     """(points, subject) for one story, or None when it is not for this reader"""
@@ -208,30 +208,8 @@ else:
     for r in ROWS: day_rows[r['link']] = dict(r)
     here = {r['link'] for r in ROWS}; shown[TODAY] = [dict(r, now=1) if l in here else r for l, r in day_rows.items()]
 json.dump({d: shown[d] for d in sorted(shown)[-20:]}, open(SHOWN, 'w'), ensure_ascii=False, indent=0)
-# ---- the outlook: this run's figures in sentences
 num = lambda v: float(v) if v not in (None, '') else None
-day = lambda s: f'{dt.date.fromisoformat(s):%-d %B}'
-def inr(v):
-    s = str(int(round(v))); return s if len(s) <= 3 else re.sub(r'(?<=\d)(?=(\d\d)+$)', ',', s[:-3]) + ',' + s[-3:]
 one = lambda section, name: next((r for r in R if r['section'] == section and r['name'] == name and r['value']), None)
-def moved(r, k, unit, over):
-    v = num(r[k])
-    if v is None: return None
-    return f'little changed over {over}' if abs(v) < (1 if unit == 'bps' else .05) else f"{'up' if v > 0 else 'down'} {abs(v):.0f} bps over {over}" if unit == 'bps' else f"{'up' if v > 0 else 'down'} {abs(v):.1f}% over {over}"
-def sentence(r, unit):
-    m = [x for x in (moved(r, 'w1', unit, 'a week'), moved(r, 'm1', unit, 'a month'), moved(r, 'y1', unit, 'a year')) if x]; return ', '.join(m[:-1]) + ' and ' + m[-1] if len(m) > 1 else ''.join(m)
-rbi, fed = one('dates', 'RBI repo rate decision'), one('dates', 'Fed rate decision')
-nxt = ' '.join(f'The next {n} decision is on {day(r["asof"])}.' for n, r in (('Fed', fed), ('RBI', rbi)) if r)
-b = Q.get('India 10 yr benchmark', {}); us = Q.get('United States', {}); a3 = one('credit', 'AAA bonds, 3 years'); liq = one('liquidity', 'Net RBI liquidity injection'); body = []
-if num(b.get('value')): body.append(f"The India 10-year yield closed at {num(b['value']):.2f}% on {day(b['asof'])}" + (f", against {num(us['value']):.2f}% for the US 10-year." if num(us.get('value')) else '.'))
-if a3: body.append(f"Three-year AAA company bonds yielded {num(a3['value']):.2f}% on {day(a3['asof'])}, {sentence(a3, 'bps')}.")
-if liq: v = num(liq['value']); body.append(f"The RBI was {'lending banks' if v > 0 else 'holding'} a net ₹{abs(v) / 1e5:.2f} lakh crore {'' if v > 0 else 'of their spare cash '}on {day(liq['asof'])}.")
-if body: add('view_fi', 'Fixed income: where yields and liquidity stand', ' '.join(body + [nxt]).strip(), 'CCIL, CNBC, NSE, BSE and RBI', 'https://www.rbi.org.in/')
-for kind, metal, unit in (('view_gold', 'Gold', '10 g'), ('view_silver', 'Silver', 'kg')):
-    i, f = one('metals', f'{metal} 999, India'), one('metals', f'{metal}, New York futures'); body = []
-    if i: body.append(f"In India, {metal.lower()} was ₹{inr(num(i['value']))} per {unit} on {day(i['asof'])}, {sentence(i, '%')}.")
-    if f: body.append(f"New York futures were ${num(f['value']):,.2f} an ounce on {day(f['asof'])}, {sentence(f, '%')}.")
-    if body: add(kind, f'{metal}: how prices have moved', ' '.join(body + ([f'The next Fed decision is on {day(fed["asof"])}.'] if fed else [])), 'IBJA and CNBC', 'https://ibjarates.com/')
 # ---- policy
 for bank, kind, name in (('RBI', 'rbi', 'Repo rate'), ('Fed', 'fed', 'Fed funds target')):
     p, n = P.get(bank), NOTES.get(bank); r = one('policy', name) or next((x for x in R if x['section'] == 'policy' and x['name'] == name and x['value']), None)
