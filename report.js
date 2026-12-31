@@ -177,7 +177,7 @@
         grid('Money market, short duration and gilt funds', t.funds, 'Median of up to six large direct plans. Past returns, not portfolio yields. Short duration and gilt funds move with bond prices.'), sources('credit')]);
       newPage();
       const range = 'Line: daily close. Bars: each day’s low to high.';
-      trim(50, () => [head('Gold and silver', asof), grid('Prices and changes', t.metals), plot({...P.C.gold, note: range}), plot({...P.C.silver, note: range}),
+      trim(50, () => [head('Gold and Silver', asof), grid('Prices and changes', t.metals), plot({...P.C.gold, note: range}), plot({...P.C.silver, note: range}),
         head(trusts ? 'Core sectors, REITs and InvITs' : 'Core sectors'), trusts ? side(core(), newsBlock('REIT and InvIT news', 'reit')) : core(), sources('metals'), about], ['core', 'reit']);
     } else { newPage(); fill(50, [side(debt(), core()), prose('What the RBI and the Fed said', ['rbi', 'fed']), about]); }
 

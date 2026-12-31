@@ -309,10 +309,11 @@ def close(label, tenor, detail=None):
     add('gsec', label or x[0], x[1], LAST, 'CCIL', 1, round((x[1] - was) * 100, 2) + 0.0 if was else None, 'bps', x[0] if detail is None else detail); return x
 close('91-day T-bill', '91D', ''); close('364-day T-bill', '364D', ''); b10 = close('India 10 yr benchmark', '9Y-10Y'); close(None, '13Y-15Y', '15 yr'); close(None, '28Y-30Y', '30 yr')
 if b10: check('India 10-year benchmark', b10[1], 'CCIL', second(CNB['India'], LAST, 'India'), 'CNBC', 8, 'bps', LAST)
-t = LT.get(PREV.isoformat(), {}); new = '7.21% GS 2036'
-if new in t and (b10 or [''])[0] != new: was = LT.get(last_open(PREV - dt.timedelta(1)).isoformat(), {}).get(new); add('gsec', new, t[new], PREV, 'CCIL', 1, round((t[new] - was) * 100, 2) if was else None, 'bps', 'New 10 yr, last trade')
 # The chart of the benchmark bond, and the G-sec yields that the AAA spreads are measured from, are RBI and CCIL closes.
 GS = {k: {dt.date.fromisoformat(d): v for d, v in x.items()} for k, x in load('rbi_gsec.json').items()}
+for d, x in LT.items():      # on a day without a published close, the day's last trade stands in: better than an older close
+    for k in GS:
+        if k in x: GS[k].setdefault(dt.date.fromisoformat(d), x[k])
 def gsec(y, d):      # (yield, bond) of the G-sec that matures nearest to y years from now, at its close on day d or up to five days before, which covers a long weekend
     c = sorted((abs(int(k[-4:]) - TODAY.year - y), k) for k in GS if abs(int(k[-4:]) - TODAY.year - y) <= 1); return next(((v, k) for _, k in c if (v := near(GS[k], d))), (None, ''))
 bench = load('in10.json')
@@ -333,9 +334,12 @@ def maharashtra():
         for y, b, day in re.findall(r'[\d.]+/([\d.]+) Re-issue of ([\d.]+% Maharashtra SGS \d{4}), issued on ([A-Z][a-z]+ \d{1,2}, \d{4})', text(s.encode())): Y.setdefault(d, {})[b] = float(y); M8[b] = longdate(day).replace(year=int(b[-4:])).isoformat()
         n += 1
         if n == 2: break
-    for d, x in CC.items():
+    before = {}
+    for d, x in sorted(CC.items()):
         for b, y in x.values():
-            if 'Maharashtra' in b: Y.setdefault(d, {})[b] = y
+            if 'Maharashtra' in b and before.get(b) == y: Y.get(d, {}).pop(b, None) if b not in LT.get(d, {}) else None      # the same yield to four decimals: carried over from the day before, not a new one
+            elif 'Maharashtra' in b: Y.setdefault(d, {})[b] = y
+        before = {b: y for b, y in x.values()}
     own['yields'] = dict(sorted(Y.items())[-40:]); store('maharashtra.json', own); return own
 MH = attempt('Maharashtra yields', maharashtra, None) or load('maharashtra.json') or {'matures': {}, 'yields': {}}
 def ten(day):      # (yield, note) at 10 years, or None

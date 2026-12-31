@@ -6,7 +6,7 @@ for (const [id, title, description] of [
   ['macro', 'Economic indicators', 'Latest two months of each indicator, from MoSPI.'],
   ['news', 'Headlines and outlook', 'Headlines from the linked publishers, policy summaries and the outlook.'],
   ['radar', 'Macro and rates', 'Rates, credit, liquidity, funds and metals. The source column names where each came from.'],
-  ['trend', 'Trends over a year', 'Credit yields once a week, gold and silver every day, behind the Macro and rates charts.'],
+  ['trend', 'Trends over a year', 'Credit yields once a week, Gold and Silver every day, behind the Macro and rates charts.'],
   ['moves', 'Policy rate moves', 'RBI repo and Fed target changes, behind the policy rate chart.']]) dash.calc(id, {inputs: ['saved_' + id], title, description, fn: (saved) => {
     const [head, ...body] = (saved[0]?.table ?? '').split('\n').map(line => line.split('|'));
     return body.map(cells => Object.fromEntries(head.map((k, i) => [k, cells[i] || null])));

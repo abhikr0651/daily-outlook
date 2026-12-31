@@ -41,7 +41,7 @@ for i in C['items']:
     if when.tzinfo and when <= NOW + D(minutes=10): items.append((i, src, when))
 # ---- domestic and international news for bond investors
 EQUITY = re.compile(r"\b(nifty|sensex|(?<!oil )(?<!crude )(?<!coal )(?<!food )(?<!grain )(?<!wheat )stocks?|shares|share (?:price|sale)s?|equit(?:y|ies)|d-street|dalal|wall street|nasdaq|dow|S&P 500|stoxx|nikkei|kospi|hang seng|ftse|dax|m-?cap|market cap\w*|IPOs?|bulls?|bears?|chipmakers?|mutual funds?|SIPs?|AUM|earnings|quarterly results|indian markets?|favou?rites?|top picks?|\d+ sectors|markets? (?:likely|set|seen|may|to|open|close|today)|portfolio (?:returns?|picks?)|stake|acqui\w+|merger|CEO|startups?)\b", re.I)
-TRIVIA = re.compile(r"\b(your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|op-ed|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
+TRIVIA = re.compile(r"\b(taxpayers?|standard deduction|tax filing|\d+ (?:changes|reasons|things|takeaways)|diplomatic|jaishankar|your|you|how to|here(?:'|’)?s|things to|in (?:\w+ )?charts|what (?:is|are|to)|why|who is|ITR|income tax (?:return|refund|notice)|pay commission|dearness|DA hike|EPFO?|PAN|aadhaar|credit cards?|home loans?|FD rates?|fixed deposits?|gold (?:rate|price)s? (?:today|in)|salary|pension(?:ers)?|bank holidays?|holiday list|lottery|recap|quiz|podcast|op-ed|opinion|column|editorial|letters?|horoscope|movie|cricket|celebrit\w+|alcohol|liquor|sugar|LTCG|capital gains|customers should|AI tool|mule accounts|the year in|year in|wrapped|look(?:ing)? back|biggest .* of 2026|technical analysis|price outlook|bulls|elliott|support level|resistance|EUR/USD|GBP/USD|USD/\w{3}|AUD/USD|XAU\w*)\b|\?|\|", re.I)
 # (weight, subject, words): the weight is how much a bond investor needs to know it; one story to a subject.
 HOME_SUBJECTS = [
  (12, 'iip', r'IIP|industrial (?:output|production|growth)|factory output'), (12, 'cpi', r'CPI|retail inflation|consumer (?:price )?inflation'), (11, 'wpi', r'WPI|wholesale (?:price )?inflation'),
@@ -67,7 +67,7 @@ PLACES = [('United Kingdom', r'\b(?:UK|U\.K\.|BoE|(?i:britain|british|bank of en
 WORLD_EVENT = re.compile(r'\b(hormuz|opec|brent|crude|oil|iran|israel|russia|ukraine|gaza|red sea|saudi|houthis?|nato|taiwan|cuba|venezuela|middle east|west asia|G7|G20|IMF|world bank)\b', re.I)
 COLOUR = re.compile(r"\b(unlawful|legal|parliament approves|barbaric|weapons tech|stoves|flights?|travel\w*|insurance|airlines?|tourists?|protest\w*|rall(?:y|ies) (?:in|against)|thousands|long-held|friend|cry|darkest|deaths?|toll|killed|health ministry|reveals?|recounts?|timeline|video|photos?|family|families|voters?|poll|legacy|profile|kim jong|north korean?|condemns?|vows?|democrats?|republicans?|GOP|bipartisan|brutal|dig at|former president|secret report)\b|^.{0,60}!", re.I)      # colour around an event, not the event
 # Share market pages, opinion pieces and slideshows, told by the address of the story.
-SECTION = re.compile(r'/(?:stocks?|stock-markets?|share-market|ipos?|mutual-funds?|mf|commentary|opinions?|columns?|editorials?|blogs?|slideshow|web-stories|lifestyle|sports?)(?:/|-)', re.I)
+SECTION = re.compile(r'/(?:photos?|stocks?|stock-markets?|share-market|ipos?|mutual-funds?|mf|commentary|opinions?|columns?|editorials?|blogs?|slideshow|web-stories|lifestyle|sports?)(?:/|-)', re.I)
 def subjects(t, table): return sorted(((w, k) for w, k, p in table if re.search(rf'\b(?:{p})(?!\w)', t, re.I)), reverse=True)
 def places(t): return [n for _, n in sorted((m.start(), n) for n, m in ((n, re.search(p, t)) for n, p in PLACES) if m)]      # the one named first leads
 def world(t): return bool(places(t) or WORLD_EVENT.search(t))
@@ -125,11 +125,12 @@ def debt(most=4):
         j = judge(i, src, when, HOME_SUBJECTS + [(9, 'debt', DEBT.pattern[3:-3])], True)
         if j: pool.append((j[0], when, j[1], t, src, i['link'], themes(t, True)))
     choose('debt', pool, most, 6)
+ABROAD = re.compile(r'\b(?:korean?|vietnam\w*|indonesian?|malaysian?|thai(?:land)?|philippines?|singapore|hong kong|pakistan\w*|bangladesh\w*|sri lankan?|nepal\w*|turk(?:ey|ish|iye)|egypt\w*|nigerian?|south africa\w*|argentin\w+|mexic\w+|swiss|switzerland|swed\w+|norw\w+|poland|polish|hungar\w+|new zealand|asian?|europe\w*|global)\b', re.I)      # an Indian paper on another country
 def domestic(most=6):
     pool = []
     for i, src, when in items:
         t = i['title']
-        if not (INDIA.search(t) or src in HOME and not world(t)): continue
+        if not (INDIA.search(t) or src in HOME and not world(t) and not ABROAD.search(t)): continue
         j = judge(i, src, when, HOME_SUBJECTS, True)
         if j: pool.append((j[0], when, j[1], t, src, i['link'], themes(t, True)))
     fresh = [(k, t, src, link, when) for k, t, src, link, when in releases() if not any(x[2] == k for x in pool) and not old(dict(title=t, link='-'))]      # a data release that no publisher's headline covers is told from the page's own figures
@@ -165,7 +166,7 @@ def releases():
 ANGLES = [('growth', r'growth|grows?|grew|output|production|demand|consumption|capacity|expan\w+|record|generation|sales|rises?|rose|falls?|fell|slows?|contracts?|loading'), ('revenue', r'revenues?|profits?|margins?|EBITDA|realisations?|turnover|earnings|dues'), ('economy', r'economy|GDP|imports?|exports?|duty|duties|safeguard|tariffs?|policy|jobs|capex|invest\w*|infrastructure|crore|billion|subsid(?:y|ies)|supply|supplies|stocks|shortages?|projects?'), ('cost', r'costs?|prices?|pric(?:ey|ier|ing)|fuel costs?|input|hikes?')]
 def unfit(t): return bool(TRIVIA.search(t) or re.search(r'\b(shares|stocks? (?:to|in|of|falls?|rises?|jumps?|slips?|gains?|surges?|tanks?)|share price|target|brokerages?|multibagger|IPO|nifty|sensex|buy|sell|dividend|bonus|stake|CEO|arrest\w*|blast|deaths?|dead|killed|dies|rescue\w*|bodies|trapped|sugar|edible oil|palm oil|accident|scam|murder|electric vehicles?)\b', t, re.I))
 BIG = re.compile(r"\bindia(?:'s|’s|n)?\b|\b(?:government|govt|ministry|centre|demand|output|production|capacity|imports?|exports?|prices?|costs?|margins?|industry|sector|makers|million tonnes?|MT|GW|BU|per cent)\b|%|\d", re.I)
-SMALL = re.compile(r"\b(limited|ltd|IPO|order|bags?|wins?|commissions?|substation|jaipur|bengaluru|mumbai|merger|integration|solar rooftop|EV|battery|rare earth|magnet|taxonomy|trapped|MoU|awards?|expo|summit|LoIs?)\b", re.I)      # one company's or one town's news
+SMALL = re.compile(r"\b(stocks?|upside|GST|authorities|tribunal|limited|ltd|IPO|order|bags?|wins?|commissions?|substation|jaipur|bengaluru|mumbai|merger|integration|solar rooftop|EV|battery|rare earth|magnet|taxonomy|trapped|MoU|awards?|expo|summit|LoIs?)\b", re.I)      # one company's or one town's news
 STATE = re.compile(r'\b(?:pradesh|rajasthan|gujarat|maharashtra|punjab|haryana|bihar|odisha|jharkhand|kerala|karnataka|tamil nadu|telangana|assam|uttarakhand|bengal|goa|delhi|paradip|port|berth)\b', re.I)      # one state or port
 def core(most=4):
     pool = []
