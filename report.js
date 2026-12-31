@@ -147,7 +147,7 @@
     // Page 1: charts, market tables and the news
     const market = (title, first, change, block) => grid(title, {heads: [first, {gsec: 'Yield %', yields: 'Yield %', india: 'Level', commodities: 'Price ($)'}[block] || 'Close', change], rows: quotes.filter(r => r.block === block && !/^AAA corporate/.test(r.name)).map(r => {      // AAA yields are on the credit page
       const c = +r.change || 0;
-      return [{t: r.name, s: [r.value ? (r.detail || '').replace(/, estimated from its.*/, ', estimated') : r.note, window.DAYS.off(r)].filter(Boolean).join('; '), w: !!r.value && window.DAYS.stale(r)}, num(r.value, block === 'global' ? 0 : 2), {t: signed(r.change), tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK}];
+      return [{t: r.name, s: [r.value ? (r.detail || '').replace(/, estimated from its.*/, window.DAYS.off(r) ? ' est.' : ', estimated').replace(/.*close awaited$/, '') : r.note, window.DAYS.off(r)].filter(Boolean).join('; '), w: !!r.value && window.DAYS.stale(r)}, num(r.value, block === 'global' ? 0 : 2), {t: signed(r.change), tone: r.change_unit === '%' && c ? (c > 0 ? UP : DOWN) : INK}];
     })});
     const facts = grid('Economic indicators (year on year)', {heads: ['Indicator', 'Previous', 'Latest'], rows: macro.map(r => [r.indicator, ...['prior', 'latest'].map(k => { const d = readDay(r[k + '_month'] || ''); return r[k] ? `${(+r[k]).toFixed(2)}%${d ? ` (${my(d)})` : ''}` : '—'; })])});
     const daily = (title, name, dp, tick) => ({title, dp, tick, series: () => [[name, history.filter(r => r.series === name && r.value).map(r => ({d: readDay(r.date), v: +r.value}))]]});
