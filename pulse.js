@@ -57,7 +57,7 @@ window.PULSE = (() => {
     aaa: () => 'AAA yields: NSE and BSE trades.',
     policy: () => `Policy rates: the central banks. 10-year yields: ${from('quotes', r => r.block === 'yields')} and CCIL. Inflation: ${from('radar', r => r.section === 'cpi')}.`,
     credit: () => `Commercial paper: F-TRAC. AAA bonds: NSE and BSE trades. Fixed deposits: the companies’ websites. Liquidity and reserves: RBI. Debt flows: NSDL. Funds: AMFI.`,
-    metals: () => 'India gold and silver: IBJA afternoon rates. New York futures: CNBC.',
+    metals: () => 'India Gold and Silver: IBJA afternoon rates. New York futures: CNBC.',
   };
   return {T, C, SRC, stale};
 })();
