@@ -1134,8 +1134,7 @@
 "headline": "Russia Touts New Peace Talks With Ukraine After Trump Call",
 "body": "Geopolitics. 30 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-30/russia-touts-new-round-of-peace-talks-with-kyiv-after-trump-call",
-"now": 1
+"link": "https://www.bloomberg.com/news/articles/2026-12-30/russia-touts-new-round-of-peace-talks-with-kyiv-after-trump-call"
 },
 {
 "kind": "international",
@@ -1218,8 +1217,7 @@
 "headline": "Consumption-related loans warrant attention: FSR",
 "body": "30 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/money-and-banking/consumption-related-loans-warrant-attention-fsr/article71873307.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/money-and-banking/consumption-related-loans-warrant-attention-fsr/article71873307.ece"
 },
 {
 "kind": "core",
@@ -1227,6 +1225,22 @@
 "body": "Coal. 30 December.",
 "source": "The Economic Times",
 "link": "https://energy.economictimes.indiatimes.com/news/coal/govt-approves-15-coal-gasification-projects-under-two-schemes-worth-46000-crore/137169958",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "UK Urged to Ease Fiscal Rules and Back AI With $19 Billion Build",
+"body": "United Kingdom. 31 December.",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/uk-urged-to-ease-fiscal-rules-and-back-ai-with-15-billion-build",
+"now": 1
+},
+{
+"kind": "core",
+"headline": "IRFC inks ₹8,000 crore loan agreements with NTPC Mining, Sinnar Thermal Power",
+"body": "Electricity. 31 December.",
+"source": "The Economic Times",
+"link": "https://infra.economictimes.indiatimes.com/news/energy/irfc-inks-8000-crore-loan-agreements-with-ntpc-mining-sinnar-thermal-power/137188275",
 "now": 1
 }
 ]
