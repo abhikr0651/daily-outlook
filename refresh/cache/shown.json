@@ -1041,8 +1041,7 @@
 "headline": "India Rupee Posts Longest Losing Streak in 25 Years on Dollar Demand",
 "body": "31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/newsletters/2026-12-31/india-rupee-posts-longest-losing-streak-in-25-years-on-dollar-demand",
-"now": 1
+"link": "https://www.bloomberg.com/news/newsletters/2026-12-31/india-rupee-posts-longest-losing-streak-in-25-years-on-dollar-demand"
 },
 {
 "kind": "domestic",
@@ -1116,7 +1115,8 @@
 "headline": "Taiwan’s Lai Urges Military to Better Prepare to Deter China",
 "body": "Geopolitics. 31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-31/taiwan-s-lai-urges-military-to-better-prepare-to-counter-china"
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/taiwan-s-lai-urges-military-to-better-prepare-to-counter-china",
+"now": 1
 },
 {
 "kind": "international",
@@ -1196,8 +1196,7 @@
 "headline": "Domestic LPG cylinder prices remain unchanged, Govt dismisses reports of price hike",
 "body": "30 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/markets/commodities/domestic-lpg-cylinder-prices-remain-unchanged-govt-dismisses-reports-of-price-hike/article71872544.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/markets/commodities/domestic-lpg-cylinder-prices-remain-unchanged-govt-dismisses-reports-of-price-hike/article71872544.ece"
 },
 {
 "kind": "domestic",
@@ -1301,8 +1300,7 @@
 "headline": "Oil top gainer among commodities in 2026, precious metals take a beating",
 "body": "Global. 31 December.",
 "source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaDNYbTN4T2VVNXAwOGlXdFZGVDY3Vnd3NlRjTGIydzN2QWN4Mkh5Yjc3OTVMT2QzOFN5SHc4OU1nUXdCLWNHSEY1WWY3Zm9teC1hSktqeURkekcyNENuUkxCVFhoMEVIZk5POVRGNHFwQjNqQ3RNdnQzbE5KM203TVltVHFjWTRMWEZmMzNFRWRwRTdzZmhxZHVEanNRODc4V1JPZXNNQmFkdDRrMjRCUVpUQ1piQ2duZUE?oc=5",
-"now": 1
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaDNYbTN4T2VVNXAwOGlXdFZGVDY3Vnd3NlRjTGIydzN2QWN4Mkh5Yjc3OTVMT2QzOFN5SHc4OU1nUXdCLWNHSEY1WWY3Zm9teC1hSktqeURkekcyNENuUkxCVFhoMEVIZk5POVRGNHFwQjNqQ3RNdnQzbE5KM203TVltVHFjWTRMWEZmMzNFRWRwRTdzZmhxZHVEanNRODc4V1JPZXNNQmFkdDRrMjRCUVpUQ1piQ2duZUE?oc=5"
 },
 {
 "kind": "domestic",
@@ -1317,16 +1315,14 @@
 "headline": "US Bonds Drop as Oil Jumps on Report Trump May Strike Iran Again",
 "body": "Global. 31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-31/us-bonds-drop-as-oil-jumps-on-report-trump-may-strike-iran-again",
-"now": 1
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/us-bonds-drop-as-oil-jumps-on-report-trump-may-strike-iran-again"
 },
 {
 "kind": "international",
 "headline": "Taiwan’s Lai Urges Military to Better Prepare to Deter China",
 "body": "Geopolitics. 31 December.",
 "source": "Bloomberg",
-"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPWEJERFR1SEkzYi1KcFlUeFF6TENyVkY3cnZwb0FBWm5mT1Zpd0NISE5WSnFycTVBU2J5TjBtQlZ6dWVXcnJTcEJDLWVfU2RjaFJONzBYSk5EVDczLS1lYWI3N3htRjM0bUVSMm1sS1o3dm1jVG5aQTlhUnppbGI2WVRhUjRYR2JSMEs3RjJvcFJCSFZUQ3VSYUVMY0w5NkZoNDA5MW1Ma3FvNHA0UFpjZmM2MA?oc=5",
-"now": 1
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPWEJERFR1SEkzYi1KcFlUeFF6TENyVkY3cnZwb0FBWm5mT1Zpd0NISE5WSnFycTVBU2J5TjBtQlZ6dWVXcnJTcEJDLWVfU2RjaFJONzBYSk5EVDczLS1lYWI3N3htRjM0bUVSMm1sS1o3dm1jVG5aQTlhUnppbGI2WVRhUjRYR2JSMEs3RjJvcFJCSFZUQ3VSYUVMY0w5NkZoNDA5MW1Ma3FvNHA0UFpjZmM2MA?oc=5"
 },
 {
 "kind": "core",
@@ -1334,6 +1330,38 @@
 "body": "Natural gas. 31 December.",
 "source": "The Economic Times",
 "link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/indias-gas-demand-may-recover-gradually-as-qatar-supplies-return-lng-prices-ease-report/137191010",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Rupee hits longest losing streak in 25 years",
+"body": "30 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/money-and-banking/rupee-hits-longest-losing-streak-in-25-years/article71872837.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Contingency plans prepared for 263 districts across 15 states for El Nino-related drought risk, says Agriculture Minister",
+"body": "30 December.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/news/economy/agriculture/contingency-plans-prepared-for-263-districts-across-15-states-for-el-nino-related-drought-risk-says-agriculture-minister/articleshow/137164667.cms",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "10-year Treasury yield jumps above 5.1% as oil rallies on Iran report",
+"body": "United States. 31 December.",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/12/31/treasury-yields-iran-war.html",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Oil prices jump on report Trump is weighing major new strikes on Iran, heads for biggest annual gain in 5 years",
+"body": "Global. 31 December.",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html",
 "now": 1
 }
 ]
