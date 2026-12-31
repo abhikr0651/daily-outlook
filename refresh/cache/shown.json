@@ -1093,7 +1093,8 @@
 "headline": "China's factory activity contracts for a third straight month",
 "body": "China. 31 December.",
 "source": "CNBC",
-"link": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html"
+"link": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html",
+"now": 1
 },
 {
 "kind": "international",
@@ -1113,7 +1114,7 @@
 },
 {
 "kind": "international",
-"headline": "Taiwan’s Lai Urges Military to Better Prepare to Counter China",
+"headline": "Taiwan’s Lai Urges Military to Better Prepare to Deter China",
 "body": "Geopolitics. 31 December.",
 "source": "Bloomberg",
 "link": "https://www.bloomberg.com/news/articles/2026-12-31/taiwan-s-lai-urges-military-to-better-prepare-to-counter-china",
@@ -1190,7 +1191,8 @@
 "headline": "Trump imposes 15% tariff on refined copper imports from January 1",
 "body": "United States. 31 December.",
 "source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPS0wzbFFhYTlBOFFPcDlDb1FlWVZuYXR4WDBmQnFINEJzOVNreFJUODl5dGNDWng3S0lYUEt3cHBqc2h5MXZuZ3N5MTNNc1V6V1hFdGd4eURBRFB3RzBZaHdUdkprbTRWY0lSUnVMeGRnekhieDljNGZibVA3Z1NHeTRzQWdkb1ZsblRnX1NvOGxHS2g5aVRfc3hSaWUwTGhlX29NYUtiVzJiVGdhRVJpQjNpck1QSzFmNVE?oc=5"
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPS0wzbFFhYTlBOFFPcDlDb1FlWVZuYXR4WDBmQnFINEJzOVNreFJUODl5dGNDWng3S0lYUEt3cHBqc2h5MXZuZ3N5MTNNc1V6V1hFdGd4eURBRFB3RzBZaHdUdkprbTRWY0lSUnVMeGRnekhieDljNGZibVA3Z1NHeTRzQWdkb1ZsblRnX1NvOGxHS2g5aVRfc3hSaWUwTGhlX29NYUtiVzJiVGdhRVJpQjNpck1QSzFmNVE?oc=5",
+"now": 1
 },
 {
 "kind": "domestic",
@@ -1205,8 +1207,7 @@
 "headline": "No penalty in trade deal with U.S. if India doesn’t purchase $500 billion worth of goods: Commerce Ministry",
 "body": "30 December.",
 "source": "The Hindu",
-"link": "https://www.thehindu.com/business/Economy/no-penalty-in-trade-deal-with-us-if-india-doesnt-purchase-500-billion-worth-of-goods-commerce-ministry/article71872715.ece",
-"now": 1
+"link": "https://www.thehindu.com/business/Economy/no-penalty-in-trade-deal-with-us-if-india-doesnt-purchase-500-billion-worth-of-goods-commerce-ministry/article71872715.ece"
 },
 {
 "kind": "domestic",
@@ -1259,16 +1260,14 @@
 "headline": "US to Impose 15% Tariff on Refined Copper Imports",
 "body": "United States. 31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/videos/2026-12-31/us-to-impose-15-tariff-on-refined-copper-imports-video",
-"now": 1
+"link": "https://www.bloomberg.com/news/videos/2026-12-31/us-to-impose-15-tariff-on-refined-copper-imports-video"
 },
 {
 "kind": "international",
 "headline": "China’s Factory Activity Ends 2026 With Third Monthly Decline",
 "body": "China. 31 December.",
 "source": "Bloomberg",
-"link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOb190SjdGc2FFeVM3Q2ZoYXlQbzhON3JyWXp6WWpOQkhVSS1PcUo4RnIzdTYwSGp0NEZidm5iZWVEOGV6RG1wdDZyVDNGUHZyWWZaNm5Qd1prYXpNck0ta3VYYXJ3dVQzWG9PZnJ6MjFIQ21JX3RvMWJfeFJlbjA0WU81QzZPYmo3dVZjZjlnejBEU3pTZjlvVW9uTGc2Q0FzVjNGTllNZi02eEZ0dHlubXZn?oc=5",
-"now": 1
+"link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOb190SjdGc2FFeVM3Q2ZoYXlQbzhON3JyWXp6WWpOQkhVSS1PcUo4RnIzdTYwSGp0NEZidm5iZWVEOGV6RG1wdDZyVDNGUHZyWWZaNm5Qd1prYXpNck0ta3VYYXJ3dVQzWG9PZnJ6MjFIQ21JX3RvMWJfeFJlbjA0WU81QzZPYmo3dVZjZjlnejBEU3pTZjlvVW9uTGc2Q0FzVjNGTllNZi02eEZ0dHlubXZn?oc=5"
 },
 {
 "kind": "international",
@@ -1283,7 +1282,30 @@
 "headline": "Oil prices up nearly 4% following report that US is weighing new Iran strikes",
 "body": "Global. 31 December.",
 "source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMkF0elRIakw4V0NmeFFla2VLbmR5REJwSEl5RTVkem9jTDZvRUxRMUJaczZwNlE5TWhFUUFoNXpKam1hczNZQTlpS1JLWmg2NGgyU1JIcXUwRjJMeWNxTUN0bU5ld09UcERENTFmanNiRGM2TVljcTZCZ0cwUER3Y3h1SWFyOXRlYmlZclRxQUlSZC1jZks1NEJDQmU3dGdTNXBFb29ORUdaVmpjZGQxNDFKSQ?oc=5",
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMkF0elRIakw4V0NmeFFla2VLbmR5REJwSEl5RTVkem9jTDZvRUxRMUJaczZwNlE5TWhFUUFoNXpKam1hczNZQTlpS1JLWmg2NGgyU1JIcXUwRjJMeWNxTUN0bU5ld09UcERENTFmanNiRGM2TVljcTZCZ0cwUER3Y3h1SWFyOXRlYmlZclRxQUlSZC1jZks1NEJDQmU3dGdTNXBFb29ORUdaVmpjZGQxNDFKSQ?oc=5"
+},
+{
+"kind": "domestic",
+"headline": "India's household debt hits 45.9% of GDP; RBI flags rising dependence on multiple, unsecured loans",
+"body": "31 December.",
+"source": "CNBC-TV18",
+"link": "https://www.cnbctv18.com/economy/indias-household-debt-hits-45-9-of-gdp-rbi-flags-rising-dependence-on-multiple-unsecured-loans-20063359.htm",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "India proposes local sourcing rules for battery storage equipment, allows cell imports",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/india-proposes-local-sourcing-rules-for-battery-storage-equipment-allows-cell-imports/article71875410.ece",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Oil top gainer among commodities in 2026, precious metals take a beating",
+"body": "Global. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaDNYbTN4T2VVNXAwOGlXdFZGVDY3Vnd3NlRjTGIydzN2QWN4Mkh5Yjc3OTVMT2QzOFN5SHc4OU1nUXdCLWNHSEY1WWY3Zm9teC1hSktqeURkekcyNENuUkxCVFhoMEVIZk5POVRGNHFwQjNqQ3RNdnQzbE5KM203TVltVHFjWTRMWEZmMzNFRWRwRTdzZmhxZHVEanNRODc4V1JPZXNNQmFkdDRrMjRCUVpUQ1piQ2duZUE?oc=5",
 "now": 1
 }
 ]
