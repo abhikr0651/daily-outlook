@@ -1041,8 +1041,7 @@
 "headline": "India Rupee Posts Longest Losing Streak in 25 Years on Dollar Demand",
 "body": "31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/newsletters/2026-12-31/india-rupee-posts-longest-losing-streak-in-25-years-on-dollar-demand",
-"now": 1
+"link": "https://www.bloomberg.com/news/newsletters/2026-12-31/india-rupee-posts-longest-losing-streak-in-25-years-on-dollar-demand"
 },
 {
 "kind": "domestic",
@@ -1078,8 +1077,7 @@
 "headline": "Indian economy shows resilience; remains exposed to AI-related risks: RBI",
 "body": "30 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/economy/indian-economy-shows-resilience-remains-exposed-to-ai-related-risks-rbi/article71872531.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/economy/indian-economy-shows-resilience-remains-exposed-to-ai-related-risks-rbi/article71872531.ece"
 },
 {
 "kind": "international",
@@ -1094,8 +1092,7 @@
 "headline": "China's factory activity contracts for a third straight month",
 "body": "China. 31 December.",
 "source": "CNBC",
-"link": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html",
-"now": 1
+"link": "https://www.cnbc.com/2026/12/31/chinas-factory-activity-contracts-for-a-third-straight-month.html"
 },
 {
 "kind": "international",
@@ -1115,7 +1112,7 @@
 },
 {
 "kind": "international",
-"headline": "Taiwan’s Lai Urges Military to Better Prepare to Counter China",
+"headline": "Taiwan’s Lai Urges Military to Better Prepare to Deter China",
 "body": "Geopolitics. 31 December.",
 "source": "Bloomberg",
 "link": "https://www.bloomberg.com/news/articles/2026-12-31/taiwan-s-lai-urges-military-to-better-prepare-to-counter-china",
@@ -1126,16 +1123,14 @@
 "headline": "Mexico Pushes to Revive Cuba Oil Shipments Despite Trump Threat",
 "body": "Global. 31 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-30/mexico-pushes-to-revive-cuba-oil-shipments-despite-trump-threat",
-"now": 1
+"link": "https://www.bloomberg.com/news/articles/2026-12-30/mexico-pushes-to-revive-cuba-oil-shipments-despite-trump-threat"
 },
 {
 "kind": "international",
 "headline": "Russia Touts New Peace Talks With Ukraine After Trump Call",
 "body": "Geopolitics. 30 December.",
 "source": "Bloomberg",
-"link": "https://www.bloomberg.com/news/articles/2026-12-30/russia-touts-new-round-of-peace-talks-with-kyiv-after-trump-call",
-"now": 1
+"link": "https://www.bloomberg.com/news/articles/2026-12-30/russia-touts-new-round-of-peace-talks-with-kyiv-after-trump-call"
 },
 {
 "kind": "international",
@@ -1171,8 +1166,7 @@
 "headline": "Domestic natural gas consumption falls 11% YoY to 173 mmscmd in November: Equirus",
 "body": "Natural gas. 30 December.",
 "source": "The Economic Times",
-"link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/domestic-natural-gas-consumption-falls-11-yoy-to-173-mmscmd-in-november-equirus/137168835",
-"now": 1
+"link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/domestic-natural-gas-consumption-falls-11-yoy-to-173-mmscmd-in-november-equirus/137168835"
 },
 {
 "kind": "reit",
@@ -1184,35 +1178,39 @@
 },
 {
 "kind": "domestic",
-"headline": "Domestic LPG cylinder prices remain unchanged, Govt dismisses reports of price hike",
-"body": "30 December.",
+"headline": "India’s inflation rises to 6.17% in November, stays above RBI’s comfort zone",
+"body": "31 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/markets/commodities/domestic-lpg-cylinder-prices-remain-unchanged-govt-dismisses-reports-of-price-hike/article71872544.ece",
+"link": "https://www.thehindubusinessline.com/economy/indias-inflation-rises-to-617-in-november-stays-above-rbis-comfort-zone/article71875197.ece"
+},
+{
+"kind": "international",
+"headline": "Trump imposes 15% import duty on refined copper from January 1",
+"body": "United States. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPS0wzbFFhYTlBOFFPcDlDb1FlWVZuYXR4WDBmQnFINEJzOVNreFJUODl5dGNDWng3S0lYUEt3cHBqc2h5MXZuZ3N5MTNNc1V6V1hFdGd4eURBRFB3RzBZaHdUdkprbTRWY0lSUnVMeGRnekhieDljNGZibVA3Z1NHeTRzQWdkb1ZsblRnX1NvOGxHS2g5aVRfc3hSaWUwTGhlX29NYUtiVzJiVGdhRVJpQjNpck1QSzFmNVE?oc=5",
 "now": 1
 },
 {
 "kind": "domestic",
-"headline": "FTA is not a trophy to be displayed; it's an instrument to be exploited: CRF",
+"headline": "Domestic LPG cylinder prices remain unchanged, Govt dismisses reports of price hike",
 "body": "30 December.",
-"source": "The Economic Times",
-"link": "https://economictimes.indiatimes.com/news/economy/foreign-trade/fta-is-not-a-trophy-to-be-displayed-its-an-instrument-to-be-exploited-crf/articleshow/137163885.cms",
-"now": 1
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/markets/commodities/domestic-lpg-cylinder-prices-remain-unchanged-govt-dismisses-reports-of-price-hike/article71872544.ece"
+},
+{
+"kind": "domestic",
+"headline": "No penalty in trade deal with U.S. if India doesn’t purchase $500 billion worth of goods: Commerce Ministry",
+"body": "30 December.",
+"source": "The Hindu",
+"link": "https://www.thehindu.com/business/Economy/no-penalty-in-trade-deal-with-us-if-india-doesnt-purchase-500-billion-worth-of-goods-commerce-ministry/article71872715.ece"
 },
 {
 "kind": "domestic",
 "headline": "Consumption-related loans warrant attention: FSR",
 "body": "30 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/money-and-banking/consumption-related-loans-warrant-attention-fsr/article71873307.ece",
-"now": 1
-},
-{
-"kind": "international",
-"headline": "Trump imposes 15% tariff on refined copper imports from January 1",
-"body": "United States. 31 December.",
-"source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPS0wzbFFhYTlBOFFPcDlDb1FlWVZuYXR4WDBmQnFINEJzOVNreFJUODl5dGNDWng3S0lYUEt3cHBqc2h5MXZuZ3N5MTNNc1V6V1hFdGd4eURBRFB3RzBZaHdUdkprbTRWY0lSUnVMeGRnekhieDljNGZibVA3Z1NHeTRzQWdkb1ZsblRnX1NvOGxHS2g5aVRfc3hSaWUwTGhlX29NYUtiVzJiVGdhRVJpQjNpck1QSzFmNVE?oc=5",
-"now": 1
+"link": "https://www.thehindubusinessline.com/money-and-banking/consumption-related-loans-warrant-attention-fsr/article71873307.ece"
 },
 {
 "kind": "core",
@@ -1220,6 +1218,288 @@
 "body": "Coal. 30 December.",
 "source": "The Economic Times",
 "link": "https://energy.economictimes.indiatimes.com/news/coal/govt-approves-15-coal-gasification-projects-under-two-schemes-worth-46000-crore/137169958",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "UK Urged to Ease Fiscal Rules and Back AI With $19 Billion Build",
+"body": "United Kingdom. 31 December.",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/uk-urged-to-ease-fiscal-rules-and-back-ai-with-15-billion-build"
+},
+{
+"kind": "core",
+"headline": "IRFC inks ₹8,000 crore loan agreements with NTPC Mining, Sinnar Thermal Power",
+"body": "Electricity. 31 December.",
+"source": "The Economic Times",
+"link": "https://infra.economictimes.indiatimes.com/news/energy/irfc-inks-8000-crore-loan-agreements-with-ntpc-mining-sinnar-thermal-power/137188275",
+"now": 1
+},
+{
+"kind": "debt",
+"headline": "RBI likely tapped $5 bn of FX swaps to ease cash crunch and hedging costs, bankers say",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/markets/forex/rbi-likely-tapped-5-bn-of-fx-swaps-to-ease-cash-crunch-and-hedging-costs-bankers-say/article71875403.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "RBI clears B K Divakara’s three-year reappointment at CSB Bank",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/money-and-banking/rbi-clears-b-k-divakaras-three-year-reappointment-at-csb-bank/article71875407.ece"
+},
+{
+"kind": "international",
+"headline": "US to Impose 15% Tariff on Refined Copper Imports",
+"body": "United States. 31 December.",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/videos/2026-12-31/us-to-impose-15-tariff-on-refined-copper-imports-video"
+},
+{
+"kind": "international",
+"headline": "China’s Factory Activity Ends 2026 With Third Monthly Decline",
+"body": "China. 31 December.",
+"source": "Bloomberg",
+"link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOb190SjdGc2FFeVM3Q2ZoYXlQbzhON3JyWXp6WWpOQkhVSS1PcUo4RnIzdTYwSGp0NEZidm5iZWVEOGV6RG1wdDZyVDNGUHZyWWZaNm5Qd1prYXpNck0ta3VYYXJ3dVQzWG9PZnJ6MjFIQ21JX3RvMWJfeFJlbjA0WU81QzZPYmo3dVZjZjlnejBEU3pTZjlvVW9uTGc2Q0FzVjNGTllNZi02eEZ0dHlubXZn?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Trump has formally notified Congress of Cuba strikes, calls attack 'limited, measured, planned'",
+"body": "Geopolitics. 31 December.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/news/international/world-news/trump-has-formally-notified-congress-of-cuba-strikes-calls-attack-limited-measured-planned/articleshow/137185802.cms"
+},
+{
+"kind": "international",
+"headline": "Oil prices up nearly 4% following report that US is weighing new Iran strikes",
+"body": "Global. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNMkF0elRIakw4V0NmeFFla2VLbmR5REJwSEl5RTVkem9jTDZvRUxRMUJaczZwNlE5TWhFUUFoNXpKam1hczNZQTlpS1JLWmg2NGgyU1JIcXUwRjJMeWNxTUN0bU5ld09UcERENTFmanNiRGM2TVljcTZCZ0cwUER3Y3h1SWFyOXRlYmlZclRxQUlSZC1jZks1NEJDQmU3dGdTNXBFb29ORUdaVmpjZGQxNDFKSQ?oc=5"
+},
+{
+"kind": "domestic",
+"headline": "India's household debt hits 45.9% of GDP; RBI flags rising dependence on multiple, unsecured loans",
+"body": "31 December.",
+"source": "CNBC-TV18",
+"link": "https://www.cnbctv18.com/economy/indias-household-debt-hits-45-9-of-gdp-rbi-flags-rising-dependence-on-multiple-unsecured-loans-20063359.htm",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "India proposes local sourcing rules for battery storage equipment, allows cell imports",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/india-proposes-local-sourcing-rules-for-battery-storage-equipment-allows-cell-imports/article71875410.ece",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Oil top gainer among commodities in 2026, precious metals take a beating",
+"body": "Global. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaDNYbTN4T2VVNXAwOGlXdFZGVDY3Vnd3NlRjTGIydzN2QWN4Mkh5Yjc3OTVMT2QzOFN5SHc4OU1nUXdCLWNHSEY1WWY3Zm9teC1hSktqeURkekcyNENuUkxCVFhoMEVIZk5POVRGNHFwQjNqQ3RNdnQzbE5KM203TVltVHFjWTRMWEZmMzNFRWRwRTdzZmhxZHVEanNRODc4V1JPZXNNQmFkdDRrMjRCUVpUQ1piQ2duZUE?oc=5"
+},
+{
+"kind": "domestic",
+"headline": "Over 75% of non-housing retail loans taken for consumption: RBI",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/money-and-banking/over-75-of-non-housing-retail-loans-taken-for-consumption-rbi/article71875698.ece",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "US Bonds Drop as Oil Jumps on Report Trump May Strike Iran Again",
+"body": "Global. 31 December.",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/us-bonds-drop-as-oil-jumps-on-report-trump-may-strike-iran-again"
+},
+{
+"kind": "international",
+"headline": "Taiwan’s Lai Urges Military to Better Prepare to Deter China",
+"body": "Geopolitics. 31 December.",
+"source": "Bloomberg",
+"link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPWEJERFR1SEkzYi1KcFlUeFF6TENyVkY3cnZwb0FBWm5mT1Zpd0NISE5WSnFycTVBU2J5TjBtQlZ6dWVXcnJTcEJDLWVfU2RjaFJONzBYSk5EVDczLS1lYWI3N3htRjM0bUVSMm1sS1o3dm1jVG5aQTlhUnppbGI2WVRhUjRYR2JSMEs3RjJvcFJCSFZUQ3VSYUVMY0w5NkZoNDA5MW1Ma3FvNHA0UFpjZmM2MA?oc=5"
+},
+{
+"kind": "core",
+"headline": "India's gas demand may recover gradually as Qatar supplies return, LNG prices ease: Report",
+"body": "Natural gas. 31 December.",
+"source": "The Economic Times",
+"link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/indias-gas-demand-may-recover-gradually-as-qatar-supplies-return-lng-prices-ease-report/137191010",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Rupee hits longest losing streak in 25 years",
+"body": "30 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/money-and-banking/rupee-hits-longest-losing-streak-in-25-years/article71872837.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Contingency plans prepared for 263 districts across 15 states for El Nino-related drought risk, says Agriculture Minister",
+"body": "30 December.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/news/economy/agriculture/contingency-plans-prepared-for-263-districts-across-15-states-for-el-nino-related-drought-risk-says-agriculture-minister/articleshow/137164667.cms",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "10-year Treasury yield jumps above 5.1% as oil rallies on Iran report",
+"body": "United States. 31 December.",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/12/31/treasury-yields-iran-war.html",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Oil prices jump on report Trump is weighing major new strikes on Iran, heads for biggest annual gain in 5 years",
+"body": "Global. 31 December.",
+"source": "CNBC",
+"link": "https://www.cnbc.com/2026/12/31/oil-price-trump-iran-war-2026.html",
+"now": 1
+}
+],
+"2027-01-01": [
+{
+"kind": "debt",
+"headline": "Indian bonds suffer worst year since 2022 on oil shock, rate hikes",
+"body": "31 December.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/markets/bonds/indian-bonds-suffer-worst-year-since-2022-on-oil-shock-rate-hikes/articleshow/137201377.cms",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "GDP back series: FY22 records fastest growth since 1951, FY23 second-highest",
+"body": "31 December.",
+"source": "CNBC-TV18",
+"link": "https://www.cnbctv18.com/economy/india-gdp-back-series-fy22-fastest-growth-since-1951-fy23-20063692.htm",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "India's Petronet renews force majeure on LNG supplies as Qatar disruption persists",
+"body": "31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPcS1weFlmWTA2eEFDVC1XRUl3WE9vLVZQd0MtVnR1a2ZneWZ2elQ5ZlRmTEZZcmgyZFRSa0k2SFdmY2NnREFSREt2M0tGZUlybVhXTFdUVFpLMXktLTI5Z09XdlFpbFRPWmUzRW9pMFNyUkQ1V3owN2dvcUViVWFzODFBRlBnd2o5RTZGQmpHbHhyZFFGNG9uT1MyWUF3OXFoUGNLbVQ5WEV6NmdQYW1zZ3RsNDBGTUNJQWpJbFdKRTJsbmxIT3c?oc=5",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Israel aims to revive India-Middle East-Europe economic corridor plan",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/israel-aims-to-revive-india-middle-east-europe-economic-corridor-plan/article71877193.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "India's April-November fiscal deficit at 63.2% of full-year target on rising subsidy spend",
+"body": "31 December.",
+"source": "Mint",
+"link": "https://www.livemint.com/economy/india-fiscal-deficit-november-revenue-receipts-subsidy-spending-government-finances-11798698634916.html",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "ATF price cut by ₹19.68 per litre; no change in LPG rates",
+"body": "1 January.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/atf-price-cut-by-1968-per-litre-no-change-in-lpg-rates/article71878866.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Rupee ends 2026 down 4% against dollar after volatile year, recovers from record low",
+"body": "31 December.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/markets/forex/rupee-ends-2026-down-4-against-dollar-after-volatile-year-recovers-from-record-low/article71876300.ece",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Traders expect three Fed rate hikes by June as inflation risks rise",
+"body": "United States. 1 January.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPTFRvOTJDZmJIemJfN0M3OHNkaWNsZmExUklvWUxuRGN2RmNnNmpTVzVjQUVORE54UnNkN0tsZHRoejhkYjdGWnJjT2ZvRFlJZDJ3Z1Y1S1lNS3F1OElTX3Qzc0pmcmttMmF5NHhkand4MHFlR1UxOWwwcXdtbzRqV0ljMVctYlRES2Q2ZEttMnVpdmVWTXBqd2JwalFtN2RuY1JnbXd4cUhZWGpYVFE?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Copper surges as White House imposes 15% tariff",
+"body": "United States. 1 January.",
+"source": "CNBC",
+"link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPWGxBTUgtTjdNWG0zblNhTWVCTXFFNEVLTFdfNXFUVGc2ZFppT2p3MkFoejE3blcxa29VVXNYYUlFNkNVQVF5UHFlYkxRb1hUMjNjeVotNXoyeXlOdVE1NFFwdWotVkpvVnIwMTU2b2Z4bE9ZbjVNMDFoVUxXcjZvdTFleTBKQmktN3llN1VaU2xnVHBxMG1FSC11VVNudw?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "US Initial Jobless Claims Muted at 188,000 in Christmas Week",
+"body": "United States. 31 December.",
+"source": "Bloomberg",
+"link": "https://www.bloomberg.com/news/articles/2026-12-31/us-initial-jobless-claims-muted-at-188-000-in-christmas-week",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Iran says seven tankers caught fire after hitting naval mines in Hormuz",
+"body": "Geopolitics. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUHg4eGctbkJjNGFsZFBPc045dlpLNzJBbjdrR3FNRkRPRnNFei1nalJxdE1CTlREazNULXFoX045Tm5zZ29WY0lIYnlmSVN6dGNhMTZiYlkwVVU4Yzdab29ZbG1yZC0xclp2WWg4ck9PUGV3WHdYX2hUaDRQMVpPYk5EdG96Qjg0Zl9zQ1d0eHBGZHp3TDZPbV9adHFyYzhjR29CYl9oU1RncWQySUxSdGJRVTRNRWNsa0R2REFXSQ?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Trump's Cuba strikes open new chapter with no clear endgame",
+"body": "Geopolitics. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPT2YwT0RGRW5zc3l0QjF5c1JSazhYQlN0WTFpUXBoMzlId09lUnM0cndNaUZMay04YXJtZkdLa2JrZko0NjVtaHJGWUxockxjd25YcFZmd1phUkREU0tvZU9mYlNFVzM5eXBiM0JFU0J0UHBrOXRTelVKOEpFVElBTEdTNWo3NVpjMmZWY0d5X0pZaVV4WTlpMklRZHB4UkZTRTRMUU9B?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Turkey expects US to start lifting sanctions, restrictions as Russian-made S-400s removed",
+"body": "Geopolitics. 31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNQ3pzcnhVYWh0QWFrMkd1eURKUk9qdFNiSVBCekpCN3FrRURQZWVuZXZadHJYbFpZWllBamNYWTl1eFFCWk5vWWkweDBjMXkwSjJPeGRnZzBYTENleDJkNXFkLURjVGNKTW5BLVZMTUh4cy0xRjRvMlBaLUtkbEFGcEx5eWtRZUlSMDNTdGJkVWpLTDZ0VmhNTkxsY0FlYnJVdm1JNk9JYThIUlFraEpHLVo3bUVfV01SbkpuNVZRNjNzUzNwUDJWQ0l6dDE5anJtRnJ0aA?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Morgan Stanley Forecasts Three Federal Reserve Rate Increases in 2027 as Inflation Remains Above Target",
+"body": "Macro view. 30 December.",
+"source": "Yahoo Finance",
+"link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOSjhUekd5OGpzdFNfMGwtcUpVVG5RQWdRNExURzZqU25IZjNpNk1FZWcyb0VrTTFabE1YUHhjNUFOWFZTOTUxMlhRQlB3Rk1iREtRcnJ6Tm8wUmRUMmIzV2l0Qmo3VGRVdG5ERHhlOEk0X3VWY2JiN01maS1MMlNKaHBkY2F6ZVB4TXZ5NmN5eDlFeEJ3OElYVkc1VnNjdks5ckdCY2NB?oc=5",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Rapidan Energy Group's Scott Modell discusses oil outlook for 2027",
+"body": "Global. 31 December.",
+"source": "CNBC",
+"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWQzeC1NZW5kaWFNWVRYTTl5VzJ3Q2t3eUVDRnJYVTdnZW1BenNnS1o4RWhFTDhxR0ROVmZwQjlWTVVSZ1lyUjhSVmdYNXVXWVlYNGJ3ODIxZFRJcHFSaWpMTmxuYzdLV0tmM3kyQzFMZ0dWdHRLQ2JPLUhxZ2tENUpXMnJYMnpKQVh1RWRKbzVoZWZtdWJSdi1xQ19KLUczV0dkZkhNLXYxN2dp?oc=5",
+"now": 1
+},
+{
+"kind": "core",
+"headline": "India steps up domestic steel manufacturing push as finished steel imports surge 33.3%",
+"body": "Steel. 31 December.",
+"source": "The Economic Times",
+"link": "https://manufacturing.economictimes.indiatimes.com/news/industry/india-steps-up-domestic-steel-manufacturing-push-as-finished-steel-imports-surge-33-3/137196608",
+"now": 1
+},
+{
+"kind": "reit",
+"headline": "India’s office REITs face tougher growth test in 2027 as rising rates, AI reshape leasing dynamics",
+"body": "REITs. 31 December.",
+"source": "Moneycontrol",
+"link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxObk1MRjM0ajNjUHYxWDFfUE02em1ieUFIcVhDZzZrZ09fLVI2Wll5bnNwLWlaU2tpVmI2S2dlRFBmSjd2Qnp0MWNDZlR0eWxwN2cwTEMxV3VpU2hkbjJtUUExWE9IeS11dWo2WWdHWXZyclJuMngweUxBdFpWaFFzZ0tXeGVGUm5nWkIwZGV4RUpMbHVRM0ZQNTRhX0lBcEozc0s1NVVhQkxpODdUOUNrZWNUUVJCZWwwTnhMbmpPRWlYeGxIYnFJTHp2dmpudE9jZ2Naa0V6V3JfM2NUOU5pazJ0ZjhZZWItUEE3N3ZoY0dkb0dYaXN2YUJ30gH_AUFVX3lxTE1WM21DMWxXTFZsN2FDd3docE9neEowczlqU20xdUpVdGlyNDR3U3kwQkwxXzVEYjhjUHFRcG1obVc4cGtpR3IwUmpLd0NuVFowUlJVWGxJc1RSbW51ZzlYdl9HNGFWMjJrYy1MdktiSldpbmFYLTVzWnQ5d0ZETEwyUDc0RVREUUszRGxzNVRGX3hlRkRsVWw2aGgxOUY4MGhJeEVCY0pKMVR4SmZkU1RsTW5uaG0wRjlZY3h1WVhuZ1ZuLUdDTGJCUXZPS1FpdVVsMkl6cXd3M29nOXZ4eTZHUU1wSUZybkpsclc2bEd1aGZEYUhKdUxSNGNwdXRBSQ?oc=5",
 "now": 1
 }
 ]

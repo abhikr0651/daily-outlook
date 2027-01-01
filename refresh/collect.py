@@ -141,6 +141,14 @@ def futures(root):
         c = dt.datetime.strptime(m[1] + m[2], '%b%y').strftime('%Y-%m'); FUT.setdefault(root, {}).setdefault(c, {})[q['settleDate']] = num(q['previous_day_closing']); got.append((num(q.get('volume')), c))
     if not got: raise RuntimeError('no settlement prices')
     return max(got)[1], got[0][1]
+def probe():
+    j = json.loads(get('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=' + '%7C'.join(f'%40{r}.{i}' for r in ('GC', 'SI', 'LCO') for i in (1, 2, 3)) + '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json'))
+    for q in j['FormattedQuoteResult']['FormattedQuote']: print('PROBE', {k: q.get(k) for k in ('symbol', 'name', 'last', 'last_time', 'change', 'previous_day_closing', 'settleDate', 'settlePrice', 'volume', 'curmktstatus', 'open')})
+    for r in ('GC', 'SI', 'LCO'): print('PROBE bars', r, [(b['tradeTime'], b['open'], b['close']) for b in json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{r}.1/1D/20261222000000/20270102000000/adjusted/EST5EDT.json'))['barData']['priceBars']])
+    for u in ('https://www.rbi.org.in/', 'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx', 'https://rbi.org.in/', 'https://www.fbil.org.in/'):
+        try: b = get(u, 1); print('PROBE', u, len(b), text(b)[:400])
+        except Exception as e: print('PROBE', u, repr(e)[:200])
+attempt('probe', probe)
 LEAD = {k: attempt(f'CNBC {k} futures', lambda: futures(k), None) for k in ('LCO', 'GC', 'SI')}
 store('futures.json', {k: {c: dict(sorted(v.items())[-300:]) for c, v in x.items() if c >= f'{TODAY - dt.timedelta(60):%Y-%m}'} for k, x in FUT.items()})
 def commodity(root, which):      # Brent: the front contract, which is the one the press quotes. Gold and silver: the contract with the most trading, as in radar.py
