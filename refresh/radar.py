@@ -376,7 +376,10 @@ for i, (n, u) in enumerate((('Gold 999, India', '₹/10 g'), ('Silver 999, India
 FUT = load('futures.json')
 RANGE = {'GC': {}, 'SI': {}}
 def front(root):
-    j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
+    for n in range(4):      # the history sometimes comes back empty: ask again
+        j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
+        if len(j or []) > 100: break
+        print('history of', root, 'was short:', len(j or [])); time.sleep(5)
     out = {}
     for b in j:
         d = dt.datetime.strptime(b['tradeTime'][:8], '%Y%m%d').date()
