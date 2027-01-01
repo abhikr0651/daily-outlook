@@ -1394,8 +1394,7 @@
 "headline": "Israel aims to revive India-Middle East-Europe economic corridor plan",
 "body": "31 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/economy/israel-aims-to-revive-india-middle-east-europe-economic-corridor-plan/article71877193.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/economy/israel-aims-to-revive-india-middle-east-europe-economic-corridor-plan/article71877193.ece"
 },
 {
 "kind": "domestic",
@@ -1509,8 +1508,7 @@
 "headline": "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
 "body": "1 January.",
 "source": "The Economic Times",
-"link": "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms",
-"now": 1
+"link": "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms"
 },
 {
 "kind": "international",
@@ -1532,8 +1530,7 @@
 "headline": "India's services exports rise 8.8% to $37.29 bn in Nov: RBI data",
 "body": "31 December.",
 "source": "CNBC-TV18",
-"link": "https://www.cnbctv18.com/economy/indias-services-exports-rise-8-8-to-usd-37-29-bn-in-nov-rbi-data-20063739.htm",
-"now": 1
+"link": "https://www.cnbctv18.com/economy/indias-services-exports-rise-8-8-to-usd-37-29-bn-in-nov-rbi-data-20063739.htm"
 },
 {
 "kind": "core",
@@ -1541,6 +1538,38 @@
 "body": "Steel. 1 January.",
 "source": "BusinessLine",
 "link": "https://www.thehindubusinessline.com/economy/steelmakers-set-for-stronger-earnings-recovery-in-2027-as-domestic-demand-import-curbs-support-prices-report/article71879116.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
+"body": "1 January.",
+"source": "The Economic Times",
+"link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/137216586",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Gross GST collection rises 24% to over ₹2.16 lakh crore",
+"body": "1 January.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/gross-gst-collection-rises-24-to-over-216-lakh-crore/article71879363.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Israel aims to revive India-Middle East-Europe economic corridor plan",
+"body": "31 December.",
+"source": "Reuters",
+"link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOT2xuR0VoZkFSeEJDdWZ3RWxKaW5YcWN6VVNVR2FnUDdXRHd0UG1rQ2dJcGQyemJnYWZUaUdRNmZ4cFI2X1lTbVRHem5fRGhQNEZIeVRoQ3Z4MVBid3JZWXlzTmYwN3hNTHlmdWJta29PWFc5bVR1QXFBbDZjcDdfSXd0bjN3SE9pSVlHMFRtRWkteTRoOE5veDA2czE5M1NacFFobzAzSWVoR3RJdmZjRURyMHVwU3EzMVRGag?oc=5",
+"now": 1
+},
+{
+"kind": "core",
+"headline": "Aviation turbine fuel prices cut for second straight month; LPG rates unchanged",
+"body": "Refinery products. 1 January.",
+"source": "The Economic Times",
+"link": "https://energy.economictimes.indiatimes.com/news/oil-and-gas/aviation-turbine-fuel-prices-cut-for-second-straight-month-lpg-rates-unchanged/137217458",
 "now": 1
 }
 ]
