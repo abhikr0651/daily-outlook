@@ -1486,8 +1486,7 @@
 "headline": "India steps up domestic steel manufacturing push as finished steel imports surge 33.3%",
 "body": "Steel. 31 December.",
 "source": "The Economic Times",
-"link": "https://manufacturing.economictimes.indiatimes.com/news/industry/india-steps-up-domestic-steel-manufacturing-push-as-finished-steel-imports-surge-33-3/137196608",
-"now": 1
+"link": "https://manufacturing.economictimes.indiatimes.com/news/industry/india-steps-up-domestic-steel-manufacturing-push-as-finished-steel-imports-surge-33-3/137196608"
 },
 {
 "kind": "reit",
@@ -1534,6 +1533,14 @@
 "body": "31 December.",
 "source": "CNBC-TV18",
 "link": "https://www.cnbctv18.com/economy/indias-services-exports-rise-8-8-to-usd-37-29-bn-in-nov-rbi-data-20063739.htm",
+"now": 1
+},
+{
+"kind": "core",
+"headline": "Steelmakers set for stronger earnings recovery in 2027 as domestic demand, import curbs support prices: Report",
+"body": "Steel. 1 January.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/steelmakers-set-for-stronger-earnings-recovery-in-2027-as-domestic-demand-import-curbs-support-prices-report/article71879116.ece",
 "now": 1
 }
 ]
