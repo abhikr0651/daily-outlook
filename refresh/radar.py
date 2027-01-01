@@ -116,10 +116,10 @@ for name, fn, src in (('Bajaj Finance', bajaj, 'bajajfinserv.in'), ('Shriram Fin
 store('fd.json', fd)
 
 # ---- Policy rates: seed list plus whatever the RBI and the Fed have published since
-RBI = 'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx'
+RBI = 'https://web.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx'
 moves = load('moves.json'); policy = {}
 def rbi_policy():
-    page = get('https://www.rbi.org.in/Scripts/Annualpolicy.aspx').decode('utf8', 'ignore')
+    page = get('https://web.rbi.org.in/Scripts/Annualpolicy.aspx').decode('utf8', 'ignore')
     ids = [m[1] for m in re.finditer(r'(?s)Resolution of the Monetary Policy Committee.{0,900}?prid=(\d+)', page)]
     seen = []
     for p in dict.fromkeys(ids):

@@ -138,7 +138,7 @@ def futures(root):
     for q in j['FormattedQuoteResult']['FormattedQuote']:
         m = re.search(r"\((\w{3})'(\d\d)\)", q.get('name') or '')
         if not m or not q.get('settleDate') or not num(q.get('previous_day_closing')): continue
-        c = dt.datetime.strptime(m[1] + m[2], '%b%y').strftime('%Y-%m'); FUT.setdefault(root, {}).setdefault(c, {})[q['settleDate']] = num(q['previous_day_closing']); got.append((num(q.get('volume')), c))
+        c = dt.datetime.strptime(m[1] + m[2], '%b%y').strftime('%Y-%m'); FUT.setdefault(root, {}).setdefault(c, {})[q['settleDate']] = num(q.get('settlePrice')) or num(q['previous_day_closing']); got.append((num(q.get('volume')), c))
     if not got: raise RuntimeError('no settlement prices')
     return max(got)[1], got[0][1]
 LEAD = {k: attempt(f'CNBC {k} futures', lambda: futures(k), None) for k in ('LCO', 'GC', 'SI')}
@@ -172,12 +172,12 @@ for k, (sym, w) in YS.items():
 
 # ---- RBI homepage: rupee reference rate, G-secs. The day before's reference rate comes from the RBI's own archive.
 def rbi():
-    s = text(get('https://www.rbi.org.in/')); i = s.index('Government Securities Market'); b = s[i:i + 900]
+    s = text(get('https://web.rbi.org.in/')); i = s.index('Government Securities Market'); b = s[i:i + 900]
     gd = longdate(re.search(r'# as on ([A-Z][a-z]+ \d{1,2}, \d{4})', b)[1]); fx = re.search(r'INR / 1 USD : ([\d.]+).{0,250}?As at [\d.]+ ?[ap]m of ([A-Z][a-z]+ \d{1,2}, \d{4})', s)
     return gd, dict(re.findall(r'([\d.]+% GS \d{4}) : ([\d.]+)%', b)), dict(re.findall(r'(\d+) day T-bills : ([\d.]+)%', b)), (float(fx[1]), longdate(fx[2])) if fx else None
 R = attempt('RBI homepage', rbi, (None, {}, {}, None))
 def archive():
-    u = 'https://www.rbi.org.in/scripts/ReferenceRateArchive.aspx'; s = get(u).decode('utf8', 'ignore')
+    u = 'https://web.rbi.org.in/scripts/ReferenceRateArchive.aspx'; s = get(u).decode('utf8', 'ignore')
     f = {k: html.unescape(v) for k, v in re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', s)}
     f.update(chkUSD='on', txtFromDate=f'{TODAY - dt.timedelta(12):%d/%m/%Y}', txtToDate=f'{TODAY:%d/%m/%Y}', btnSubmit=' GO ')
     s = text(urllib.request.urlopen(urllib.request.Request(u, urllib.parse.urlencode(f).encode(), {'User-Agent': UA}), timeout=30).read())
@@ -251,10 +251,10 @@ seen = {}
 def press(n=160):
     def pr(p):
         if p not in seen:
-            try: seen[p] = get(f'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={p}').decode('utf8', 'ignore')
+            try: seen[p] = get(f'https://web.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid={p}').decode('utf8', 'ignore')
             except Exception: return ''
         return seen[p]
-    top = max(map(int, re.findall(r'prid=(\d+)', get('https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx').decode('utf8', 'ignore'))))
+    top = max(map(int, re.findall(r'prid=(\d+)', get('https://web.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx').decode('utf8', 'ignore'))))
     for start in range(top, top - n, -20):
         with ThreadPoolExecutor(4) as x: yield from list(x.map(pr, range(start, start - 20, -1)))
 def released(s): return dt.datetime.strptime(re.search(r'Date\s*:\s*([A-Z][a-z]{2} \d{2}, \d{4})', text(s.encode()))[1], '%b %d, %Y').date()
@@ -453,7 +453,7 @@ FEEDS = {'BusinessLine': 'https://www.thehindubusinessline.com/markets/feeder/de
  'CNBC-TV18 Property': 'https://www.cnbctv18.com/commonfeeds/v1/cne/rss/real-estate.xml',
  'CNBC-TV18 Business': 'https://www.cnbctv18.com/commonfeeds/v1/cne/rss/business.xml',
  'Google Core': google('India (steel OR cement OR fertiliser OR electricity OR refinery OR coal OR "natural gas") (output OR demand OR prices OR capacity)'),
- 'RBI': 'https://www.rbi.org.in/pressreleases_rss.xml'}
+ 'RBI': 'https://web.rbi.org.in/pressreleases_rss.xml'}
 TRUSTS = ('Google REIT', 'Google REIT results', 'Google InvIT', 'Google InvIT private', 'ET Realty', 'ET Realty Commercial', 'CNBC-TV18 Property', 'CNBC-TV18 Business')      # few stories each, so ten days of them
 def feed(kv):
     n, u = kv
@@ -472,7 +472,7 @@ store('closes10.json', CLOSES)
 def reserves():
     for s in press():
         if 'Weekly Statistical Supplement' not in s: continue
-        t = text(s.encode()); m = re.search(r'Foreign Exchange Reserves\* Item As on (\w+ \d+, \d{4}) .*?1 Total Reserves -?\d+ (\d+) -?\d+ (-?\d+)', t); link = 'https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=' + str(next(k for k, v in seen.items() if v == s))
+        t = text(s.encode()); m = re.search(r'Foreign Exchange Reserves\* Item As on (\w+ \d+, \d{4}) .*?1 Total Reserves -?\d+ (\d+) -?\d+ (-?\d+)', t); link = 'https://web.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=' + str(next(k for k, v in seen.items() if v == s))
         if not m: continue
         items.append(dict(source='RBI', published=released(s).isoformat(), title=f'Foreign exchange reserves in the week to {m[1]}', summary=f'Total reserves were US$ {int(m[2]) / 1000:.3f} billion on {m[1]}, {"up" if int(m[3]) >= 0 else "down"} US$ {abs(int(m[3])) / 1000:.3f} billion over the week.', link=link)); return
     raise RuntimeError('no weekly supplement found')
