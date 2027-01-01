@@ -1446,7 +1446,8 @@
 "headline": "Iran says seven tankers caught fire after hitting naval mines in Hormuz",
 "body": "Geopolitics. 31 December.",
 "source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUHg4eGctbkJjNGFsZFBPc045dlpLNzJBbjdrR3FNRkRPRnNFei1nalJxdE1CTlREazNULXFoX045Tm5zZ29WY0lIYnlmSVN6dGNhMTZiYlkwVVU4Yzdab29ZbG1yZC0xclp2WWg4ck9PUGV3WHdYX2hUaDRQMVpPYk5EdG96Qjg0Zl9zQ1d0eHBGZHp3TDZPbV9adHFyYzhjR29CYl9oU1RncWQySUxSdGJRVTRNRWNsa0R2REFXSQ?oc=5"
+"link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUHg4eGctbkJjNGFsZFBPc045dlpLNzJBbjdrR3FNRkRPRnNFei1nalJxdE1CTlREazNULXFoX045Tm5zZ29WY0lIYnlmSVN6dGNhMTZiYlkwVVU4Yzdab29ZbG1yZC0xclp2WWg4ck9PUGV3WHdYX2hUaDRQMVpPYk5EdG96Qjg0Zl9zQ1d0eHBGZHp3TDZPbV9adHFyYzhjR29CYl9oU1RncWQySUxSdGJRVTRNRWNsa0R2REFXSQ?oc=5",
+"now": 1
 },
 {
 "kind": "international",
@@ -1583,15 +1584,21 @@
 "headline": "Iran warns it is ready for return to war as Trump said to mull resuming strikes",
 "body": "Geopolitics. 31 December.",
 "source": "CNBC",
-"link": "https://www.cnbc.com/2026/12/31/trump-mulls-resuming-iran-strikes.html",
-"now": 1
+"link": "https://www.cnbc.com/2026/12/31/trump-mulls-resuming-iran-strikes.html"
 },
 {
 "kind": "international",
 "headline": "China's yuan poised for best year since 2020 as exports, FX inflows fuel gains",
 "body": "China. 31 December.",
 "source": "Reuters",
-"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQcXd1VWJlOE8taDV4YlVJMTZ3ZzVOMy1uMDZFYkhFSUU2Nldza2VXNFprckQ2QnhxWkJNT1MyWDBOTlFOVVFCUFczX0t6aGUxVHZMOG1UWmlJX3NiRG1Ea1RqWGt1N0Q0VXFwUVc2dHI1WUs2R2dsWldXc3ZHbm8tY2hDN1AzVEw3WXBWVGdhTEN0QU15TWZBc1FIRnhjSlNGVURPNmJWNzdMZkRiam5Ta2FQeUFTT1o3anc?oc=5",
+"link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQcXd1VWJlOE8taDV4YlVJMTZ3ZzVOMy1uMDZFYkhFSUU2Nldza2VXNFprckQ2QnhxWkJNT1MyWDBOTlFOVVFCUFczX0t6aGUxVHZMOG1UWmlJX3NiRG1Ea1RqWGt1N0Q0VXFwUVc2dHI1WUs2R2dsWldXc3ZHbm8tY2hDN1AzVEw3WXBWVGdhTEN0QU15TWZBc1FIRnhjSlNGVURPNmJWNzdMZkRiam5Ta2FQeUFTT1o3anc?oc=5"
+},
+{
+"kind": "core",
+"headline": "Coal India's production rises 8.6% in December; offtake jumps 16.1%",
+"body": "Coal. 1 January.",
+"source": "The Economic Times",
+"link": "https://energy.economictimes.indiatimes.com/news/coal/coal-indias-production-rises-8-6-in-december-offtake-jumps-16-1/137219799",
 "now": 1
 }
 ]
