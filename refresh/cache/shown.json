@@ -1379,8 +1379,7 @@
 "headline": "GDP back series: FY22 records fastest growth since 1951, FY23 second-highest",
 "body": "31 December.",
 "source": "CNBC-TV18",
-"link": "https://www.cnbctv18.com/economy/india-gdp-back-series-fy22-fastest-growth-since-1951-fy23-20063692.htm",
-"now": 1
+"link": "https://www.cnbctv18.com/economy/india-gdp-back-series-fy22-fastest-growth-since-1951-fy23-20063692.htm"
 },
 {
 "kind": "domestic",
@@ -1403,8 +1402,7 @@
 "headline": "India's April-November fiscal deficit at 63.2% of full-year target on rising subsidy spend",
 "body": "31 December.",
 "source": "Mint",
-"link": "https://www.livemint.com/economy/india-fiscal-deficit-november-revenue-receipts-subsidy-spending-government-finances-11798698634916.html",
-"now": 1
+"link": "https://www.livemint.com/economy/india-fiscal-deficit-november-revenue-receipts-subsidy-spending-government-finances-11798698634916.html"
 },
 {
 "kind": "domestic",
@@ -1521,6 +1519,22 @@
 "body": "Global. 1 January.",
 "source": "BusinessLine",
 "link": "https://www.thehindubusinessline.com/markets/commodities/oil-regulator-proposes-separate-bourse-for-fuel-oil-naphtha-bitumen-pet-coke-and-base-oils/article71878966.ece"
+},
+{
+"kind": "domestic",
+"headline": "India's FY27 fiscal deficit may overshoot budget target by 0.3% of GDP: Report",
+"body": "1 January.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/economy/indias-fy27-fiscal-deficit-may-overshoot-budget-target-by-03-of-gdp-report/article71879008.ece",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "India's services exports rise 8.8% to $37.29 bn in Nov: RBI data",
+"body": "31 December.",
+"source": "CNBC-TV18",
+"link": "https://www.cnbctv18.com/economy/indias-services-exports-rise-8-8-to-usd-37-29-bn-in-nov-rbi-data-20063739.htm",
+"now": 1
 }
 ]
 }
