@@ -1419,8 +1419,7 @@
 "headline": "Rupee ends 2026 down 4% against dollar after volatile year, recovers from record low",
 "body": "31 December.",
 "source": "BusinessLine",
-"link": "https://www.thehindubusinessline.com/markets/forex/rupee-ends-2026-down-4-against-dollar-after-volatile-year-recovers-from-record-low/article71876300.ece",
-"now": 1
+"link": "https://www.thehindubusinessline.com/markets/forex/rupee-ends-2026-down-4-against-dollar-after-volatile-year-recovers-from-record-low/article71876300.ece"
 },
 {
 "kind": "international",
@@ -1482,8 +1481,7 @@
 "headline": "Rapidan Energy Group's Scott Modell discusses oil outlook for 2027",
 "body": "Global. 31 December.",
 "source": "CNBC",
-"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWQzeC1NZW5kaWFNWVRYTTl5VzJ3Q2t3eUVDRnJYVTdnZW1BenNnS1o4RWhFTDhxR0ROVmZwQjlWTVVSZ1lyUjhSVmdYNXVXWVlYNGJ3ODIxZFRJcHFSaWpMTmxuYzdLV0tmM3kyQzFMZ0dWdHRLQ2JPLUhxZ2tENUpXMnJYMnpKQVh1RWRKbzVoZWZtdWJSdi1xQ19KLUczV0dkZkhNLXYxN2dp?oc=5",
-"now": 1
+"link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTWQzeC1NZW5kaWFNWVRYTTl5VzJ3Q2t3eUVDRnJYVTdnZW1BenNnS1o4RWhFTDhxR0ROVmZwQjlWTVVSZ1lyUjhSVmdYNXVXWVlYNGJ3ODIxZFRJcHFSaWpMTmxuYzdLV0tmM3kyQzFMZ0dWdHRLQ2JPLUhxZ2tENUpXMnJYMnpKQVh1RWRKbzVoZWZtdWJSdi1xQ19KLUczV0dkZkhNLXYxN2dp?oc=5"
 },
 {
 "kind": "core",
@@ -1507,6 +1505,22 @@
 "body": "United States. 1 January.",
 "source": "BBC",
 "link": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss",
+"now": 1
+},
+{
+"kind": "domestic",
+"headline": "Rupee poised for muted kickoff to 2027, 94 support tipped to draw RBI defence",
+"body": "1 January.",
+"source": "The Economic Times",
+"link": "https://economictimes.indiatimes.com/markets/forex/rupee-poised-for-muted-kickoff-to-2027-94-support-tipped-to-draw-rbi-defence/articleshow/137214900.cms",
+"now": 1
+},
+{
+"kind": "international",
+"headline": "Oil regulator proposes separate bourse for fuel oil, naphtha, bitumen, pet coke and base oils",
+"body": "Global. 1 January.",
+"source": "BusinessLine",
+"link": "https://www.thehindubusinessline.com/markets/commodities/oil-regulator-proposes-separate-bourse-for-fuel-oil-naphtha-bitumen-pet-coke-and-base-oils/article71878966.ece",
 "now": 1
 }
 ]
