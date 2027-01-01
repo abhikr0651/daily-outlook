@@ -374,24 +374,34 @@ for i, (n, u) in enumerate((('Gold 999, India', '₹/10 g'), ('Silver 999, India
 # New York futures: the price and the changes up to a month come from one named contract, the one with the most trading (collect.py keeps each
 # contract's settlements). CNBC's leading-contract series, which moves from contract to contract, gives only the year's chart and the 1-year change.
 FUT = load('futures.json')
-RANGE = {'GC': {}, 'SI': {}}
+RANGE = {'GC': {}, 'SI': {}}; PASTM = load('metals.json')      # {root: {day: [close, low, high]}}: dated closes seen earlier, for a run in which CNBC sends no history
 def front(root):
-    j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
+    for n in range(2):      # the history sometimes comes back empty: ask again
+        j = json.loads(get(f'https://ts-api.cnbc.com/harmony/app/bars/%40{root}.1/1D/{TODAY - D(400):%Y%m%d}000000/{TODAY + D(1):%Y%m%d}000000/adjusted/EST5EDT.json'))['barData']['priceBars']
+        if len(j or []) > 100: break
+        print('history of', root, 'was short:', len(j or [])); time.sleep(5)
     out = {}
     for b in j:
         d = dt.datetime.strptime(b['tradeTime'][:8], '%Y%m%d').date()
         if not b['close'] or d.weekday() > 4: continue
         out[d] = float(b['close']); lo, hi = float(b['low'] or 0), float(b['high'] or 0)
         if 0 < lo <= out[d] <= hi: RANGE[root][d] = lo, hi      # around a change of contract the range can belong to the other one: then the day has only its close
+    for d, v in PASTM.get(root, {}).items():
+        q = dt.date.fromisoformat(d)
+        if q not in out and q < TODAY:
+            out[q] = v[0]
+            if len(v) == 3: RANGE[root][q] = v[1], v[2]
+    PASTM[root] = {q.isoformat(): [out[q], *RANGE[root].get(q, ())] for q in sorted(out) if TODAY - D(400) <= q < TODAY}
     return out
 for k, root, n in (('gold', 'GC', 'Gold, New York futures'), ('silver', 'SI', 'Silver, New York futures')):
     S[k] = attempt('CNBC ' + k, lambda: front(root), {}); lead = (SHARED.get('lead') or {}).get(root)
     if lead:
-        ser = {dt.date.fromisoformat(d): v for d, v in FUT[root][lead[0]].items()}; last, ch, _ = pct(ser); S[k] = {d: v for d, v in S[k].items() if d <= last}; ch['y1'] = pct({**S[k], last: ser[last]})[1]['y1'] if S[k] else None
+        ser = {dt.date.fromisoformat(d): v for d, v in FUT[root][lead[0]].items()}; last, ch, _ = pct(ser); S[k] = {d: v for d, v in S[k].items() if d <= last}; S[k] and S[k].setdefault(last, ser[last]); ch['y1'] = pct({**S[k], last: ser[last]})[1]['y1'] if S[k] else None
         add('metals', n, round(ser[last], 2), last, 'CNBC', 2, '$/oz', chg='%', detail=f'{dt.date.fromisoformat(lead[0] + "-01"):%B %Y} contract' + ('; 1 year compares the leading contracts' if ch['y1'] is not None else ''), **ch)
         check(n.split(',')[0] + ' futures', round(ser[last], 2), 'CNBC', None, '', 2, asof=last, why='no second source')
     else: add('metals', n, source='CNBC', unit='$/oz')
 
+store('metals.json', PASTM)
 # ---- One point a week for the credit chart, one a day for gold and silver: each series' last weekday value of the week, on that value's own date (a row holds only the series dated that day)
 weeks = {}
 for k in ('cp3', 'cpf3', 'aaa3'):
